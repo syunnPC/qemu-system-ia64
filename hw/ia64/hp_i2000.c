@@ -962,6 +962,15 @@ static bool hp_i2000_create_pci_devices(HPI2000MachineState *s, Error **errp)
         if (!pci_realize_and_unref(s->vga, root3, errp)) {
             return false;
         }
+        if (is_ati) {
+            /*
+             * AIX 5.1 finds its "ATI Rage128 Pro GL" driver
+             * (devices.pci.02100800) by this subsystem ID of ATI's board.
+             */
+            pci_set_word(s->vga->config + PCI_SUBSYSTEM_VENDOR_ID,
+                         PCI_VENDOR_ID_ATI);
+            pci_set_word(s->vga->config + PCI_SUBSYSTEM_ID, 0x0008);
+        }
         memory_region_init_alias(
             &s->vga_legacy, OBJECT(s), "hp-i2000.vga-legacy",
             intel_460gx_root_host_mem(s->roots[3]), HP_I2000_VGA_LEGACY_BASE,
