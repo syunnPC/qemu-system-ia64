@@ -350,6 +350,7 @@ struct HPZX6000MachineState {
     PCIDevice *management[3];
 
     char *nvram_path;
+    bool serial_console;
     const HPZX6000MachineProfile *profile;
 };
 
@@ -2217,8 +2218,9 @@ static bool hp_zx6000_install_descriptor(HPZX6000MachineState *s, Error **errp)
     unsigned int route_count = 0;
     unsigned int root;
 
-    header.ConsoleFlags =
-        cpu_to_le32(s->rv100 ? IA64_PLATFORM_CONSOLE_FLAG_VGA_PRIMARY : 0);
+    header.ConsoleFlags = cpu_to_le32(
+        s->rv100 && !s->serial_console ? IA64_PLATFORM_CONSOLE_FLAG_VGA_PRIMARY
+                                       : 0);
     header.NumaNode[0].ProcessorCount = cpu_to_le32(machine->smp.cpus);
     header.NumaNode[0].RamRangeMask = cpu_to_le32(high_size ? 3U : 1U);
     header.NumaNode[0].Distance[0] = 10;
@@ -2522,6 +2524,32 @@ static void hp_zx6000_set_nvram(Object *obj, const char *value, Error **errp)
     (void)errp;
     g_free(s->nvram_path);
     s->nvram_path = g_strcmp0(value, "auto") == 0 ? NULL : g_strdup(value);
+}
+
+/*
+ * firmware-console=serial keeps the console on the serial port when the
+ * machine has a graphics card, so the card is left to X (HP-UX CDE).
+ */
+static char *hp_zx6000_get_firmware_console(Object *obj, Error **errp)
+{
+    HPZX6000MachineState *s = HP_ZX6000_MACHINE(obj);
+
+    (void)errp;
+    return g_strdup(s->serial_console ? "serial" : "vga");
+}
+
+static void hp_zx6000_set_firmware_console(Object *obj, const char *value,
+                                           Error **errp)
+{
+    HPZX6000MachineState *s = HP_ZX6000_MACHINE(obj);
+
+    if (g_strcmp0(value, "serial") == 0) {
+        s->serial_console = true;
+    } else if (g_strcmp0(value, "vga") == 0) {
+        s->serial_console = false;
+    } else {
+        error_setg(errp, "firmware-console must be 'serial' or 'vga'");
+    }
 }
 
 static void hp_zx6000_instance_init(Object *obj)
@@ -2991,6 +3019,13 @@ static void hp_zx6000_machine_class_init(ObjectClass *oc, const void *data)
     object_class_property_set_description(
         oc, "nvram",
         "Set the HP zx-family NVRAM mode: auto, none, or a file path");
+    object_class_property_add_str(oc, "firmware-console",
+                                  hp_zx6000_get_firmware_console,
+                                  hp_zx6000_set_firmware_console);
+    object_class_property_set_description(
+        oc, "firmware-console",
+        "Primary console when a graphics card is present: 'vga' (default) "
+        "or 'serial'");
 }
 
 static const TypeInfo hp_zx6000_machine_type = {

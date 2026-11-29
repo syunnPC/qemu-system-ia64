@@ -407,6 +407,16 @@ Virtual PC options
 ``firmware-console=serial|vga``
   Select the console advertised by HCDP.  The default is ``vga``.
 
+HP zx1 options
+--------------
+
+``firmware-console=serial|vga``
+  On ``hp-zx2000``, ``hp-zx6000`` and ``hp-rx2660``: the primary console
+  when the machine has its graphics card.  The default is ``vga``.  With
+  ``serial``, HP-UX keeps its console on the serial port and leaves the card
+  to the X server.  Without a card (``-vga none``) the console is always on
+  the serial port.
+
 EFI variable storage
 --------------------
 
