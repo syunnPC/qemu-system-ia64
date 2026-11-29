@@ -3869,6 +3869,28 @@ static BOOLEAN fw_hp_zx2000_profile_enabled(VOID)
            mPlatformProfile.Descriptor.PlatformId == IA64_PLATFORM_ID_HP_ZX2000;
 }
 
+/*
+ * SMBIOS names of the HP machines, as the real ones report them: HP-UX shows
+ * them in model(1) and machinfo, e.g. "ia64 hp server rx2660". The zx2000
+ * profile keeps its own names below.
+ */
+static const CHAR8 *fw_hp_smbios_product(VOID)
+{
+    if (!mPlatformProfile.Present) {
+        return NULL;
+    }
+    switch (mPlatformProfile.Descriptor.PlatformId) {
+    case IA64_PLATFORM_ID_HP_RX2660:
+        return "server rx2660";
+    case IA64_PLATFORM_ID_HP_ZX6000:
+        return "workstation zx6000";
+    case IA64_PLATFORM_ID_HP_I2000:
+        return "workstation i2000";
+    default:
+        return NULL;
+    }
+}
+
 static const IA64PlatformOnboardDevice *fw_platform_onboard_device(UINT8 Type)
 {
     UINTN i;
@@ -4950,6 +4972,7 @@ static const UINT8 mPciIoProtocolGuid[16];
 static UINT64 pci_mmio_read(UINT64 Address, UINTN Size);
 static void pci_mmio_write(UINT64 Address, UINTN Size, UINT64 Value);
 static VOID pci_dma_exit_boot_services(VOID);
+static VOID mpt_exit_boot_services(VOID);
 static const UINT8 mDriverBindingProtocolGuid[16];
 static const UINT8 mComponentNameProtocolGuid[16];
 static const UINT8 mPlatformDriverOverrideProtocolGuid[16];
@@ -6444,8 +6467,12 @@ static const CHAR8 *acpi_oem_id(void)
 static void init_sdt_header(ACPI_SDT_HEADER *hdr, UINT32 sig, UINT32 len)
 {
     const CHAR8 *oem_id = acpi_oem_id();
+    /* OpenVMS names the system after it: "HP rx2660" on a real rx2660 */
     const CHAR8 *table_id =
-        fw_hp_zx2000_profile_enabled() ? "zx2000  " : "IA64VMSR";
+        fw_hp_zx2000_profile_enabled() ? "zx2000  " :
+        mPlatformProfile.Present &&
+        mPlatformProfile.Descriptor.PlatformId == IA64_PLATFORM_ID_HP_RX2660 ?
+        "rx2660  " : "IA64VMSR";
     UINTN i;
     hdr->Signature = sig;
     hdr->Length = len;
@@ -13517,6 +13544,7 @@ EFI_STATUS bs_exit_boot_services(EFI_HANDLE ImageHandle, UINTN MapKey)
     fw_debug_support_exit_boot_services();
     (void)bs_set_watchdog_timer(0, 0, 0, NULL);
     ahci_stop_all_ports();
+    mpt_exit_boot_services();
     usb_ohci_write(OHCI_REG_INTERRUPT_DISABLE, 0xffffffffU);
     usb_ohci_write(OHCI_REG_CONTROL, 0);
     usb_uhci_prepare_os_handoff();
@@ -15171,13 +15199,14 @@ static BOOLEAN smbios_build_type0(void)
 static BOOLEAN smbios_build_type1(void)
 {
     BOOLEAN zx2000 = fw_hp_zx2000_profile_enabled();
+    const CHAR8 *hp = fw_hp_smbios_product();
     const CHAR8 *const Strings[] = {
-        zx2000 ? "HP" : "QEMU",
-        zx2000 ? "HP zx2000" : "IA-64 Virtual Platform",
+        zx2000 ? "HP" : hp ? "hp" : "QEMU",
+        zx2000 ? "HP zx2000" : hp ? hp : "IA-64 Virtual Platform",
         "1.0",
         "0",
-        zx2000 ? "hp-zx2000" : "IA64-VPC",
-        zx2000 ? "HP Workstation" : "Virtual Machine",
+        zx2000 ? "hp-zx2000" : hp ? hp : "IA64-VPC",
+        zx2000 ? "HP Workstation" : hp ? "hp Integrity" : "Virtual Machine",
     };
     SMBIOS_TYPE1_SYSTEM_INFORMATION T;
 
@@ -15197,9 +15226,10 @@ static BOOLEAN smbios_build_type1(void)
 static BOOLEAN smbios_build_type2(void)
 {
     BOOLEAN zx2000 = fw_hp_zx2000_profile_enabled();
+    const CHAR8 *hp = fw_hp_smbios_product();
     const CHAR8 *const Strings[] = {
-        zx2000 ? "HP" : "QEMU",
-        zx2000 ? "HP zx2000" : "IA-64 Virtual Board",
+        zx2000 ? "HP" : hp ? "hp" : "QEMU",
+        zx2000 ? "HP zx2000" : hp ? hp : "IA-64 Virtual Board",
         "1.0",
         "0",
         "0",
@@ -15226,12 +15256,13 @@ static BOOLEAN smbios_build_type2(void)
 static BOOLEAN smbios_build_type3(void)
 {
     BOOLEAN zx2000 = fw_hp_zx2000_profile_enabled();
+    const CHAR8 *hp = fw_hp_smbios_product();
     const CHAR8 *const Strings[] = {
-        zx2000 ? "HP" : "QEMU",
+        zx2000 ? "HP" : hp ? "hp" : "QEMU",
         "1.0",
         "0",
         "0",
-        zx2000 ? "hp-zx2000" : "IA64-VPC",
+        zx2000 ? "hp-zx2000" : hp ? hp : "IA64-VPC",
     };
     SMBIOS_TYPE3_SYSTEM_ENCLOSURE T;
 
@@ -21081,6 +21112,28 @@ static BOOLEAN mpt_default_reply_valid(const MPT_DEFAULT_REPLY *Reply,
     return Reply != NULL && Reply->Function == Function &&
            Reply->MsgContext == Context &&
            (Reply->IOCStatus & MPT_IOCSTATUS_MASK) == MPT_IOCSTATUS_SUCCESS;
+}
+
+/*
+ * QEMU's MPT controllers keep the reply interrupt status set until a read
+ * finds the reply FIFO empty, and the polled requests read only their own
+ * reply.  Read the FIFO empty before the OS takes over: HP-UX unmasks the
+ * interrupt early, and a status bit left over from here then holds its
+ * level interrupt up, which stalls the kernel for minutes.
+ */
+static VOID mpt_exit_boot_services(VOID)
+{
+    UINTN i;
+
+    if (!mMpt.Active) {
+        return;
+    }
+    for (i = 0; i < 64; i++) {
+        if (mpt_read32(MPT_REPLY_FIFO) == 0xffffffffU) {
+            break;
+        }
+    }
+    mpt_write32(MPT_HOST_INTERRUPT_STATUS, 0);
 }
 
 static BOOLEAN mpt_reset_ioc(VOID)
