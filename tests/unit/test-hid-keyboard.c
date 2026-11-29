@@ -92,6 +92,34 @@ static void test_distinct_reports_remain_queued(void)
     g_assert_cmpuint(report[3], ==, 0x05);
 }
 
+static void test_pending_keys_follow_full_queue(void)
+{
+    HIDState hs = {
+        .kind = HID_KEYBOARD,
+    };
+    uint8_t report[8];
+    unsigned int i;
+
+    /* Eight key strokes fill the queue; the release of a ninth waits. */
+    for (i = 0; i < QUEUE_LENGTH; i++) {
+        hs.kbd.keycodes[i] = 0x1e | (i & 1 ? 0x80 : 0);
+    }
+    hs.n = QUEUE_LENGTH;
+    hs.kbd.pending[0] = 0x30;
+    hs.kbd.pending[1] = 0x30 | 0x80;
+    hs.kbd.pending_n = 2;
+
+    for (i = 0; i < QUEUE_LENGTH + 1; i++) {
+        hid_keyboard_poll(&hs, report, sizeof(report));
+    }
+    g_assert_cmpuint(hs.kbd.pending_n, ==, 0);
+    g_assert_cmpuint(report[2], ==, 0x05);
+
+    hid_keyboard_poll(&hs, report, sizeof(report));
+    g_assert_cmpuint(hs.n, ==, 0);
+    g_assert_cmpuint(report[2], ==, 0);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -99,5 +127,7 @@ int main(int argc, char **argv)
                     test_extended_key_report);
     g_test_add_func("/hid/keyboard/distinct-reports-remain-queued",
                     test_distinct_reports_remain_queued);
+    g_test_add_func("/hid/keyboard/pending-keys-follow-full-queue",
+                    test_pending_keys_follow_full_queue);
     return g_test_run();
 }
