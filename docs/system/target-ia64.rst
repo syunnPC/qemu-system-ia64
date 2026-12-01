@@ -137,6 +137,9 @@ per-command autosense suppression, initiator IDs, queue depth and execution
 throttle settings are supported.  Queued requests and deadlines migrate.
 The 82559 Flash aperture contains no Flash storage.
 ``-vga ati`` places an ATI adapter at ``03:00.0``.
+``-nic user,model=pcnet`` replaces the 82559 with IBM's 10/100 Mbps Ethernet
+PCI Adapter, an AMD Am79C971 with vendor ID 0x1023.  AIX 5.1 has a driver for
+this card (``devices.pci.23100020``) but not for the 82559.
 
 HP zx2000 device layout
 -----------------------

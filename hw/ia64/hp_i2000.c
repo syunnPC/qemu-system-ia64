@@ -161,6 +161,7 @@ struct HPI2000MachineState {
     PCIDevice *ihpc[2];
     HPI2000ChipsetFaultRoute ihpc_fault_route[2];
     PCIDevice *i82559;
+    PCIDevice *pcnet; /* in the 82559's place, with -nic model=pcnet */
     PCIDevice *isp12160;
 
     bool host_spaces_initialized;
@@ -1072,16 +1073,33 @@ static bool hp_i2000_create_pci_devices(HPI2000MachineState *s, Error **errp)
         }
     }
 
-    s->i82559 = pci_new(PCI_DEVFN(HP_I2000_I82559_SLOT, 0), "i82559c");
-    qdev_prop_set_string(DEVICE(s->i82559), "romfile", "");
-    qdev_prop_set_uint8(DEVICE(s->i82559), "x-pci-revision", 0x08);
-    qdev_prop_set_uint16(DEVICE(s->i82559), "x-pci-subsystem-vendor-id",
-                         PCI_VENDOR_ID_INTEL);
-    qdev_prop_set_uint16(DEVICE(s->i82559), "x-pci-subsystem-id", 0x3400);
-    qdev_prop_set_uint16(DEVICE(s->i82559), "x-eeprom-compatibility", 0x0803);
-    qemu_configure_nic_device(DEVICE(s->i82559), true, NULL);
-    if (!pci_realize_and_unref(s->i82559, root0, errp)) {
-        return false;
+    /*
+     * -nic model=pcnet: IBM's 10/100 Mbps Ethernet PCI Adapter (an AMD
+     * Am79C971 with IBM's vendor ID 0x1023) instead of the Intel 82559.
+     * AIX 5.1 has a driver for it (devices.pci.23100020), not for the 82559.
+     */
+    if (qemu_find_nic_info("pcnet", false, NULL)) {
+        s->pcnet = pci_new(PCI_DEVFN(HP_I2000_I82559_SLOT, 0), "pcnet");
+        qdev_prop_set_string(DEVICE(s->pcnet), "romfile", "");
+        qdev_prop_set_bit(DEVICE(s->pcnet), "fast", true);
+        qdev_prop_set_uint16(DEVICE(s->pcnet), "x-pci-vendor-id", 0x1023);
+        qemu_configure_nic_device(DEVICE(s->pcnet), false, NULL);
+        if (!pci_realize_and_unref(s->pcnet, root0, errp)) {
+            return false;
+        }
+    } else {
+        s->i82559 = pci_new(PCI_DEVFN(HP_I2000_I82559_SLOT, 0), "i82559c");
+        qdev_prop_set_string(DEVICE(s->i82559), "romfile", "");
+        qdev_prop_set_uint8(DEVICE(s->i82559), "x-pci-revision", 0x08);
+        qdev_prop_set_uint16(DEVICE(s->i82559), "x-pci-subsystem-vendor-id",
+                             PCI_VENDOR_ID_INTEL);
+        qdev_prop_set_uint16(DEVICE(s->i82559), "x-pci-subsystem-id", 0x3400);
+        qdev_prop_set_uint16(DEVICE(s->i82559), "x-eeprom-compatibility",
+                             0x0803);
+        qemu_configure_nic_device(DEVICE(s->i82559), true, NULL);
+        if (!pci_realize_and_unref(s->i82559, root0, errp)) {
+            return false;
+        }
     }
 
     s->isp12160 = pci_new(
@@ -1164,6 +1182,18 @@ static void hp_i2000_configure_pci(HPI2000MachineState *s)
             s->i82559, PCI_COMMAND,
             PCI_COMMAND_IO | PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER, 2);
         pci_default_write_config(s->i82559, PCI_INTERRUPT_LINE,
+                                 HP_I2000_I82559_GSI, 1);
+    }
+    if (s->pcnet) {
+        pci_default_write_config(
+            s->pcnet, PCI_BASE_ADDRESS_0,
+            HP_I2000_I82559_IO_BAR | PCI_BASE_ADDRESS_SPACE_IO, 4);
+        pci_default_write_config(s->pcnet, PCI_BASE_ADDRESS_1,
+                                 HP_I2000_I82559_MMIO_BAR, 4);
+        pci_default_write_config(
+            s->pcnet, PCI_COMMAND,
+            PCI_COMMAND_IO | PCI_COMMAND_MEMORY | PCI_COMMAND_MASTER, 2);
+        pci_default_write_config(s->pcnet, PCI_INTERRUPT_LINE,
                                  HP_I2000_I82559_GSI, 1);
     }
     if (s->vga && object_dynamic_cast(OBJECT(s->vga), TYPE_ATI_VGA)) {
@@ -1408,7 +1438,7 @@ static bool hp_i2000_install_descriptor(HPI2000MachineState *s, Error **errp)
         IA64_PLATFORM_ONBOARD_IDE, 0, 4, 0x10);
     hp_i2000_add_onboard_device(&header, s->isp12160,
                                 IA64_PLATFORM_ONBOARD_SCSI, 1, UINT8_MAX, 0);
-    hp_i2000_add_onboard_device(&header, s->i82559,
+    hp_i2000_add_onboard_device(&header, s->i82559 ? s->i82559 : s->pcnet,
                                 IA64_PLATFORM_ONBOARD_NETWORK, 0, UINT8_MAX, 0);
 
     if (hp_i2000_nvram_persistent(s->nvram)) {

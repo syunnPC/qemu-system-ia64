@@ -45,6 +45,7 @@ config HP_I2000
     select I8254
     select MC146818RTC
     select EEPRO100_PCI
+    select PCNET_PCI
     select ISP12160
     select CS4281
     select ATI_VGA

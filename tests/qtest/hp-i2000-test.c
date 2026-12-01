@@ -3072,6 +3072,24 @@ static void test_hp_i2000_empty_io_ports(void)
     qtest_quit(qts);
 }
 
+static void test_hp_i2000_pcnet(void)
+{
+    QTestState *qts = hp_i2000_start_defaults("-nic user,model=pcnet");
+
+    /* IBM's 10/100 adapter takes the 82559's slot, BARs and interrupt. */
+    hp_i2000_assert_device(qts, 0, PCI_DEVFN(5, 0), 0x1023, 0x2000);
+    g_assert_cmphex(
+        hp_i2000_config_readl(qts, 0, PCI_DEVFN(5, 0), PCI_BASE_ADDRESS_0), ==,
+        HP_I2000_I82559_IO_BAR | PCI_BASE_ADDRESS_SPACE_IO);
+    g_assert_cmphex(
+        hp_i2000_config_readl(qts, 0, PCI_DEVFN(5, 0), PCI_BASE_ADDRESS_1), ==,
+        HP_I2000_I82559_MMIO_BAR);
+    g_assert_cmphex(
+        hp_i2000_config_readb(qts, 0, PCI_DEVFN(5, 0), PCI_INTERRUPT_LINE), ==,
+        16);
+    qtest_quit(qts);
+}
+
 static void test_hp_i2000_quadro2(void)
 {
     static const uint8_t edid_header[] = {
@@ -5101,6 +5119,9 @@ int main(int argc, char **argv)
                    test_hp_i2000_graphics_options);
     qtest_add_func("/hp-i2000/ati-i82559-mmio", test_hp_i2000_ati_i82559_mmio);
     qtest_add_func("/hp-i2000/empty-io-ports", test_hp_i2000_empty_io_ports);
+    if (qtest_has_device("pcnet")) {
+        qtest_add_func("/hp-i2000/pcnet", test_hp_i2000_pcnet);
+    }
     qtest_add_func("/hp-i2000/quadro2", test_hp_i2000_quadro2);
     qtest_add_func("/hp-i2000/int10", test_hp_i2000_int10);
     qtest_add_func("/hp-i2000/nvram", test_hp_i2000_nvram);
