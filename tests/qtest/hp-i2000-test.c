@@ -3063,6 +3063,21 @@ static void test_hp_i2000_ati_i82559_mmio(void)
     qtest_quit(qts);
 }
 
+static void test_hp_i2000_pcnet_vendor_id(void)
+{
+    QTestState *qts = hp_i2000_start_defaults(
+        "-device pcnet,bus=pci,addr=6,romfile= "
+        "-device pcnet,bus=pci,addr=7,romfile=,ibm-vendor-id=on");
+
+    hp_i2000_assert_device(qts, 0, PCI_DEVFN(5, 0), PCI_VENDOR_ID_INTEL,
+                           0x1229);
+    hp_i2000_assert_device(qts, 0, PCI_DEVFN(6, 0), PCI_VENDOR_ID_AMD,
+                           PCI_DEVICE_ID_AMD_LANCE);
+    hp_i2000_assert_device(qts, 0, PCI_DEVFN(7, 0), 0x1023,
+                           PCI_DEVICE_ID_AMD_LANCE);
+    qtest_quit(qts);
+}
+
 static void test_hp_i2000_empty_io_ports(void)
 {
     QTestState *qts = hp_i2000_start("2G");
@@ -5103,6 +5118,10 @@ int main(int argc, char **argv)
     qtest_add_func("/hp-i2000/graphics-options",
                    test_hp_i2000_graphics_options);
     qtest_add_func("/hp-i2000/ati-i82559-mmio", test_hp_i2000_ati_i82559_mmio);
+    if (qtest_has_device("pcnet")) {
+        qtest_add_func("/hp-i2000/pcnet-vendor-id",
+                       test_hp_i2000_pcnet_vendor_id);
+    }
     qtest_add_func("/hp-i2000/empty-io-ports", test_hp_i2000_empty_io_ports);
     qtest_add_func("/hp-i2000/quadro2", test_hp_i2000_quadro2);
     qtest_add_func("/hp-i2000/int10", test_hp_i2000_int10);

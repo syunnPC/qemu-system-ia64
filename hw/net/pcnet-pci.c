@@ -61,6 +61,7 @@ struct PCIPCNetState {
 
     PCNetState state;
     MemoryRegion io_bar;
+    bool ibm_vendor_id;
 };
 
 static void pcnet_aprom_writeb(void *opaque, uint32_t addr, uint32_t val)
@@ -212,6 +213,10 @@ static void pci_pcnet_realize(PCIDevice *pci_dev, Error **errp)
 
     pci_set_word(pci_conf + PCI_SUBSYSTEM_VENDOR_ID, 0x0);
     pci_set_word(pci_conf + PCI_SUBSYSTEM_ID, 0x0);
+    /* Some IBM RS/6000 adapters shipped with Trident's vendor ID. */
+    if (d->ibm_vendor_id) {
+        pci_set_word(pci_conf + PCI_VENDOR_ID, 0x1023);
+    }
 
     pci_conf[PCI_INTERRUPT_PIN] = 1; /* interrupt pin A */
     pci_conf[PCI_MIN_GNT] = 0x06;
@@ -254,6 +259,7 @@ static void pcnet_instance_init(Object *obj)
 
 static const Property pcnet_properties[] = {
     DEFINE_NIC_PROPERTIES(PCIPCNetState, state.conf),
+    DEFINE_PROP_BOOL("ibm-vendor-id", PCIPCNetState, ibm_vendor_id, false),
 };
 
 static void pcnet_class_init(ObjectClass *klass, const void *data)

@@ -138,6 +138,11 @@ throttle settings are supported.  Queued requests and deadlines migrate.
 The 82559 Flash aperture contains no Flash storage.
 ``-vga ati`` places an ATI adapter at ``03:00.0``.
 
+An optional PCI PCnet adapter can report the vendor ID used on some IBM
+adapters with ``-device pcnet,bus=pci,addr=6,romfile=,ibm-vendor-id=on``.
+This changes only the PCI vendor ID from ``0x1022`` to ``0x1023``.  The
+emulated chip remains an Am79C970A and the onboard 82559 stays installed.
+
 HP zx2000 device layout
 -----------------------
 
