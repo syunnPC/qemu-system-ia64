@@ -1543,6 +1543,8 @@ struct ArchCPU {
     bool boot_info_valid;
     bool boot_info_pending;
     bool alat_full;
+    /* Halt in known guest idle loops: see helper_guest_idle(). */
+    bool guest_idle;
     uint64_t firmware_compat_flags;
     uint32_t socket_id;
     uint32_t core_id;

@@ -4496,6 +4496,43 @@ static void ia64_gen_check_sequential_native_traps(const Ia64Instruction *insn,
         mlx_long && insn->slot == 1 ? 2 : insn->slot, 0, 0);
 }
 
+/*
+ * Idle loops of guests that spin instead of calling PAL_HALT_LIGHT.  A
+ * bundle matches by its address and its 16 bytes, so another kernel
+ * never matches.  In each, r8 is 0 when the loop found no work, and the
+ * bundle branches back to the top of the loop.
+ */
+static const struct {
+    uint64_t ip;
+    uint64_t low;
+    uint64_t high;
+} ia64_guest_idle_bundles[] = {
+    /*
+     * AIX 5L 5.1 for IA-64 (/usr/lib/boot/unix_ia64, 2001-04-15),
+     * waitproc: r8 = waitproc_find_run_queue(); the loop never halts,
+     * and kernel_cpu_idle() is empty.
+     */
+    { 0xe000000000103d10ULL, 0x0000398710003011ULL, 0x48ffff5003000200ULL },
+};
+
+static bool ia64_guest_idle_bundle(CPUIA64State *env, uint64_t ip,
+                                   uint64_t low, uint64_t high)
+{
+    size_t i;
+
+    if (!env_archcpu(env)->guest_idle) {
+        return false;
+    }
+    for (i = 0; i < ARRAY_SIZE(ia64_guest_idle_bundles); i++) {
+        if (ia64_guest_idle_bundles[i].ip == ip &&
+            ia64_guest_idle_bundles[i].low == low &&
+            ia64_guest_idle_bundles[i].high == high) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static void ia64_tr_translate_insn(DisasContextBase *db, CPUState *cs)
 {
     DisasContext *ctx = container_of(db, DisasContext, base);
@@ -4533,6 +4570,11 @@ static void ia64_tr_translate_insn(DisasContextBase *db, CPUState *cs)
                                  template_code, ctx->restart.start_slot);
         db->is_jmp = DISAS_NORETURN;
         return;
+    }
+
+    if (ctx->restart.start_slot == 0 &&
+        ia64_guest_idle_bundle(ctx->env, bundle_ip, low, high)) {
+        gen_helper_guest_idle(tcg_env);
     }
 
     slots[0] = ia64_bundle_slot(low, high, 0);

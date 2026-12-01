@@ -27,6 +27,7 @@
 #include "exec/tlb-flags.h"
 #include "exec/page-protection.h"
 #include "exec/target_page.h"
+#include "hw/core/qdev-properties.h"
 #include "exec/translation-block.h"
 #include "hw/core/sysemu-cpu-ops.h"
 #include "hw/ia64/ia64_ras.h"
@@ -2012,6 +2013,11 @@ static const TCGCPUOps ia64_tcg_ops = {
 #define IA64_FREQUENCY_RATIO(numerator, denominator) \
     (((uint64_t)(numerator) << 32) | (denominator))
 
+static const Property ia64_cpu_properties[] = {
+    /* Halt the vCPU in known guest idle loops (AIX 5.1). */
+    DEFINE_PROP_BOOL("guest-idle", IA64CPU, guest_idle, true),
+};
+
 static void ia64_cpu_class_init(ObjectClass *oc, const void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(oc);
@@ -2036,6 +2042,7 @@ static void ia64_cpu_class_init(ObjectClass *oc, const void *data)
     cc->gdb_num_core_regs = IA64_GDB_NUM_CORE_REGS;
     cc->tcg_ops = &ia64_tcg_ops;
     dc->vmsd = &vmstate_ia64_cpu;
+    device_class_set_props(dc, ia64_cpu_properties);
 
     icc->semantic_profile_abi = 1;
     icc->model = IA64_CPU_MODEL_MONTECITO;

@@ -112,6 +112,15 @@ within a generation share that clock: ``madison-1500``, but
 ``itanium`` aliases ``merced`` and ``itanium2`` aliases ``montecito``.
 ``-cpu help`` displays both canonical names and alias targets.
 
+Idle guests
+-----------
+
+QEMU halts an idle vCPU when the guest calls PAL_HALT_LIGHT.  AIX 5.1 never
+does: its idle loop spins.  QEMU recognizes that loop by its address and
+instruction bytes and halts the vCPU there until the next interrupt.  Use
+``-global ia64-cpu.guest-idle=off`` to turn this off.  HP-UX 11.31 calls
+PAL_HALT_LIGHT after ``kctune idle_cpu_hint_enable=1``.
+
 HP i2000 device layout
 ----------------------
 
