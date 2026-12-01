@@ -44,6 +44,7 @@
 #include "net/eth.h"
 #include "qemu/timer.h"
 #include "trace.h"
+#include "hw/nvram/eeprom93xx.h"
 
 #include "pcnet.h"
 
@@ -699,7 +700,8 @@ static void pcnet_s_reset(PCNetState *s)
     s->csr[76]  = 1;
     s->csr[78]  = 1;
     s->csr[80]  = 0x1410;
-    s->csr[88]  = 0x1003;
+    /* part ID 0x2621 (Am79C970A) or 0x2623 (Am79C971), AMD */
+    s->csr[88]  = s->fast ? 0x3003 : 0x1003;
     s->csr[89]  = 0x0262;
     s->csr[94]  = 0x0000;
     s->csr[100] = 0x0200;
@@ -1471,12 +1473,133 @@ static uint32_t pcnet_csr_readw(PCNetState *s, uint32_t rap)
     return val;
 }
 
+/*
+ * The Am79C971's external PHY, a National DP83840 as on IBM's 10/100 Mbps
+ * adapter. QEMU's link is always 100 Mbps full duplex once negotiated.
+ */
+#define PHY_BMCR        0x00
+#define PHY_BMSR        0x01
+#define PHY_PAR         0x19    /* DP83840: duplex and speed status */
+#define BMCR_RESET      0x8000
+#define BMCR_SPEED100   0x2000
+#define BMCR_ANENABLE   0x1000
+#define BMCR_ANRESTART  0x0200
+#define BMCR_FULLDPLX   0x0100
+#define BMSR_LSTATUS    0x0004
+#define BMSR_ANEGDONE   0x0020
+#define PAR_DUPLEX      0x0080
+#define PAR_SPEED_10    0x0040
+
+static void pcnet_phy_reset(PCNetState *s)
+{
+    memset(s->phy, 0, sizeof(s->phy));
+    s->phy[PHY_BMCR] = BMCR_SPEED100 | BMCR_ANENABLE | BMCR_FULLDPLX;
+    s->phy[PHY_BMSR] = 0x7809;          /* 10/100, half/full, AN able */
+    s->phy[0x02] = 0x2000;              /* National Semiconductor */
+    s->phy[0x03] = 0x5c01;              /* DP83840 */
+    s->phy[0x04] = 0x01e1;              /* we advertise 10/100 half/full */
+    s->phy[0x05] = 0x45e1;              /* so does the link partner */
+    s->phy[0x06] = 0x0001;
+    s->phy[PHY_PAR] = PCNET_PHY_ADDR;
+}
+
+static uint16_t pcnet_phy_read(PCNetState *s, unsigned reg)
+{
+    bool up = !qemu_get_queue(s->nic)->link_down;
+    uint16_t bmcr = s->phy[PHY_BMCR];
+    uint16_t val = s->phy[reg];
+
+    switch (reg) {
+    case PHY_BMSR:
+        if (up) {
+            val |= BMSR_LSTATUS;
+            if (bmcr & BMCR_ANENABLE) {
+                val |= BMSR_ANEGDONE;
+            }
+        }
+        break;
+    case PHY_PAR:
+        val &= ~(PAR_DUPLEX | PAR_SPEED_10);
+        if (bmcr & BMCR_ANENABLE) {
+            val |= PAR_DUPLEX;
+        } else {
+            val |= (bmcr & BMCR_FULLDPLX) ? PAR_DUPLEX : 0;
+            val |= (bmcr & BMCR_SPEED100) ? 0 : PAR_SPEED_10;
+        }
+        break;
+    }
+    return val;
+}
+
+static void pcnet_phy_write(PCNetState *s, unsigned reg, uint16_t val)
+{
+    switch (reg) {
+    case PHY_BMCR:
+        if (val & BMCR_RESET) {
+            pcnet_phy_reset(s);
+            return;
+        }
+        s->phy[reg] = val & ~BMCR_ANRESTART;   /* negotiates at once */
+        break;
+    case 0x04:
+    case 0x10 ... 0x1f:
+        if (reg != PHY_PAR) {
+            s->phy[reg] = val;
+        }
+        break;
+    }
+}
+
+/*
+ * BCR19 of the Am79C971: PVALID and EEDET say an EEPROM is there, and
+ * with EEN set the driver clocks the 93C46 itself (ECS, ESK, EDI; EDO is
+ * read back in bit 0).
+ */
+static void pcnet_eeprom_writew(PCNetState *s, uint32_t val)
+{
+    s->bcr[BCR_EECAS] = BCR19_PVALID | BCR19_EEDET |
+                        (val & (BCR19_EEN | BCR19_ECS | BCR19_ESK |
+                                BCR19_EDI));
+    if (val & BCR19_EEN) {
+        eeprom93xx_write(s->eeprom, !!(val & BCR19_ECS),
+                         !!(val & BCR19_ESK), val & BCR19_EDI);
+    }
+}
+
+static uint16_t pcnet_eeprom_readw(PCNetState *s)
+{
+    uint16_t val = s->bcr[BCR_EECAS] & ~BCR19_EDI;
+
+    if (val & BCR19_EEN) {
+        val |= eeprom93xx_read(s->eeprom) & 1;
+    }
+    return val;
+}
+
 static void pcnet_bcr_writew(PCNetState *s, uint32_t rap, uint32_t val)
 {
     rap &= 127;
 #ifdef PCNET_DEBUG_BCR
     printf("pcnet_bcr_writew rap=%d val=0x%04x\n", rap, val);
 #endif
+    if (s->fast) {
+        switch (rap) {
+        case BCR_EECAS:
+            pcnet_eeprom_writew(s, val);
+            return;
+        case BCR_MIICAS:
+            s->mii_cas = val;
+            return;
+        case BCR_MIIADDR:
+            s->mii_addr = val & 0x03ff;
+            return;
+        case BCR_MIIMDR:
+            if (((s->mii_addr >> 5) & 0x1f) == PCNET_PHY_ADDR) {
+                pcnet_phy_write(s, s->mii_addr & 0x1f, val);
+            }
+            return;
+        }
+    }
     switch (rap) {
     case BCR_SWS:
         if (!(CSR_STOP(s) || CSR_SPND(s)))
@@ -1523,6 +1646,21 @@ uint32_t pcnet_bcr_readw(PCNetState *s, uint32_t rap)
 {
     uint32_t val;
     rap &= 127;
+    if (s->fast) {
+        switch (rap) {
+        case BCR_EECAS:
+            return pcnet_eeprom_readw(s);
+        case BCR_MIICAS:
+            return s->mii_cas | 0x4000;         /* MIIPD: PHY detected */
+        case BCR_MIIADDR:
+            return s->mii_addr;
+        case BCR_MIIMDR:
+            if (((s->mii_addr >> 5) & 0x1f) == PCNET_PHY_ADDR) {
+                return pcnet_phy_read(s, s->mii_addr & 0x1f);
+            }
+            return 0xffff;
+        }
+    }
     switch (rap) {
     case BCR_LNKST:
     case BCR_LED1:
@@ -1557,6 +1695,12 @@ void pcnet_h_reset(void *opaque)
     s->bcr[BCR_EECAS] = 0x0002;
     s->bcr[BCR_SWS  ] = 0x0200;
     s->bcr[BCR_PLAT ] = 0xff06;
+    if (s->fast) {
+        s->bcr[BCR_EECAS] = BCR19_PVALID | BCR19_EEDET;
+        s->mii_cas = 0;
+        s->mii_addr = 0;
+        pcnet_phy_reset(s);
+    }
 
     pcnet_s_reset(s);
     pcnet_update_irq(s);
@@ -1678,6 +1822,26 @@ static bool is_version_2(void *opaque, int version_id)
     return version_id == 2;
 }
 
+static bool pcnet_fast_needed(void *opaque)
+{
+    PCNetState *s = opaque;
+
+    return s->fast;
+}
+
+static const VMStateDescription vmstate_pcnet_fast = {
+    .name = "pcnet/fast",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = pcnet_fast_needed,
+    .fields = (const VMStateField[]) {
+        VMSTATE_UINT16(mii_cas, PCNetState),
+        VMSTATE_UINT16(mii_addr, PCNetState),
+        VMSTATE_UINT16_ARRAY(phy, PCNetState, 32),
+        VMSTATE_END_OF_LIST()
+    }
+};
+
 const VMStateDescription vmstate_pcnet = {
     .name = "pcnet",
     .version_id = 3,
@@ -1698,6 +1862,10 @@ const VMStateDescription vmstate_pcnet = {
         VMSTATE_INT32(tx_busy, PCNetState),
         VMSTATE_TIMER_PTR(poll_timer, PCNetState),
         VMSTATE_END_OF_LIST()
+    },
+    .subsections = (const VMStateDescription * const []) {
+        &vmstate_pcnet_fast,
+        NULL
     }
 };
 

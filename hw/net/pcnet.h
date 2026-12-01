@@ -23,6 +23,22 @@
 #define BCR_EECAS    19
 #define BCR_SWS      20
 #define BCR_PLAT     22
+/* Am79C971 (PCnet-FAST): MII management port to the external PHY */
+#define BCR_MIICAS   32
+#define BCR_MIIADDR  33
+#define BCR_MIIMDR   34
+
+/* BCR19 */
+#define BCR19_PVALID 0x8000
+#define BCR19_PREAD  0x4000
+#define BCR19_EEDET  0x2000
+#define BCR19_EEN    0x0010
+#define BCR19_ECS    0x0004
+#define BCR19_ESK    0x0002
+#define BCR19_EDI    0x0001     /* EDO when read */
+
+#define PCNET_PHY_ADDR      1   /* where the Am79C971 boards put the PHY */
+#define PCNET_EEPROM_WORDS  64  /* 93C46 */
 
 #define BCR_TMAULOOP(S)  !!((S)->bcr[BCR_MC  ] & 0x4000)
 #define BCR_APROMWE(S)   !!((S)->bcr[BCR_MC  ] & 0x0100)
@@ -53,6 +69,16 @@ struct PCNetState_st {
     DeviceState *dma_opaque;
     int tx_busy;
     int looptest;
+    /*
+     * Am79C971 (PCnet-FAST) instead of the Am79C970A: its part ID, a
+     * serial EEPROM the driver can read through BCR19, and an MII PHY
+     * (National DP83840) behind BCR32-34. AIX's IBM 10/100 Mbps driver
+     * (phxentdd) needs all three.
+     */
+    bool fast;
+    struct _eeprom_t *eeprom;
+    uint16_t mii_cas, mii_addr;
+    uint16_t phy[32];
 };
 
 void pcnet_h_reset(void *opaque);

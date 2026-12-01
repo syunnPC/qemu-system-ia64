@@ -40,6 +40,7 @@
 #include "trace.h"
 
 #include "pcnet.h"
+#include "hw/nvram/eeprom93xx.h"
 #include "qom/object.h"
 
 //#define PCNET_DEBUG
@@ -61,6 +62,7 @@ struct PCIPCNetState {
 
     PCNetState state;
     MemoryRegion io_bar;
+    uint16_t vendor_id;     /* 0: AMD */
 };
 
 static void pcnet_aprom_writeb(void *opaque, uint32_t addr, uint32_t val)
@@ -185,6 +187,9 @@ static void pci_pcnet_uninit(PCIDevice *dev)
     qemu_free_irq(d->state.irq);
     timer_free(d->state.poll_timer);
     qemu_del_nic(d->state.nic);
+    if (d->state.eeprom) {
+        eeprom93xx_free(DEVICE(dev), d->state.eeprom);
+    }
 }
 
 static NetClientInfo net_pci_pcnet_info = {
@@ -212,6 +217,13 @@ static void pci_pcnet_realize(PCIDevice *pci_dev, Error **errp)
 
     pci_set_word(pci_conf + PCI_SUBSYSTEM_VENDOR_ID, 0x0);
     pci_set_word(pci_conf + PCI_SUBSYSTEM_ID, 0x0);
+    /*
+     * IBM's 10/100 Mbps adapters (AIX type 23100020) carry vendor ID
+     * 0x1023 by mistake; their drivers look for it.
+     */
+    if (d->vendor_id) {
+        pci_set_word(pci_conf + PCI_VENDOR_ID, d->vendor_id);
+    }
 
     pci_conf[PCI_INTERRUPT_PIN] = 1; /* interrupt pin A */
     pci_conf[PCI_MIN_GNT] = 0x06;
@@ -233,6 +245,21 @@ static void pci_pcnet_realize(PCIDevice *pci_dev, Error **errp)
     s->dma_opaque = DEVICE(pci_dev);
 
     pcnet_common_init(DEVICE(pci_dev), s, &net_pci_pcnet_info);
+
+    if (s->fast) {
+        uint16_t *ee;
+        int i;
+
+        /*
+         * 93C46: its first 16 bytes are what the chip loads into the
+         * APROM: the station address, checksum and AMD's "WW" signature.
+         */
+        s->eeprom = eeprom93xx_new(DEVICE(pci_dev), PCNET_EEPROM_WORDS);
+        ee = eeprom93xx_data(s->eeprom);
+        for (i = 0; i < 8; i++) {
+            ee[i] = s->prom[2 * i] | s->prom[2 * i + 1] << 8;
+        }
+    }
 }
 
 static void pci_reset(DeviceState *dev)
@@ -254,6 +281,9 @@ static void pcnet_instance_init(Object *obj)
 
 static const Property pcnet_properties[] = {
     DEFINE_NIC_PROPERTIES(PCIPCNetState, state.conf),
+    /* Am79C971 PCnet-FAST: part ID, BCR19 EEPROM port, MII PHY */
+    DEFINE_PROP_BOOL("fast", PCIPCNetState, state.fast, false),
+    DEFINE_PROP_UINT16("x-pci-vendor-id", PCIPCNetState, vendor_id, 0),
 };
 
 static void pcnet_class_init(ObjectClass *klass, const void *data)
