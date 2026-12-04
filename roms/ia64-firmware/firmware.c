@@ -15200,17 +15200,32 @@ static BOOLEAN smbios_build_type1(void)
 {
     BOOLEAN zx2000 = fw_hp_zx2000_profile_enabled();
     const CHAR8 *hp = fw_hp_smbios_product();
+    BOOLEAN hp_box = zx2000 || hp != NULL;
     const CHAR8 *const Strings[] = {
         zx2000 ? "HP" : hp ? "hp" : "QEMU",
         zx2000 ? "HP zx2000" : hp ? hp : "IA-64 Virtual Platform",
         "1.0",
-        "0",
+        hp_box ? "QEMU000001" : "0",
         zx2000 ? "hp-zx2000" : hp ? hp : "IA64-VPC",
         zx2000 ? "HP Workstation" : hp ? "hp Integrity" : "Virtual Machine",
+    };
+    /*
+     * HP-UX takes its machine serial and ID (machinfo, getconf
+     * MACHINE_SERIAL and _CS_MACHINE_IDENT) from here; they were "0" and
+     * empty.  Only the HP models get them: Windows on itanium2-vpc keys
+     * activation on the UUID.  The first three fields are little-endian:
+     * 51454d55-0000-4000-8000-000000002660.
+     */
+    static const UINT8 HpUuid[16] = {
+        0x55, 0x4d, 0x45, 0x51, 0x00, 0x00, 0x00, 0x40,
+        0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x26, 0x60,
     };
     SMBIOS_TYPE1_SYSTEM_INFORMATION T;
 
     fw_set_mem(&T, sizeof(T), 0);
+    if (hp_box) {
+        fw_copy_mem(T.Uuid, HpUuid, sizeof(T.Uuid));
+    }
     smbios_header_init(&T.Hdr, 1, sizeof(T), 0x0100);
     T.Manufacturer = 1;
     T.ProductName = 2;
