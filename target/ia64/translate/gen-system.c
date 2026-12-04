@@ -25,6 +25,25 @@ static void ia64_request_exit_after_bundle(DisasContext *ctx)
     }
 }
 
+/*
+ * A write of PSR.be by sum, rum or mov psr.um= applies from the next
+ * instruction group on, and that group may start in the next slot of the
+ * same bundle.  The byte order of loads and stores is fixed when a TB is
+ * translated, so end the TB right after this slot: the rest of the bundle
+ * is then translated with the new PSR.be.  HP Integrity VM's monitor does
+ * "(p6) sum 0x2;; ld8" when it reflects an interruption to a guest; the
+ * load came out byte-swapped, and the guest was resumed with PSR.it clear.
+ */
+static void ia64_gen_exit_after_byte_order_change(DisasContext *ctx,
+                                                  const Ia64Instruction *insn,
+                                                  bool record_iipa,
+                                                  bool track_psr_suppression)
+{
+    ia64_gen_exit_to_slot_completed(ctx, insn->address, insn->slot + 1,
+                                    insn->address, record_iipa,
+                                    track_psr_suppression);
+}
+
 static bool ia64_cr_write_requires_tb_exit(uint32_t cr_num)
 {
     switch (cr_num) {
@@ -333,7 +352,12 @@ IA64GenResult ia64_gen_system(DisasContext *ctx, const Ia64Instruction *insn,
         ia64_gen_check_reserved_bits(insn, ia64_gr_src(op->destination),
                                      IA64_PSR_UM_WRITABLE_MASK);
         ia64_gen_write_user_mask(ia64_gr_src(op->destination));
-        ia64_request_exit_after_bundle(ctx);
+        /* PSR.be may change: see ia64_gen_exit_after_byte_order_change(). */
+        ia64_gen_exit_after_byte_order_change(ctx, insn, record_iipa,
+                                              track_psr_suppression);
+        if (skip == NULL) {
+            return IA64_GEN_NORETURN;
+        }
         break;
     }
     case IA64_OP_MOV_IBRGR: {
@@ -782,12 +806,11 @@ IA64GenResult ia64_gen_system(DisasContext *ctx, const Ia64Instruction *insn,
         }
         tcg_gen_andi_i64(value, cpu_psr, ~mask);
         ia64_gen_write_user_mask(value);
-        if (mask & IA64_PSR_BE) {
-            if (ctx->memory.be_data) {
-                ia64_request_exit_after_bundle(ctx);
-            }
-            if (ctx->reg.current_qp_known) {
-                ctx->memory.be_data = false;
+        if ((mask & IA64_PSR_BE) && ctx->memory.be_data) {
+            ia64_gen_exit_after_byte_order_change(ctx, insn, record_iipa,
+                                                  track_psr_suppression);
+            if (skip == NULL) {
+                return IA64_GEN_NORETURN;
             }
         }
         break;
@@ -801,12 +824,11 @@ IA64GenResult ia64_gen_system(DisasContext *ctx, const Ia64Instruction *insn,
         }
         tcg_gen_ori_i64(value, cpu_psr, mask);
         ia64_gen_write_user_mask(value);
-        if (mask & IA64_PSR_BE) {
-            if (!ctx->memory.be_data) {
-                ia64_request_exit_after_bundle(ctx);
-            }
-            if (ctx->reg.current_qp_known) {
-                ctx->memory.be_data = true;
+        if ((mask & IA64_PSR_BE) && !ctx->memory.be_data) {
+            ia64_gen_exit_after_byte_order_change(ctx, insn, record_iipa,
+                                                  track_psr_suppression);
+            if (skip == NULL) {
+                return IA64_GEN_NORETURN;
             }
         }
         break;
