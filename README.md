@@ -52,7 +52,12 @@ is skipped.
 ```
 
 Use the `nvram=<path>` machine property for an NVRAM file, or `nvram=none` for
-non-persistent EFI variables.
+non-persistent EFI variables. On HP machines, set the SMBIOS serial number
+with `-machine hp-zx6000,system-serial=LAB-01,nvram=vm01.nvram` and the UUID
+with `-uuid 00112233-4455-4677-8899-aabbccddeeff`. Missing values are
+generated and saved on first use. HP machines automatically extend existing
+NVRAM files. See [HP system identity](docs/system/target-ia64.rst#hp-system-identity)
+for the file format and compatibility details.
 
 ## Machine profiles
 

@@ -39,6 +39,7 @@
 #include "hw/usb/usb.h"
 #include "hw/ia64/intel_7500.h"
 #include "hw/ia64/ia64_common.h"
+#include "hw/ia64/ia64_platform_abi.h"
 #include "hw/ia64/ia64_pci.h"
 #include "hw/ia64/ia64_iosapic.h"
 #include "hw/ia64/ia64_ras.h"
@@ -2002,6 +2003,14 @@ static uint64_t ia64_vpc_nvram_read(void *opaque, hwaddr addr, unsigned size)
     return value;
 }
 
+/* VPC uses only the first 64 KiB. Keep any HP identity trailer intact. */
+static bool ia64_vpc_extended_nvram(const char *contents, gsize length)
+{
+    return length == IA64_NVRAM_EXTENDED_FILE_SIZE ||
+           (length == IA64_HP_NVRAM_FILE_SIZE &&
+            ldq_le_p(contents + IA64_HP_NVRAM_SIZE) == IA64_HP_IDENTITY_MAGIC);
+}
+
 static void ia64_vpc_nvram_commit(IA64VpcMachineState *s)
 {
     g_autofree char *contents = NULL;
@@ -2015,7 +2024,7 @@ static void ia64_vpc_nvram_commit(IA64VpcMachineState *s)
     }
     if (g_file_get_contents(s->nvram_resolved_path, &contents, &length,
                             &read_err)) {
-        if (length == IA64_NVRAM_EXTENDED_FILE_SIZE) {
+        if (ia64_vpc_extended_nvram(contents, length)) {
             memcpy(contents, s->nvram_data, sizeof(s->nvram_data));
             data = contents;
         } else if (length == sizeof(s->nvram_data)) {
@@ -2114,7 +2123,7 @@ static void ia64_vpc_init_nvram(IA64VpcMachineState *s)
         if (length == 0) {
             /* Treat an empty file like a not-yet-created backing store. */
         } else if (length == sizeof(s->nvram_data) ||
-                   length == IA64_NVRAM_EXTENDED_FILE_SIZE) {
+                   ia64_vpc_extended_nvram(contents, length)) {
             memcpy(s->nvram_data, contents, sizeof(s->nvram_data));
         } else {
             warn_report("ignoring IA-64 NVRAM '%s': expected %zu or %zu "

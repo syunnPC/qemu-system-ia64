@@ -4602,11 +4602,83 @@ static void test_hp_i2000_int10(void)
     g_assert_cmpint(g_rmdir(tmpdir), ==, 0);
 }
 
+static void test_hp_i2000_identity(void)
+{
+    const uint64_t addr = IA64_I2000_PROFILE_NVRAM_BASE +
+                          IA64_HP_IDENTITY_OFFSET;
+    const uint8_t explicit_uuid[] = {
+        0x33, 0x22, 0x11, 0x00, 0x55, 0x44, 0x77, 0x46,
+        0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff,
+    };
+    g_autoptr(GError) error = NULL;
+    g_autofree char *tmpdir = g_dir_make_tmp("hp-identity-XXXXXX", &error);
+    g_autofree char *path = NULL;
+    g_autofree char *quoted = NULL;
+    g_autofree char *opts = NULL;
+    g_autofree char *override = NULL;
+    g_autofree char *initial = g_malloc(IA64_HP_NVRAM_SIZE);
+    g_autofree char *contents = NULL;
+    gsize length;
+    IA64HPIdentity saved, actual;
+    QTestState *qts;
+
+    g_assert_no_error(error);
+    path = g_build_filename(tmpdir, "nvram", NULL);
+    quoted = g_shell_quote(path);
+    opts = g_strdup_printf(",nvram=%s", quoted);
+    override = g_strdup_printf("%s,system-serial=MY-HP-01", opts);
+
+    /* Preserve even nonzero bytes behind the firmware identity window. */
+    memset(initial, 0xa5, IA64_HP_NVRAM_SIZE);
+    g_assert_true(g_file_set_contents(path, initial, IA64_HP_NVRAM_SIZE,
+                                      &error));
+    g_assert_no_error(error);
+    qts = hp_i2000_start_with_machine_options(opts, "");
+    qtest_memread(qts, addr, &saved, sizeof(saved));
+    g_assert_cmphex(le64_to_cpu(saved.Magic), ==, IA64_HP_IDENTITY_MAGIC);
+    g_assert_true(g_str_has_prefix(saved.Serial, "QEMU"));
+    g_assert_cmphex(saved.Uuid[7] & 0xf0, ==, 0x40);
+    g_assert_cmphex(saved.Uuid[8] & 0xc0, ==, 0x80);
+    qtest_quit(qts);
+
+    /* Overrides apply for one run and guest writes cannot change them. */
+    qts = hp_i2000_start_with_machine_options(
+        override, "-uuid 00112233-4455-4677-8899-aabbccddeeff");
+    qtest_writeq(qts, addr, 0);
+    qtest_memread(qts, addr, &actual, sizeof(actual));
+    g_assert_cmphex(le64_to_cpu(actual.Magic), ==, IA64_HP_IDENTITY_MAGIC);
+    g_assert_cmpstr(actual.Serial, ==, "MY-HP-01");
+    g_assert_cmpmem(actual.Uuid, sizeof(actual.Uuid), explicit_uuid,
+                    sizeof(explicit_uuid));
+    qtest_writeq(qts, IA64_I2000_PROFILE_NVRAM_BASE +
+                 IA64_I2000_PROFILE_NVRAM_COMMIT_OFFSET,
+                 IA64_I2000_PROFILE_NVRAM_COMMIT_MAGIC);
+    qtest_quit(qts);
+
+    g_assert_true(g_file_get_contents(path, &contents, &length, &error));
+    g_assert_no_error(error);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
+    g_assert_cmpmem(contents, IA64_HP_NVRAM_SIZE, initial, IA64_HP_NVRAM_SIZE);
+    g_assert_cmpmem(contents + IA64_HP_NVRAM_SIZE, sizeof(saved), &saved,
+                    sizeof(saved));
+    qts = hp_i2000_start_with_machine_options(opts, "");
+    qtest_memread(qts, addr, &actual, sizeof(actual));
+    g_assert_cmpmem(&saved, sizeof(saved), &actual, sizeof(actual));
+    qtest_quit(qts);
+
+    g_assert_cmpint(g_unlink(path), ==, 0);
+    g_assert_cmpint(g_rmdir(tmpdir), ==, 0);
+    hp_i2000_assert_start_fails_with_machine(
+        "hp-i2000,nvram=none,system-serial="
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "-m", "2G", "system-serial must be 1 to 63 printable ASCII bytes");
+}
+
 static void test_hp_i2000_nvram(void)
 {
     const uint64_t initial_value = UINT64_C(0x1122334455667788);
     const uint64_t committed_value = UINT64_C(0x8877665544332211);
-    const uint64_t volatile_value = UINT64_C(0xa5a5a5a55a5a5a5a);
+    const uint64_t extended_value = UINT64_C(0xa5a5a5a55a5a5a5a);
     g_autofree char *tmpdir = NULL;
     g_autofree char *path = NULL;
     g_autofree char *quoted_path = NULL;
@@ -4647,9 +4719,9 @@ static void test_hp_i2000_nvram(void)
     machine_options = g_strdup_printf(",nvram=%s", quoted_path);
     machine_name = g_strdup_printf("hp-i2000,nvram=%s", path);
 
-    /* A missing backing file is created only by an explicit commit. */
+    /* Provision an identity even before the first guest commit. */
     qts = hp_i2000_start_with_machine_options(machine_options, "");
-    g_assert_false(g_file_test(path, G_FILE_TEST_EXISTS));
+    g_assert_true(g_file_test(path, G_FILE_TEST_EXISTS));
     qtest_writeq(qts, IA64_I2000_PROFILE_NVRAM_BASE, initial_value);
     qtest_writeq(qts,
                  IA64_I2000_PROFILE_NVRAM_BASE +
@@ -4659,18 +4731,18 @@ static void test_hp_i2000_nvram(void)
 
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, IA64_I2000_PROFILE_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmphex(ldq_le_p(contents), ==, initial_value);
-    g_assert_cmphex((uint8_t)contents[length - 1], ==, 0);
+    g_assert_cmphex((uint8_t)contents[IA64_HP_NVRAM_SIZE - 1], ==, 0);
     g_clear_pointer(&contents, g_free);
 
-    /* An existing empty file also remains empty until a commit. */
+    /* Empty files are provisioned just like new files. */
     g_assert_true(g_file_set_contents(path, "", 0, &error));
     g_assert_no_error(error);
     qts = hp_i2000_start_with_machine_options(machine_options, "");
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, 0);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_clear_pointer(&contents, g_free);
     qtest_writeq(qts, IA64_I2000_PROFILE_NVRAM_BASE, initial_value);
     qtest_writeq(qts,
@@ -4681,11 +4753,11 @@ static void test_hp_i2000_nvram(void)
 
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, IA64_I2000_PROFILE_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmphex(ldq_le_p(contents), ==, initial_value);
     g_clear_pointer(&contents, g_free);
 
-    /* A legacy 64 KiB file must remain 64 KiB across load and commit. */
+    /* Grow legacy images without changing the original 64 KiB. */
     stq_le_p(prefix, initial_value);
     stq_le_p(prefix + sizeof(initial_value), ~initial_value);
     g_assert_true(g_file_set_contents(path, (const char *)prefix,
@@ -4704,7 +4776,7 @@ static void test_hp_i2000_nvram(void)
                     ==, 0);
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, IA64_PLATFORM_MIN_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmpmem(contents, IA64_PLATFORM_MIN_NVRAM_SIZE, prefix,
                     IA64_PLATFORM_MIN_NVRAM_SIZE);
     g_clear_pointer(&contents, g_free);
@@ -4713,13 +4785,13 @@ static void test_hp_i2000_nvram(void)
     qtest_writeq(qts,
                  IA64_I2000_PROFILE_NVRAM_BASE + IA64_PLATFORM_MIN_NVRAM_SIZE +
                      0x80,
-                 volatile_value);
+                 extended_value);
     qtest_system_reset(qts);
     g_assert_cmphex(qtest_readq(qts, IA64_I2000_PROFILE_NVRAM_BASE + 0x80), ==,
                     committed_value);
     g_assert_cmphex(qtest_readq(qts, IA64_I2000_PROFILE_NVRAM_BASE +
                                          IA64_PLATFORM_MIN_NVRAM_SIZE + 0x80),
-                    ==, volatile_value);
+                    ==, extended_value);
     qtest_writeq(qts,
                  IA64_I2000_PROFILE_NVRAM_BASE +
                      IA64_I2000_PROFILE_NVRAM_COMMIT_OFFSET,
@@ -4728,7 +4800,7 @@ static void test_hp_i2000_nvram(void)
 
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, IA64_PLATFORM_MIN_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     stq_le_p(prefix + 0x80, committed_value);
     g_assert_cmpmem(contents, IA64_PLATFORM_MIN_NVRAM_SIZE, prefix,
                     IA64_PLATFORM_MIN_NVRAM_SIZE);
@@ -4739,7 +4811,7 @@ static void test_hp_i2000_nvram(void)
                     committed_value);
     g_assert_cmphex(qtest_readq(qts, IA64_I2000_PROFILE_NVRAM_BASE +
                                          IA64_PLATFORM_MIN_NVRAM_SIZE + 0x80),
-                    ==, 0);
+                    ==, extended_value);
     qtest_quit(qts);
 
     oversized = g_malloc0(IA64_PLATFORM_MIN_NVRAM_SIZE + 1U);
@@ -4748,7 +4820,7 @@ static void test_hp_i2000_nvram(void)
         path, oversized, IA64_PLATFORM_MIN_NVRAM_SIZE + 1U, &error));
     g_assert_no_error(error);
     hp_i2000_assert_start_fails_with_machine(machine_name, "-m", "2G",
-                                             "must be 65536 or 524288 bytes");
+                                             "65536, 524288 or 524376 bytes");
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
     g_assert_cmpuint(length, ==, IA64_PLATFORM_MIN_NVRAM_SIZE + 1U);
@@ -4762,7 +4834,7 @@ static void test_hp_i2000_nvram(void)
         path, oversized, IA64_I2000_PROFILE_NVRAM_SIZE + 1U, &error));
     g_assert_no_error(error);
     hp_i2000_assert_start_fails_with_machine(machine_name, "-m", "2G",
-                                             "exceeds 524288 bytes");
+                                             "65536, 524288 or 524376 bytes");
 
     g_assert_cmpint(g_unlink(path), ==, 0);
     g_assert_cmpint(g_rmdir(tmpdir), ==, 0);
@@ -4859,6 +4931,8 @@ static void test_hp_i2000_migration(void)
                     sizeof(last_marker);
     const uint32_t cs4281_register_marker = 0x0042815a;
     const uint32_t cs4281_fifo_marker = 0xa581245a;
+    g_autoptr(QDict) source_uuid = NULL;
+    g_autoptr(QDict) dest_uuid = NULL;
     QTestState *qts;
     int fd;
 
@@ -4870,6 +4944,7 @@ static void test_hp_i2000_migration(void)
     memset(last_marker, 0x5a, sizeof(last_marker));
 
     qts = hp_i2000_start_with_options("-vga ati");
+    source_uuid = qtest_qmp(qts, "{'execute':'query-uuid'}");
     hp_i2000_keyboard_init(qts);
     qtest_qmp_assert_success(qts, "{'execute':'cont'}");
     hp_i2000_keyboard_command(qts, 0xfd);
@@ -4907,6 +4982,10 @@ static void test_hp_i2000_migration(void)
                              "{'uri':%s,'exit-on-error':false}}",
                              uri);
     hp_i2000_wait_for_migration(qts);
+    dest_uuid = qtest_qmp(qts, "{'execute':'query-uuid'}");
+    g_assert_cmpstr(qdict_get_str(qdict_get_qdict(dest_uuid, "return"), "UUID"),
+                    ==, qdict_get_str(qdict_get_qdict(source_uuid, "return"),
+                                      "UUID"));
     g_assert_cmphex(qtest_readb(qts, HP_I2000_CF8_PA + 1), ==, 0x5a);
     hp_i2000_keyboard_command(qts, 0x21);
     qtest_qmp_assert_success(qts, "{'execute':'cont'}");
@@ -5126,6 +5205,7 @@ int main(int argc, char **argv)
     qtest_add_func("/hp-i2000/quadro2", test_hp_i2000_quadro2);
     qtest_add_func("/hp-i2000/int10", test_hp_i2000_int10);
     qtest_add_func("/hp-i2000/nvram", test_hp_i2000_nvram);
+    qtest_add_func("/hp-i2000/identity", test_hp_i2000_identity);
     qtest_add_func("/hp-i2000/quadro2-migration",
                    test_hp_i2000_quadro2_migration);
     qtest_add_func("/hp-i2000/migration", test_hp_i2000_migration);

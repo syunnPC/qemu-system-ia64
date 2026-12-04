@@ -13,10 +13,10 @@
 #include "hw/char/serial-mm.h"
 #include "hw/core/irq.h"
 #include "hw/core/qdev-properties.h"
+#include "hw/ia64/hp_ia64.h"
 #include "hw/ia64/hp_zx6000_pdh.h"
 #include "migration/vmstate.h"
 #include "qapi/error.h"
-#include "qemu/error-report.h"
 #include "qemu/module.h"
 #include "qemu/notify.h"
 #include "system/runstate.h"
@@ -68,50 +68,6 @@ static uint64_t hp_zx6000_pdh_nvram_read(void *opaque, hwaddr addr,
     return value;
 }
 
-static void hp_zx6000_pdh_nvram_commit(HPZX6000PDHState *s)
-{
-    g_autofree char *contents = NULL;
-    g_autoptr(GError) read_err = NULL;
-    g_autoptr(GError) err = NULL;
-    gsize length = sizeof(s->nvram_data);
-
-    if (!hp_zx6000_pdh_nvram_persistent(s)) {
-        return;
-    }
-    if (g_file_get_contents(s->nvram_path, &contents, &length, &read_err)) {
-        if (length == 0) {
-            length = sizeof(s->nvram_data);
-        } else if (length != IA64_PLATFORM_MIN_NVRAM_SIZE &&
-                   length != sizeof(s->nvram_data)) {
-            if (!s->nvram_write_warning) {
-                warn_report("refusing to overwrite zx6000 NVRAM '%s': "
-                            "expected %zu or %zu bytes, found %zu",
-                            s->nvram_path, (size_t)IA64_PLATFORM_MIN_NVRAM_SIZE,
-                            sizeof(s->nvram_data), (size_t)length);
-                s->nvram_write_warning = true;
-            }
-            return;
-        }
-    } else if (read_err &&
-               !g_error_matches(read_err, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
-        if (!s->nvram_write_warning) {
-            warn_report("failed to read zx6000 NVRAM '%s' before saving: %s",
-                        s->nvram_path, read_err->message);
-            s->nvram_write_warning = true;
-        }
-        return;
-    } else {
-        length = sizeof(s->nvram_data);
-    }
-    if (!g_file_set_contents(s->nvram_path, (const char *)s->nvram_data, length,
-                             &err) &&
-        !s->nvram_write_warning) {
-        warn_report("failed to save zx6000 NVRAM '%s': %s", s->nvram_path,
-                    err ? err->message : "unknown error");
-        s->nvram_write_warning = true;
-    }
-}
-
 static void hp_zx6000_pdh_nvram_write(void *opaque, hwaddr addr, uint64_t value,
                                       unsigned int size)
 {
@@ -120,11 +76,17 @@ static void hp_zx6000_pdh_nvram_write(void *opaque, hwaddr addr, uint64_t value,
 
     if (addr == HP_ZX6000_PDH_NVRAM_COMMIT_OFFSET && size == sizeof(value) &&
         value == HP_ZX6000_PDH_NVRAM_COMMIT_MAGIC) {
-        hp_zx6000_pdh_nvram_commit(s);
+        if (hp_zx6000_pdh_nvram_persistent(s)) {
+            hp_ia64_nvram_commit(s->nvram_path, s->nvram_data,
+                                 &s->nvram_write_warning);
+        }
         return;
     }
     for (i = 0; i < size; i++) {
-        s->nvram_data[addr + i] = value >> (i * 8);
+        if (addr + i < IA64_HP_IDENTITY_OFFSET ||
+            addr + i >= IA64_HP_IDENTITY_OFFSET + sizeof(IA64HPIdentity)) {
+            s->nvram_data[addr + i] = value >> (i * 8);
+        }
     }
 }
 
@@ -317,44 +279,6 @@ MemoryRegion *hp_zx6000_pdh_acpi_pm_io(HPZX6000PDHState *s)
     return &s->acpi_pm_io;
 }
 
-static bool hp_zx6000_pdh_load_nvram(HPZX6000PDHState *s, Error **errp)
-{
-    g_autofree char *contents = NULL;
-    g_autoptr(GError) err = NULL;
-    gsize length = 0;
-
-    memset(s->nvram_data, 0, sizeof(s->nvram_data));
-    if (!hp_zx6000_pdh_nvram_persistent(s)) {
-        return true;
-    }
-    if (!g_file_get_contents(s->nvram_path, &contents, &length, &err)) {
-        if (g_error_matches(err, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
-            return true;
-        }
-        error_setg(errp, "failed to load zx6000 NVRAM '%s': %s", s->nvram_path,
-                   err->message);
-        return false;
-    }
-    if (length == 0) {
-        return true;
-    }
-    if (length > sizeof(s->nvram_data)) {
-        error_setg(errp, "zx6000 NVRAM '%s' is %zu bytes; maximum is %zu bytes",
-                   s->nvram_path, (size_t)length, sizeof(s->nvram_data));
-        return false;
-    }
-    if (length != IA64_PLATFORM_MIN_NVRAM_SIZE &&
-        length != sizeof(s->nvram_data)) {
-        error_setg(errp,
-                   "zx6000 NVRAM '%s' must be %zu or %zu bytes; found %zu",
-                   s->nvram_path, (size_t)IA64_PLATFORM_MIN_NVRAM_SIZE,
-                   sizeof(s->nvram_data), (size_t)length);
-        return false;
-    }
-    memcpy(s->nvram_data, contents, length);
-    return true;
-}
-
 static void hp_zx6000_pdh_uart_irq(void *opaque, int n, int level)
 {
     HPZX6000PDHState *s = opaque;
@@ -368,7 +292,9 @@ static void hp_zx6000_pdh_realize(DeviceState *dev, Error **errp)
     SysBusDevice *sbd = SYS_BUS_DEVICE(dev);
     unsigned int i;
 
-    if (!hp_zx6000_pdh_load_nvram(s, errp)) {
+    G_STATIC_ASSERT(sizeof(s->nvram_data) == IA64_HP_NVRAM_SIZE);
+    if (!hp_ia64_nvram_load(HP_IA64_MACHINE(qdev_get_machine()), s->nvram_data,
+                            &s->nvram_path, errp)) {
         return;
     }
     for (i = 0; i < HP_ZX6000_PDH_UART_COUNT; i++) {
@@ -449,6 +375,7 @@ static int hp_zx6000_pdh_post_load(void *opaque, int version_id)
     HPZX6000PDHState *s = opaque;
     uint16_t pm_enable;
 
+    hp_ia64_nvram_post_load(HP_IA64_MACHINE(qdev_get_machine()), s->nvram_data);
     pm_enable = s->acpi_regs.pm1.evt.en;
     qemu_system_wakeup_enable(QEMU_WAKEUP_REASON_RTC,
                               (pm_enable & ACPI_BITMASK_RT_CLOCK_ENABLE) != 0);

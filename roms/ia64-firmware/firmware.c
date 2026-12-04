@@ -15171,7 +15171,7 @@ static BOOLEAN smbios_build_type0(void)
 static BOOLEAN smbios_build_type1(void)
 {
     BOOLEAN zx2000 = fw_hp_zx2000_profile_enabled();
-    const CHAR8 *const Strings[] = {
+    const char *Strings[] = {
         zx2000 ? "HP" : "QEMU",
         zx2000 ? "HP zx2000" : "IA-64 Virtual Platform",
         "1.0",
@@ -15180,8 +15180,20 @@ static BOOLEAN smbios_build_type1(void)
         zx2000 ? "HP Workstation" : "Virtual Machine",
     };
     SMBIOS_TYPE1_SYSTEM_INFORMATION T;
+    IA64HPIdentity identity;
 
     fw_set_mem(&T, sizeof(T), 0);
+    if (mPlatformProfile.Present &&
+        fw_platform_nvram_size() >= IA64_HP_NVRAM_SIZE) {
+        UINTN address = fw_platform_nvram_base() + IA64_HP_IDENTITY_OFFSET;
+
+        fw_copy_mem(&identity, (const void *)address, sizeof(identity));
+        if (identity.Magic == IA64_HP_IDENTITY_MAGIC && identity.Serial[0] &&
+            !identity.Serial[sizeof(identity.Serial) - 1]) {
+            Strings[3] = identity.Serial;
+            fw_copy_mem(T.Uuid, identity.Uuid, sizeof(T.Uuid));
+        }
+    }
     smbios_header_init(&T.Hdr, 1, sizeof(T), 0x0100);
     T.Manufacturer = 1;
     T.ProductName = 2;

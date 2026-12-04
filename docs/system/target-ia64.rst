@@ -430,9 +430,40 @@ All machine models default to ``nvram=auto``.  This uses a file named
 or ``nvram=none`` to disable persistence.  A separate file should be used for
 each virtual machine.
 
-New backing files are 512 KiB.  Existing 64 KiB files remain 64 KiB when
-updated.  The HP models expose a 512 KiB variable store, while the virtual PC
-models use the first 64 KiB and preserve the rest of a larger backing file.
+Virtual PC models use the first 64 KiB of a backing file.  They create
+512 KiB files, keep existing 64 KiB files at their original size and
+preserve the remainder of larger supported files, including HP identities.
+
+HP system identity
+------------------
+
+On ``hp-i2000``, ``hp-zx2000``, ``hp-zx6000`` and ``hp-rx2660``, the bundled
+firmware publishes a system serial number and UUID in SMBIOS Type 1.
+Use the ``system-serial`` machine property (1 to 63 printable ASCII
+characters) and the standard ``-uuid`` option to set either or both.
+For example::
+
+  build/qemu-system-ia64 \
+    -machine hp-zx6000,nvram=vm01.nvram,system-serial=LAB-01 \
+    -uuid 00112233-4455-4677-8899-aabbccddeeff
+
+At first startup QEMU saves both values, generating a random UUID if
+omitted.  The default serial is ``QEMU`` followed by the last 16 hexadecimal
+digits of the UUID.  Later command-line overrides apply only to the
+current run.  With ``nvram=none``, QEMU generates missing values on each
+launch and keeps them across guest resets.
+
+QEMU automatically upgrades an empty, 64 KiB or 512 KiB file without
+changing its existing bytes.  It pads the image to 512 KiB with zeros
+and appends an 88-byte identity record.  The guest still sees 512 KiB,
+with a read-only copy of the identity at offset ``0x7ff80``.  Older
+versions of QEMU that accept only 64 KiB or 512 KiB files cannot use the
+extended file directly.  Keep a backup if you need to return to such a
+version.
+
+If QEMU cannot provision the default file beside the firmware, it warns
+and uses volatile storage.  A failure to provision an explicitly selected
+file stops startup.
 
 Tukwila and the 7500 VT-d test machine
 --------------------------------------

@@ -3206,7 +3206,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
     machine_options = g_strdup_printf(",nvram=%s", quoted_path);
 
     qts = zx6000_start_with_options(machine_options, "-nodefaults");
-    g_assert_false(g_file_test(path, G_FILE_TEST_EXISTS));
+    g_assert_true(g_file_test(path, G_FILE_TEST_EXISTS));
     qtest_writeb(qts, ZX6000_NVRAM_BASE, 0x3c);
     qtest_writeq(qts, ZX6000_NVRAM_BASE + HP_ZX6000_PDH_NVRAM_COMMIT_OFFSET,
                  HP_ZX6000_PDH_NVRAM_COMMIT_MAGIC);
@@ -3214,20 +3214,22 @@ static void test_hp_zx6000_nvram_backing_file(void)
 
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, HP_ZX6000_PDH_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmphex((uint8_t)contents[0], ==, 0x3c);
+    g_assert_cmphex(ldq_le_p(contents + IA64_HP_NVRAM_SIZE), ==,
+                    IA64_HP_IDENTITY_MAGIC);
     zero_tail = g_malloc0(HP_ZX6000_PDH_NVRAM_SIZE - 1U);
     g_assert_cmpmem(contents + 1, HP_ZX6000_PDH_NVRAM_SIZE - 1U, zero_tail,
                     HP_ZX6000_PDH_NVRAM_SIZE - 1U);
     g_clear_pointer(&contents, g_free);
 
-    /* An empty file remains empty until the guest commits NVRAM. */
+    /* Empty files are provisioned just like new files. */
     g_assert_true(g_file_set_contents(path, "", 0, &error));
     g_assert_no_error(error);
     qts = zx6000_start_with_options(machine_options, "-nodefaults");
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, 0);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_clear_pointer(&contents, g_free);
     qtest_writeb(qts, ZX6000_NVRAM_BASE, 0x96);
     qtest_writeq(qts, ZX6000_NVRAM_BASE + HP_ZX6000_PDH_NVRAM_COMMIT_OFFSET,
@@ -3236,11 +3238,11 @@ static void test_hp_zx6000_nvram_backing_file(void)
 
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, HP_ZX6000_PDH_NVRAM_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmphex((uint8_t)contents[0], ==, 0x96);
     g_clear_pointer(&contents, g_free);
 
-    /* A legacy 64 KiB file must remain 64 KiB across load and commit. */
+    /* Grow legacy images without changing the original 64 KiB. */
     memset(initial, 0x5a, ZX6000_NVRAM_PREFIX_SIZE);
     g_assert_true(
         g_file_set_contents(path, initial, ZX6000_NVRAM_PREFIX_SIZE, &error));
@@ -3251,7 +3253,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
         qtest_readb(qts, ZX6000_NVRAM_BASE + ZX6000_NVRAM_PREFIX_SIZE), ==, 0);
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, ZX6000_NVRAM_PREFIX_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmpmem(contents, ZX6000_NVRAM_PREFIX_SIZE, initial,
                     ZX6000_NVRAM_PREFIX_SIZE);
     g_clear_pointer(&contents, g_free);
@@ -3266,7 +3268,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
     initial[0x80] = 0xa5;
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, ZX6000_NVRAM_PREFIX_SIZE);
+    g_assert_cmpuint(length, ==, IA64_HP_NVRAM_FILE_SIZE);
     g_assert_cmpmem(contents, ZX6000_NVRAM_PREFIX_SIZE, initial,
                     ZX6000_NVRAM_PREFIX_SIZE);
     g_clear_pointer(&contents, g_free);
@@ -3275,7 +3277,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
     g_assert_cmphex(qtest_readb(qts, ZX6000_NVRAM_BASE + 0x80), ==, 0xa5);
     g_assert_cmphex(
         qtest_readb(qts, ZX6000_NVRAM_BASE + ZX6000_NVRAM_PREFIX_SIZE + 0x80),
-        ==, 0);
+        ==, 0xc3);
     qtest_quit(qts);
 
     oversized = g_malloc0(ZX6000_NVRAM_PREFIX_SIZE + 1U);
@@ -3283,7 +3285,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
     g_assert_true(g_file_set_contents(path, oversized,
                                       ZX6000_NVRAM_PREFIX_SIZE + 1U, &error));
     g_assert_no_error(error);
-    zx6000_assert_nvram_start_fails(path, "must be 65536 or 524288 bytes");
+    zx6000_assert_nvram_start_fails(path, "65536, 524288 or 524376 bytes");
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
     g_assert_cmpuint(length, ==, ZX6000_NVRAM_PREFIX_SIZE + 1U);
@@ -3295,7 +3297,7 @@ static void test_hp_zx6000_nvram_backing_file(void)
     g_assert_true(g_file_set_contents(path, oversized,
                                       HP_ZX6000_PDH_NVRAM_SIZE + 1, &error));
     g_assert_no_error(error);
-    zx6000_assert_nvram_start_fails(path, "maximum is 524288 bytes");
+    zx6000_assert_nvram_start_fails(path, "65536, 524288 or 524376 bytes");
 
     g_assert_cmpint(g_unlink(path), ==, 0);
     g_assert_cmpint(g_rmdir(tmpdir), ==, 0);

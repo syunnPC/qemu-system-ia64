@@ -257,49 +257,6 @@ static uint64_t hp_i2000_nvram_read(void *opaque, hwaddr addr,
     return value;
 }
 
-static void hp_i2000_nvram_commit(HPI2000NvramState *s)
-{
-    g_autofree char *contents = NULL;
-    g_autoptr(GError) read_error = NULL;
-    g_autoptr(GError) error = NULL;
-    gsize length = sizeof(s->data);
-
-    if (!hp_i2000_nvram_persistent(s)) {
-        return;
-    }
-    if (g_file_get_contents(s->path, &contents, &length, &read_error)) {
-        if (length == 0) {
-            length = sizeof(s->data);
-        } else if (length != IA64_PLATFORM_MIN_NVRAM_SIZE &&
-                   length != sizeof(s->data)) {
-            if (!s->write_warning) {
-                warn_report("refusing to overwrite i2000 NVRAM '%s': "
-                            "expected %zu or %zu bytes, found %zu",
-                            s->path, (size_t)IA64_PLATFORM_MIN_NVRAM_SIZE,
-                            sizeof(s->data), (size_t)length);
-                s->write_warning = true;
-            }
-            return;
-        }
-    } else if (read_error &&
-               !g_error_matches(read_error, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
-        if (!s->write_warning) {
-            warn_report("failed to read i2000 NVRAM '%s' before saving: %s",
-                        s->path, read_error->message);
-            s->write_warning = true;
-        }
-        return;
-    } else {
-        length = sizeof(s->data);
-    }
-    if (!g_file_set_contents(s->path, (const char *)s->data, length, &error) &&
-        !s->write_warning) {
-        warn_report("failed to save i2000 NVRAM '%s': %s", s->path,
-                    error->message);
-        s->write_warning = true;
-    }
-}
-
 static void hp_i2000_nvram_write(void *opaque, hwaddr addr, uint64_t value,
                                  unsigned int size)
 {
@@ -309,11 +266,16 @@ static void hp_i2000_nvram_write(void *opaque, hwaddr addr, uint64_t value,
     if (addr == IA64_I2000_PROFILE_NVRAM_COMMIT_OFFSET &&
         size == sizeof(value) &&
         value == IA64_I2000_PROFILE_NVRAM_COMMIT_MAGIC) {
-        hp_i2000_nvram_commit(s);
+        if (hp_i2000_nvram_persistent(s)) {
+            hp_ia64_nvram_commit(s->path, s->data, &s->write_warning);
+        }
         return;
     }
     for (i = 0; i < size; i++) {
-        s->data[addr + i] = value >> (i * 8);
+        if (addr + i < IA64_HP_IDENTITY_OFFSET ||
+            addr + i >= IA64_HP_IDENTITY_OFFSET + sizeof(IA64HPIdentity)) {
+            s->data[addr + i] = value >> (i * 8);
+        }
     }
 }
 
@@ -333,47 +295,13 @@ static const MemoryRegionOps hp_i2000_nvram_ops = {
     },
 };
 
-static bool hp_i2000_nvram_load(HPI2000NvramState *s, Error **errp)
-{
-    g_autofree char *contents = NULL;
-    g_autoptr(GError) error = NULL;
-    gsize length = 0;
-
-    memset(s->data, 0, sizeof(s->data));
-    if (!hp_i2000_nvram_persistent(s)) {
-        return true;
-    }
-    if (!g_file_get_contents(s->path, &contents, &length, &error)) {
-        if (g_error_matches(error, G_FILE_ERROR, G_FILE_ERROR_NOENT)) {
-            return true;
-        }
-        error_setg(errp, "failed to load i2000 NVRAM '%s': %s", s->path,
-                   error->message);
-        return false;
-    }
-    if (length == 0) {
-        return true;
-    }
-    if (length > sizeof(s->data)) {
-        error_setg(errp, "i2000 NVRAM '%s' exceeds %zu bytes", s->path,
-                   sizeof(s->data));
-        return false;
-    }
-    if (length != IA64_PLATFORM_MIN_NVRAM_SIZE && length != sizeof(s->data)) {
-        error_setg(errp, "i2000 NVRAM '%s' must be %zu or %zu bytes; found %zu",
-                   s->path, (size_t)IA64_PLATFORM_MIN_NVRAM_SIZE,
-                   sizeof(s->data), (size_t)length);
-        return false;
-    }
-    memcpy(s->data, contents, length);
-    return true;
-}
-
 static void hp_i2000_nvram_realize(DeviceState *dev, Error **errp)
 {
     HPI2000NvramState *s = HP_I2000_NVRAM(dev);
 
-    if (!hp_i2000_nvram_load(s, errp)) {
+    G_STATIC_ASSERT(sizeof(s->data) == IA64_HP_NVRAM_SIZE);
+    if (!hp_ia64_nvram_load(HP_IA64_MACHINE(qdev_get_machine()), s->data,
+                            &s->path, errp)) {
         return;
     }
     memory_region_init_io(&s->mmio, OBJECT(s), &hp_i2000_nvram_ops, s,
@@ -381,8 +309,17 @@ static void hp_i2000_nvram_realize(DeviceState *dev, Error **errp)
     sysbus_init_mmio(SYS_BUS_DEVICE(s), &s->mmio);
 }
 
+static int hp_i2000_nvram_post_load(void *opaque, int version_id)
+{
+    HPI2000NvramState *s = opaque;
+
+    hp_ia64_nvram_post_load(HP_IA64_MACHINE(qdev_get_machine()), s->data);
+    return 0;
+}
+
 static const VMStateDescription vmstate_hp_i2000_nvram = {
     .name = TYPE_HP_I2000_NVRAM,
+    .post_load = hp_i2000_nvram_post_load,
     .version_id = 1,
     .minimum_version_id = 1,
     .fields = (const VMStateField[]) { VMSTATE_UINT8_ARRAY(

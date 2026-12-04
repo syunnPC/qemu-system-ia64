@@ -20,6 +20,7 @@ struct HPIA64MachineState {
     MachineState parent_obj;
 
     bool alat_full;
+    char system_serial[IA64_HP_SERIAL_SIZE];
     MemoryRegion *pib;
     IA64RasHubState *ras;
     IA64PlatformDescriptorDevice *descriptor_device;
@@ -39,6 +40,11 @@ struct HPIA64MachineClass {
     hwaddr descriptor_gpa;
     bool (*validate_smp)(const MachineState *machine, Error **errp);
 };
+
+bool hp_ia64_nvram_load(HPIA64MachineState *machine, uint8_t *data,
+                        char **pathp, Error **errp);
+void hp_ia64_nvram_post_load(HPIA64MachineState *machine, const uint8_t *data);
+void hp_ia64_nvram_commit(const char *path, const uint8_t *data, bool *warned);
 
 bool hp_ia64_machine_validate(HPIA64MachineState *machine, Error **errp);
 bool hp_ia64_machine_create_ras(HPIA64MachineState *machine, hwaddr base,

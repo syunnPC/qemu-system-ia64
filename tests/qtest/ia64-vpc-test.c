@@ -1765,28 +1765,30 @@ static void test_nvram_legacy_file(void)
     g_assert_cmpint(g_rmdir(tmpdir), ==, 0);
 }
 
-static void test_nvram_extended_file(void)
+static void check_nvram_extended_file(size_t file_size)
 {
     const uint64_t initial_value = 0x0123456789abcdefULL;
     const uint64_t committed_value = 0xfedcba9876543210ULL;
     g_autofree char *tmpdir = NULL;
     g_autofree char *path = NULL;
     g_autofree char *quoted_path = NULL;
-    g_autofree char *expected = g_malloc(IA64_NVRAM_EXTENDED_FILE_SIZE);
+    g_autofree char *expected = g_malloc(file_size);
     g_autofree char *contents = NULL;
     g_autoptr(GError) error = NULL;
     gsize length = 0;
     QTestState *qts;
 
-    memset(expected, 0xa5, IA64_NVRAM_EXTENDED_FILE_SIZE);
+    memset(expected, 0xa5, file_size);
+    if (file_size == IA64_HP_NVRAM_FILE_SIZE) {
+        stq_le_p(expected + IA64_HP_NVRAM_SIZE, IA64_HP_IDENTITY_MAGIC);
+    }
     stq_le_p(expected, initial_value);
     tmpdir = g_dir_make_tmp("ia64-vpc-extended-nvram-XXXXXX", &error);
     g_assert_no_error(error);
     g_assert_nonnull(tmpdir);
     path = g_build_filename(tmpdir, "nvram.bin", NULL);
     quoted_path = g_shell_quote(path);
-    g_assert_true(g_file_set_contents(path, expected,
-                                      IA64_NVRAM_EXTENDED_FILE_SIZE, &error));
+    g_assert_true(g_file_set_contents(path, expected, file_size, &error));
     g_assert_no_error(error);
 
     qts = ia64_vpc_nvram_start(quoted_path);
@@ -1799,8 +1801,8 @@ static void test_nvram_extended_file(void)
     stq_le_p(expected, committed_value);
     g_assert_true(g_file_get_contents(path, &contents, &length, &error));
     g_assert_no_error(error);
-    g_assert_cmpuint(length, ==, IA64_NVRAM_EXTENDED_FILE_SIZE);
-    g_assert_cmpmem(contents, length, expected, IA64_NVRAM_EXTENDED_FILE_SIZE);
+    g_assert_cmpuint(length, ==, file_size);
+    g_assert_cmpmem(contents, length, expected, file_size);
 
     qts = ia64_vpc_nvram_start(quoted_path);
     g_assert_cmphex(qtest_readq(qts, IA64_NVRAM_BASE), ==, committed_value);
@@ -1808,6 +1810,12 @@ static void test_nvram_extended_file(void)
 
     g_assert_cmpint(g_unlink(path), ==, 0);
     g_assert_cmpint(g_rmdir(tmpdir), ==, 0);
+}
+
+static void test_nvram_extended_file(void)
+{
+    check_nvram_extended_file(IA64_NVRAM_EXTENDED_FILE_SIZE);
+    check_nvram_extended_file(IA64_HP_NVRAM_FILE_SIZE);
 }
 
 static void ia64_qpci_init(QGenericPCIBus *gbus, QTestState *qts)
