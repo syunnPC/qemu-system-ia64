@@ -500,6 +500,39 @@ def test_timer_interrupt_waits_for_collection_serialization(qemu):
         }, name=f"timer_collection_{serialize.__name__}")
 
 
+"""HP-UX 11.31's kai_itc_d does "ssm psr.i|psr.ic", a branch, then srlz.d.
+A pending timer interrupt must wait for the srlz.d: one taken before it
+sets ISR.ni, which HP-UX reports as a nested interruption."""
+test_timer_interrupt_waits_for_serialization_after_branch = require_registers(
+    "timer_interrupt_waits_for_serialization_after_branch", [
+        (0x10, 0x00, adds(3, 0xef, 0), nop_i(), nop_i()),
+        (0x20, 0x00, mov_m_gr_cr(3, IA64_CR_ITV), nop_i(), nop_i()),
+        (0x30, 0x00, mov_m_ar_gr(3, 44), nop_i(), nop_i()),
+        (0x40, 0x00, addl(4, IA64_ITC_TICKS_PER_MILLISECOND, 3),
+         nop_i(), nop_i()),
+        (0x50, 0x00, mov_m_gr_cr(4, IA64_CR_ITM), nop_i(), nop_i()),
+        # Pend the timer before enabling interrupts and collection together.
+        (0x60, 0x00, mov_m_cr_gr(4, IA64_CR_SAPIC_IRR3), nop_i(), nop_i()),
+        (0x70, 0x00, nop_m(), cmp_eq_imm(6, 7, 0, 4), nop_i()),
+        (0x80, 0x10, nop_m(), nop_i(), br_cond(0x80, 0x60, qp=6)),
+        (0x90, 0x01, ssm(IA64_PSR_IC | IA64_PSR_I), nop_i(), nop_i()),
+        (0xa0, 0x10, nop_m(), nop_i(), br_cond(0xa0, 0x100)),
+        (0x100, 0x10, nop_m(), nop_i(), br_cond(0x100, 0x140)),
+        (0x140, 0x01, srlz_d(), nop_i(), nop_i()),
+        (0x150, 0x10, nop_m(), nop_i(), br_cond(0x150, 0x150)),
+        (0x3000, 0x00, mov_m_cr_gr(8, 19), nop_i(), nop_i()),
+        (0x3010, 0x00, mov_m_cr_gr(10, 17), nop_i(), nop_i()),
+        (0x3020, 0x00, mov_m_cr_gr(11, IA64_CR_SAPIC_IVR), nop_i(), nop_i()),
+        (0x3030, 0x10, nop_m(), nop_i(), br_cond(0x3030, 0x3030)),
+    ], {
+        "ip": 0x3030,
+        "exception": IA64_EXCP_NONE,
+        "r8": 0x140,
+        "r10": 1 << IA64_ISR_EI_SHIFT,
+        "r11": 0xef,
+    }, entry=0x10)
+
+
 # flushrs exposes an interrupt window after each mandatory store.  Enabling
 # PSR.i in slot 0 and starting flushrs in slot 1 of the same bundle prevents
 # the ordinary execution loop from accepting the already-pended timer first.
@@ -6367,6 +6400,7 @@ CASE_NAMES = (
     'tpr_mmi_masks_timer_until_cleared',
     'tpr_preserves_mmi_and_mic',
     'timer_interrupt_waits_for_collection_serialization',
+    'timer_interrupt_waits_for_serialization_after_branch',
     'unimplemented_physical_instruction_traps',
 )
 

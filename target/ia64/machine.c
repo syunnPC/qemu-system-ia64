@@ -311,7 +311,7 @@ const VMStateDescription vmstate_ia64_cpu = {
             VMSTATE_BOOL(env.exception_state.native_completion_trap, IA64CPU),
             VMSTATE_UINT64(env.exception_state.psr_before_insn, IA64CPU),
             VMSTATE_BOOL(env.exception_state.psr_ic_inflight, IA64CPU),
-            VMSTATE_BOOL(env.exception_state.psr_i_deferred, IA64CPU),
+            VMSTATE_UINT8(env.exception_state.psr_i_deferred, IA64CPU),
             VMSTATE_UINT64(env.exception_state.psr_suppression_before_insn,
                            IA64CPU),
 

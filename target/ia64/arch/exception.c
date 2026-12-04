@@ -742,8 +742,8 @@ static bool ia64_external_interrupt_enabled(CPUIA64State *env)
     if (!nmi_pending && env->exception_state.psr_i_deferred) {
         /*
          * Interrupt unmasking need not take effect immediately (SDM 5.8.2.1).
-         * The next native TB consumes this delay when execution begins;
-         * retries in the host execution loop must not consume it early.
+         * Each native TB consumes one bundle of this delay when execution
+         * begins; retries in the host execution loop must not consume it.
          */
         return false;
     }

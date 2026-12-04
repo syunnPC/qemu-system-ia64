@@ -839,7 +839,7 @@ void ia64_tlb_serialize(CPUIA64State *env, uint32_t serialize_data,
 
     if (serialize_data) {
         env->exception_state.psr_ic_inflight = false;
-        env->exception_state.psr_i_deferred = false;
+        env->exception_state.psr_i_deferred = 0;
         if (env->mmu.pending_purge_data_count != 0) {
             data_purged = ia64_complete_pending_purges(
                 env, env->mmu.tlb_data, &env->mmu.tlb_data_count,
@@ -1224,11 +1224,13 @@ void ia64_mmu_ptc_purge(CPUIA64State *env, uint64_t va, uint64_t size_reg,
 void ia64_mmu_invalidate_tc(CPUIA64State *env)
 {
     bool psr_ic_inflight = env->exception_state.psr_ic_inflight;
+    uint8_t psr_i_deferred = env->exception_state.psr_i_deferred;
 
     ia64_mark_pending_purge_all_tc_env(env);
     ia64_tlb_serialize(env, 1, 1);
     /* TC replacement is not an instruction/data serialization event. */
     env->exception_state.psr_ic_inflight = psr_ic_inflight;
+    env->exception_state.psr_i_deferred = psr_i_deferred;
 }
 
 uint64_t ia64_mmu_tpa(CPUIA64State *env, uint64_t va)

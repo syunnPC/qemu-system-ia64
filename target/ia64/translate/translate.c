@@ -4432,8 +4432,16 @@ static void ia64_tr_init_disas_context(DisasContextBase *db, CPUState *cs)
 static void ia64_tr_tb_start(DisasContextBase *db, CPUState *cs)
 {
     if (db->tb->flags & IA64_TB_FLAG_IRQ_DEFER) {
-        tcg_gen_st8_i32(tcg_constant_i32(0), tcg_env,
-                        offsetof(CPUIA64State, exception_state.psr_i_deferred));
+        TCGv_i32 left = tcg_temp_new_i32();
+
+        /* This TB is one bundle long. */
+        tcg_gen_ld8u_i32(left, tcg_env,
+                         offsetof(CPUIA64State,
+                                  exception_state.psr_i_deferred));
+        tcg_gen_subi_i32(left, left, 1);
+        tcg_gen_st8_i32(left, tcg_env,
+                        offsetof(CPUIA64State,
+                                 exception_state.psr_i_deferred));
     }
 }
 

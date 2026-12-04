@@ -1072,6 +1072,15 @@ static void ia64_swap_banked_gr(CPUIA64State *env)
     }
 }
 
+/*
+ * An interruption taken after PSR.ic was set but before it is serialized
+ * sets ISR.ni.  HP-UX 11.31 panics on that ("Nested interruption"): its
+ * kai_itc_d does "ssm psr.i|psr.ic", a branch and then srlz.d.  Give such
+ * code this many bundles to reach the srlz, which ends the delay.  Code
+ * that never serializes gets its interrupts after them.
+ */
+#define IA64_PSR_IC_SETTLE_BUNDLES 16
+
 void ia64_set_psr(CPUIA64State *env, uint64_t value)
 {
     uint64_t changed = env->psr ^ value;
@@ -1080,9 +1089,12 @@ void ia64_set_psr(CPUIA64State *env, uint64_t value)
         env->exception_state.psr_ic_inflight = true;
     }
     if (!(value & IA64_PSR_I) || (value & IA64_PSR_IS)) {
-        env->exception_state.psr_i_deferred = false;
-    } else if ((changed & IA64_PSR_I) && env->exception_state.psr_ic_inflight) {
-        env->exception_state.psr_i_deferred = true;
+        env->exception_state.psr_i_deferred = 0;
+    } else if (changed & value & IA64_PSR_IC) {
+        env->exception_state.psr_i_deferred = IA64_PSR_IC_SETTLE_BUNDLES;
+    } else if ((changed & IA64_PSR_I) && env->exception_state.psr_ic_inflight &&
+               env->exception_state.psr_i_deferred == 0) {
+        env->exception_state.psr_i_deferred = 1;
     }
     if (changed & IA64_PSR_BN) {
         ia64_swap_banked_gr(env);
