@@ -208,6 +208,16 @@ typedef struct IA64RSEState {
      */
     uint64_t rse_rnat_addr;
     uint64_t rse_rnat_defined;
+    /*
+     * The whole value software last wrote to AR.RNAT, while the spill latch
+     * still holds that write's collection (rse_rnat_raw_addr, UINT64_MAX for
+     * none).  Writing BSPSTORE makes RNAT undefined (SDM Vol.2 6.5.3), but
+     * processors keep the register, and HP Integrity VM's stack switch
+     * writes the new context's RNAT before its BSPSTORE.  Only a
+     * mov-to-BSPSTORE that follows such a write uses it.
+     */
+    uint64_t rse_rnat_raw;
+    uint64_t rse_rnat_raw_addr;
     uint64_t rse_load_rnat;
     uint64_t rse_load_rnat_addr;
     uint64_t rse_load_rnat_defined;

@@ -452,13 +452,13 @@ void ia64_system_write_ar(CPUIA64State *env, uint32_t ar_num, uint64_t value)
          * empties and the dirty partition is preserved by rebasing
          * AR.BSP to the new address plus the dirty registers and their
          * intervening NaT collections.  No memory traffic occurs.
-         * RNAT becomes architecturally undefined.  The RSE documents this
-         * target's deterministic compatibility choices for readback and a
-         * later spill; software still must restore RNAT before relying on it.
+         * RNAT becomes architecturally undefined, but an RNAT value written
+         * just before for the old collection carries over (see
+         * ia64_rse_rnat_bspstore_written).
          */
         int32_t dirty = MAX(env->rse.rse_dirty, 0);
 
-        ia64_rse_rnat_undefined(env, "mov-bspstore");
+        ia64_rse_rnat_bspstore_written(env, old_value);
         env->rse.rse_dirty_nat = ia64_rse_nat_words_grow(value, dirty);
         env->ar_bsp =
             value + (uint64_t)(env->rse.rse_dirty + env->rse.rse_dirty_nat) * 8;

@@ -189,6 +189,14 @@ static bool ia64_rse_migration_view_valid(const IA64RSEMigrationView *state,
     return true;
 }
 
+/* A live software RNAT value belongs to the collection in the spill latch. */
+static bool ia64_rnat_raw_valid(const IA64RSEState *rse)
+{
+    return rse->rse_rnat_raw_addr == UINT64_MAX ||
+           (rse->rse_rnat_raw_addr == rse->rse_rnat_addr &&
+            (rse->rse_rnat_raw & ~INT64_MAX) == 0);
+}
+
 bool ia64_rse_migration_state_valid(const CPUIA64State *env,
                                     bool has_clean_partition)
 {
@@ -225,7 +233,8 @@ bool ia64_rse_migration_state_valid(const CPUIA64State *env,
         .completion_source_slot = rse->rse_completion_source_slot,
     };
 
-    return ia64_rse_migration_view_valid(&state, has_clean_partition);
+    return ia64_rnat_raw_valid(rse) &&
+           ia64_rse_migration_view_valid(&state, has_clean_partition);
 }
 
 bool ia64_firmware_debug_rse_migration_state_valid(

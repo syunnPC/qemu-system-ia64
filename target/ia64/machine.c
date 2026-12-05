@@ -162,6 +162,39 @@ static void ia64_migration_reset_fp_status(CPUIA64State *env)
     update_mxcsr_status(xenv);
 }
 
+/*
+ * AR.RNAT as software wrote it, for a mov-to-BSPSTORE that follows.  Sent only
+ * while such a write is live, so that streams without it still load.
+ */
+static bool ia64_rnat_raw_needed(void *opaque)
+{
+    IA64CPU *cpu = opaque;
+
+    return cpu->env.rse.rse_rnat_raw_addr != UINT64_MAX;
+}
+
+static const VMStateDescription vmstate_ia64_rnat_raw = {
+    .name = "cpu/rnat-raw",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = ia64_rnat_raw_needed,
+    .fields =
+        (const VMStateField[]) {
+            VMSTATE_UINT64(env.rse.rse_rnat_raw, IA64CPU),
+            VMSTATE_UINT64(env.rse.rse_rnat_raw_addr, IA64CPU),
+            VMSTATE_END_OF_LIST() }
+};
+
+static int ia64_cpu_pre_load(void *opaque)
+{
+    IA64CPU *cpu = opaque;
+
+    /* The state before the load must not survive a stream without it. */
+    cpu->env.rse.rse_rnat_raw = 0;
+    cpu->env.rse.rse_rnat_raw_addr = UINT64_MAX;
+    return 0;
+}
+
 static int ia64_cpu_pre_save(void *opaque)
 {
     IA64CPU *cpu = opaque;
@@ -264,6 +297,7 @@ const VMStateDescription vmstate_ia64_cpu = {
     .name = "cpu",
     .version_id = 12,
     .minimum_version_id = 12,
+    .pre_load = ia64_cpu_pre_load,
     .pre_save = ia64_cpu_pre_save,
     .post_load = ia64_cpu_post_load,
     .fields =
@@ -525,5 +559,9 @@ const VMStateDescription vmstate_ia64_cpu = {
                            vmstate_ia64_rnat_writeback_image,
                            IA64RnatWritebackImage),
             VMSTATE_BOOL(mca_rse_valid, IA64CPU),
-            VMSTATE_BOOL(boot_info_pending, IA64CPU), VMSTATE_END_OF_LIST() }
+            VMSTATE_BOOL(boot_info_pending, IA64CPU), VMSTATE_END_OF_LIST() },
+    .subsections =
+        (const VMStateDescription *const[]) {
+            &vmstate_ia64_rnat_raw,
+            NULL }
 };
