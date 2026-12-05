@@ -141,6 +141,7 @@ uint64_t ia64_rse_read_rnat(const CPUIA64State *env);
 uint64_t ia64_rse_read_rnat_defined(const CPUIA64State *env);
 void ia64_rse_rnat_reloaded(CPUIA64State *env);
 void ia64_rse_rnat_undefined(CPUIA64State *env, const char *site);
+void ia64_rse_rnat_bspstore_written(CPUIA64State *env, uint64_t old_bspstore);
 void ia64_rse_pop_return_frame(CPUIA64State *env, uint64_t pfs);
 #ifdef CONFIG_DEBUG_TCG
 void ia64_rse_check(CPUIA64State *env, const char *site);

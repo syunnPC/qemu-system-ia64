@@ -586,6 +586,7 @@ static void ia64_rse_rnat_bind(CPUIA64State *env, uint64_t collection_addr)
                                env->rse.rse_rnat_addr, env->ar_rnat,
                                env->rse.rse_rnat_defined, collection_addr);
     ia64_rse_rnat_shadow_stash(env);
+    env->rse.rse_rnat_raw_addr = UINT64_MAX;
     /*
      * A completed collection obtained by a mandatory fill remains the
      * authoritative backing-store image for bits below BSPSTORE.  When the
@@ -642,6 +643,8 @@ void ia64_rse_rnat_reloaded(CPUIA64State *env)
         ia64_rse_rnat_shadow_stash(env);
     }
     ia64_rse_rnat_shadow_remove(env, collection_addr, "reload-discard");
+    env->rse.rse_rnat_raw = env->ar_rnat & INT64_MAX;
+    env->rse.rse_rnat_raw_addr = collection_addr;
     env->rse.rse_rnat_addr = collection_addr;
     env->rse.rse_rnat_defined = ia64_rse_rnat_low_mask(bit);
     env->ar_rnat &= env->rse.rse_rnat_defined;
@@ -669,6 +672,7 @@ static void ia64_rse_rnat_detach(CPUIA64State *env, const char *site,
     env->ar_rnat = 0;
     env->rse.rse_rnat_addr = UINT64_MAX;
     env->rse.rse_rnat_defined = 0;
+    env->rse.rse_rnat_raw_addr = UINT64_MAX;
     ia64_rse_invalidate_load_rnat(env);
     if (discard_writeback) {
         ia64_rse_rnat_shadow_clear_all(env);
@@ -679,6 +683,35 @@ static void ia64_rse_rnat_detach(CPUIA64State *env, const char *site,
 void ia64_rse_rnat_undefined(CPUIA64State *env, const char *site)
 {
     ia64_rse_rnat_detach(env, site, true);
+}
+
+/*
+ * mov-to-BSPSTORE, after AR.BSPSTORE took the new value.  RNAT becomes
+ * undefined (SDM Vol.2 6.5.3) and all cached collection state goes.  But
+ * processors keep the RNAT register itself, and HP Integrity VM's stack
+ * switch relies on that: it writes the new context's RNAT first and its
+ * BSPSTORE second.  So when software wrote RNAT for the old collection and
+ * the RSE has not moved on since, RNAT keeps that value: its bits up to
+ * the new RNATBitIndex are the new collection's partial NaT bits.
+ */
+void ia64_rse_rnat_bspstore_written(CPUIA64State *env, uint64_t old_bspstore)
+{
+    uint64_t old_collection = ia64_rse_collect_word(old_bspstore);
+    bool carry = env->rse.rse_rnat_raw_addr == old_collection &&
+                 env->rse.rse_rnat_addr == old_collection;
+    uint64_t raw = (env->rse.rse_rnat_raw & ~env->rse.rse_rnat_defined) |
+                   (env->ar_rnat & env->rse.rse_rnat_defined);
+    uint64_t collection_addr = ia64_rse_collect_word(env->ar_bspstore);
+
+    ia64_rse_rnat_undefined(env, "mov-bspstore");
+    if (carry) {
+        env->rse.rse_rnat_addr = collection_addr;
+        env->rse.rse_rnat_defined =
+            ia64_rse_rnat_low_mask(ia64_rse_collect_bit(env->ar_bspstore));
+        env->ar_rnat = raw & env->rse.rse_rnat_defined;
+        env->rse.rse_rnat_raw = raw & INT64_MAX;
+        env->rse.rse_rnat_raw_addr = collection_addr;
+    }
 }
 
 static void ia64_rse_rnat_move_bspstore(CPUIA64State *env, uint64_t bspstore)
@@ -699,6 +732,9 @@ static void ia64_rse_rnat_move_bspstore(CPUIA64State *env, uint64_t bspstore)
         env->ar_rnat &= env->rse.rse_rnat_defined;
     }
     ia64_rse_rnat_shadow_clip(env, collection_addr, keep);
+    if (env->rse.rse_rnat_raw_addr != collection_addr) {
+        env->rse.rse_rnat_raw_addr = UINT64_MAX;
+    }
     env->ar_bspstore = bspstore;
 }
 
@@ -1238,6 +1274,7 @@ void ia64_rse_restore_context(CPUIA64State *env,
     env->rse.rse_invalid = state->invalid;
     env->rse.rse_rnat_addr = state->rnat_addr;
     env->rse.rse_rnat_defined = state->rnat_defined;
+    env->rse.rse_rnat_raw_addr = UINT64_MAX;
     env->rse.rse_load_rnat = state->load_rnat;
     env->rse.rse_load_rnat_addr = state->load_rnat_addr;
     env->rse.rse_load_rnat_defined = state->load_rnat_defined;
@@ -1337,6 +1374,7 @@ static int ia64_rse_store_one(CPUIA64State *env, uintptr_t ra)
         env->ar_rnat = 0;
         env->ar_bspstore = bspstore + 8;
         env->rse.rse_rnat_addr = UINT64_MAX;
+        env->rse.rse_rnat_raw_addr = UINT64_MAX;
         env->rse.rse_rnat_defined = 0;
         env->rse.rse_dirty_nat--;
         if (ia64_rse_has_clean_partition(env)) {

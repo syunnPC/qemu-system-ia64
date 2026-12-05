@@ -232,6 +232,7 @@ static int ia64_cpu_post_load(void *opaque, int version_id)
     env->mmu.tlb_data_victim_next = 0;
     env->mmu.tlb_inst_victim_next = 0;
     env->rse.rse_rnat_shadow_last = 0;
+    env->rse.rse_rnat_raw_addr = UINT64_MAX;
 
     /*
      * The host softmmu TLB is rebuilt after migration.  Any entries recorded
