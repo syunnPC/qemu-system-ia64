@@ -172,6 +172,7 @@ from .encoding import (
     reserved_memory_selector,
     rfi_b,
     rfi_to_gr,
+    rsm,
     rum,
     run_program,
     srlz_d,
@@ -917,6 +918,28 @@ def test_data_big_endian_change_applies_within_bundle(qemu):
             "r8": expected,
         }, name=f"data_big_endian_within_bundle_{name}")
 
+
+"""A predicated ssm ends its bundle's translation.  The jump to the next
+bundle must not be chained for good by a pass that did not run the ssm: a
+later pass that does run it needs a translation for the other PSR.be."""
+test_predicated_psr_change_selects_successor_tb = require_registers(
+    "predicated_psr_change_selects_successor_tb", [
+        (0x10, *movl_mlx(3, 0x100000)),
+        (0x20, *movl_mlx(4, 0x0102030405060708)),
+        (0x30, 0x00, st8(3, 4), adds(10, 0, 0), nop_i()),
+        # Passes 0 and 1 do not run the ssm, pass 2 does.
+        (0x40, 0x01, nop_m(), cmp_eq_imm(6, 7, 2, 10), nop_i()),
+        (0x50, 0x01, ssm(IA64_PSR_BE, qp=6), nop_i(), nop_i()),
+        (0x60, 0x01, ld8(8, 3), nop_i(), nop_i()),
+        (0x70, 0x01, rsm(IA64_PSR_BE), adds(10, 1, 10), nop_i()),
+        (0x80, 0x10, nop_m(), nop_i(), br_cond(0x80, 0x40, qp=7)),
+        (0x90, 0x10, nop_m(), nop_i(), br_cond(0x90, 0x90)),
+    ], {
+        "ip": 0x90,
+        "exception": IA64_EXCP_NONE,
+        "r8": 0x0807060504030201,
+        "r10": 3,
+    }, entry=0x10)
 
 test_data_big_endian_cmpxchg4 = require_registers(
     "data_big_endian_cmpxchg4", [
@@ -3872,6 +3895,7 @@ CASE_NAMES = (
     'semaphore_ops_invalidate_advanced_loads',
     'simd_helper_nat_propagates',
     'predicate_sparse_write_nat_consumes',
+    'predicated_psr_change_selects_successor_tb',
     'predicate_empty_write_nat_consumes',
     'smp_full_alat_model_remains_enabled',
     'speculative_load_defers_nat_base',
