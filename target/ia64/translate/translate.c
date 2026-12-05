@@ -4679,7 +4679,16 @@ void ia64_gen_goto_tb_group(DisasContext *ctx, uint64_t dest, bool group_start)
     ia64_gen_save_fault_slot_for_exit(ctx);
     ia64_gen_clear_ri();
     tcg_gen_movi_i64(cpu_ip, dest);
+    /*
+     * A bundle that ends the TB for a state change (rsm, ssm, mov psr.l,
+     * ...) must not chain directly: the successor's TB key (PSR.dt, be, ic,
+     * cpl, ...) depends on whether a predicated change ran, and a chained
+     * jump would reuse the first successor for every later pass.  HP
+     * Integrity VM's TLB-miss handler does "(p37) rsm psr.dt", so its loads
+     * then ran with the wrong translation mode.
+     */
     if (slot < 2 && ctx->memory.direct_chain_nat_safe &&
+        !ctx->restart.exit_after_bundle &&
         !(ctx->base.tb->flags & IA64_TB_FLAG_IRQ_DEFER) &&
         translator_use_goto_tb(&ctx->base, dest)) {
         TCGLabel *lookup = NULL;
