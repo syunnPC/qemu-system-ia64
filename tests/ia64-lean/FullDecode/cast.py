@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 
-from bits import Bits
+from FullDecode.bits import Bits
 
 
 class Unsupported(ValueError):
@@ -89,8 +89,8 @@ class Exit:
 
 
 class Machine:
-    def __init__(self, document):
-        self.bits = Bits()
+    def __init__(self, document, bits=None):
+        self.bits = Bits() if bits is None else bits
         self.types = {}
         self.aliases = {}
         self.enums = {}
@@ -104,13 +104,20 @@ class Machine:
         for item in children(document):
             kind = item["kind"]
             name = item.get("name")
-            if kind == "EnumDecl" and name:
+            if kind == "EnumDecl":
                 n = 0
                 for entry in children(item):
                     if entry["kind"] != "EnumConstantDecl":
                         continue
-                    if children(entry):
-                        n = int(children(entry)[0]["value"], 0)
+                    initializer = [item for item in children(entry)
+                                   if item["kind"] != "FullComment"]
+                    if initializer:
+                        while (len(initializer) == 1 and
+                               initializer[0]["kind"] == "ImplicitCastExpr"):
+                            initializer = children(initializer[0])
+                        need(len(initializer) == 1 and "value" in initializer[0],
+                             f"unsupported enum initializer: {entry['name']}")
+                        n = int(initializer[0]["value"], 0)
                     self.enums[entry["name"]] = n
                     n += 1
             elif kind == "RecordDecl" and name and item.get("completeDefinition"):
@@ -369,13 +376,19 @@ class Machine:
     def binary(self, node, frame):
         left, right = children(node)
         op = node["opcode"]
-        if op in ("=", "&="):
+        if op in ("=", "&=", "|="):
             target = self.lvalue(left, frame)
             rv = self.pure_expr(right, frame)
-            if op == "&=":
+            if op != "=":
                 old = self.read(target, frame)
-                need(isinstance(old, tuple) and len(old) == len(rv), "unsupported compound assignment")
-                rv = tuple(self.bits.both(a, b) for a, b in zip(old, rv, strict=True))
+                width, signed = self.integer(ctype(left))
+                arithmetic, _ = self.integer(ctype({"type": node["computeResultType"]}))
+                need(isinstance(old, tuple) and len(old) == width and len(rv) == arithmetic,
+                     "unsupported compound assignment")
+                combine = self.bits.both if op == "&=" else self.bits.either
+                promoted = self.bits.cast(old, arithmetic, signed)
+                result = tuple(combine(a, b) for a, b in zip(promoted, rv, strict=True))
+                rv = self.bits.cast(result, width)
             self.write(target, frame, rv)
             return rv
 
@@ -422,11 +435,15 @@ class Machine:
                            "possible C signed arithmetic overflow")
                 return result[:width]
             return fn(lv, rv)
-        if op == "/":
+        if op in ("/", "%"):
             l, r = bits.number(lv, signed), bits.number(rv, signed)
+            if not signed and r and r & (r - 1) == 0:
+                low = r.bit_length() - 1
+                word = lv[low:] if op == "/" else lv[:low]
+                return bits.cast(word, width)
             need(l is not None and r is not None and r != 0 and (l >= 0 and r > 0),
                  "symbolic or signed C division")
-            return bits.constant(l // r, width)
+            return bits.constant(l // r if op == "/" else l % r, width)
         if op in ("==", "!=", "<", "<=", ">", ">="):
             if op in ("==", "!="):
                 eq = bits.eq(lv, rv)

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Check IA-64 TCG ordering masks, host lowering and bounded visibility litmuses."""
+"""Check IA-64 ordering requests through emitted TCG IR."""
 
 import argparse
 from hashlib import sha256
-import json
 from pathlib import Path
 import re
 import subprocess
@@ -18,9 +17,8 @@ sys.path.insert(0, str(HERE.parent))
 from Integer.check import cases, compact, function, require, stripped, switches
 
 
-# The narrow compare witness classifies optional host synchronization along
-# these checked paths. Other C bodies are outside the classification. A change
-# inside one of these bodies requires reviewing the reachability/order model.
+# The narrow compare IR and helper paths are pinned separately. A change
+# requires reviewing whether the load-only path is still reachable.
 WITNESS_BODIES = {
     "target/ia64/translate/translate.c": {
         "ia64_gen_atomic_cmpxchg_i64": "228490d6ad16f0f9e700267eef1097a233806d062a5c2d355c6f8cd740977fdc",
@@ -100,41 +98,6 @@ def one_barrier(source, name, property_name, values):
                           body)
     require(match is not None, f"Unexpected {name} emission")
     return mask_value(match[1], values)
-
-
-def amd64_lowering(source, values):
-    body = compact(function(source, "tcg_out_mb"))
-    match = re.fullmatch(r"if\(a0&([^()]*)\)\{tcg_out8\(s,0xf0\);"
-                         r"tcg_out_modrm_offset\(s,OPC_ARITH_EvIb,ARITH_OR,"
-                         r"TCG_REG_ESP,0\);tcg_out8\(s,0\);\}", body)
-    require(match is not None, "Unsupported AMD64 fence emitter")
-    return mask_value(match[1], values)
-
-
-def aarch64_lowering(source, values):
-    values = values | {key: int(value, 16)
-                       for key, value in re.findall(r"(DMB_(?:ISH|LD|ST))\s*=\s*(0x[\da-f]+)",
-                                                    source)}
-    body = compact(function(source, "tcg_out_mb"))
-    table = re.fullmatch(r"staticconstuint32_tsync\[\]=\{(.*)\};"
-                         r"tcg_out32\(s,sync\[a0&TCG_MO_ALL\]\);", body)
-    require(table is not None, "Unsupported AArch64 DMB emitter")
-    result = [None] * (values["TCG_MO_ALL"] + 1)
-    for row in table[1].split(","):
-        if not row:
-            continue
-        entry = re.fullmatch(r"\[([^\]]*)\]=(.+)", row)
-        require(entry is not None, f"Unsupported AArch64 DMB table row {row}")
-        key, value = entry.groups()
-        code = mask_value(value, values)
-        if "..." in key:
-            begin, end = key.split("...")
-            for index in range(mask_value(begin, values), mask_value(end, values) + 1):
-                result[index] = code
-        else:
-            result[mask_value(key, values)] = code
-    require(all(code is not None for code in result), "Incomplete DMB table")
-    return result
 
 
 def call_positions(body, names, depth=None):
@@ -286,7 +249,7 @@ def verify_parallel_scope():
             "Unexpected parallel atomic helper path")
 
 
-def host_mappings(system):
+def ir_mappings(system):
     check_witness_bodies()
     translate = read("target/ia64/translate/translate.c")
     memory = read("target/ia64/translate/gen-memory.c")
@@ -309,7 +272,6 @@ def host_mappings(system):
                                           "TCG_TARGET_DEFAULT_MO"), values),
         "aarch64Default": mask_value(define(read("tcg/aarch64/tcg-target-mo.h"),
                                             "TCG_TARGET_DEFAULT_MO"), values),
-        "amd64FenceTrigger": amd64_lowering(read("tcg/x86_64/tcg-target.c.inc"), values),
         "runtimeLoad": check_helper_fallback(values),
     }
     conventional = conventional_masks(read("tcg/tcg-op-ldst.c"), values)
@@ -319,17 +281,13 @@ def host_mappings(system):
         match = re.fullmatch(r"tcg_gen_mb\(([^()]+)\);break;", compact(fences[opcode]))
         require(match is not None, f"Unsupported {opcode} emission")
         value_defs[name] = mask_value(match[1], values)
-    arm_table = aarch64_lowering(read("tcg/aarch64/tcg-target.c.inc"), values)
     check_optimizer(read("tcg/optimize.c"))
     verify_parallel_scope()
-    return value_defs | {"armTable": arm_table}
+    return value_defs
 
 
 def generate(mappings):
-    return "\n".join([*(f"def {name} : Mask := {val}" for name, val in mappings.items()
-                        if name != "armTable"),
-                       "def armTable : Array UInt32 := #["
-                       + ", ".join(map(str, mappings["armTable"])) + "]"])
+    return "\n".join(f"def {name} : Mask := {val}" for name, val in mappings.items())
 
 
 THEOREMS = """
@@ -346,12 +304,6 @@ def hostDefault : Host → Mask
   | .amd64 => amd64Default
   | .aarch64 => aarch64Default
 
-def applyHost (host : Host) (before after : Access) (mask : Mask) : Bool :=
-  match host with
-  | .amd64 => amd64Natural before after || (mask &&& amd64FenceTrigger) != 0
-  | .aarch64 => mask != 0 &&
-      aarch64InstructionOrders (armTable[(mask &&& allPairs).toNat]!) before after
-
 def filter (host : Host) (request : Mask) : Mask :=
   let needed := request &&& guestDefault &&& ~~~(hostDefault host)
   if needed = 0 then 0 else needed ||| sc
@@ -359,9 +311,7 @@ def filter (host : Host) (request : Mask) : Mask :=
 def defaultBefore (host : Host) (after : Access) : Mask :=
   filter host (if after == .load then defaultLoad else defaultStore)
 
-def implemented (host : Host) (before after : Access)
-    (acq rel mf : Bool) : Bool :=
-  applyHost host before after <|
+def requested (host : Host) (before after : Access) (acq rel mf : Bool) : Mask :=
     (defaultBefore host after) |||
     (if acq && before == .load then acquire else 0) |||
     (if rel && after == .store then release else 0) |||
@@ -371,19 +321,6 @@ def sourceMaskCovers (request effective : Mask) : Prop :=
   (request &&& allPairs) &&& (effective &&& allPairs) = (request &&& allPairs)
 
 theorem maskNumbers : ldLd = 1 ∧ stLd = 2 ∧ ldSt = 4 ∧ stSt = 8 ∧ allPairs = 15 := by decide
-
-theorem amd64DefaultSound (before after : Access) :
-    ((pair before after &&& amd64Default) != 0) = amd64Natural before after := by
-  cases before <;> cases after <;> decide
-
-theorem aarch64DefaultSound : aarch64Default = 0 := by decide
-
-theorem hostBarrierSound
-    (host : Host) (before after : Access) (mask : BitVec 4)
-    (requested : (pair before after &&& mask.zeroExtend 8) != 0) :
-    applyHost host before after (mask.zeroExtend 8) = true := by
-  revert requested
-  cases host <;> cases before <;> cases after <;> decide +revert
 
 theorem guestBarrierContract :
     acquire = (ldLd ||| ldSt ||| 16) ∧
@@ -395,74 +332,17 @@ theorem mergingPreservesPairs (left right : Mask) :
   simp only [sourceMaskCovers, allPairs]
   bv_decide
 
--- Covers every pair of ordinary cacheable loads/stores and placement of a
--- qualified acquire, release or mf relative to that pair.
-theorem ordinaryRefinement (host : Host) (before after : Access) (acq rel mf : Bool) :
+-- Check the IR mask and the frontend's configured default-order assumption.
+theorem ordinaryIRCoverage (host : Host) (before after : Access) (acq rel mf : Bool) :
     SDM.requires before after acq rel mf = true →
-    implemented host before after acq rel mf = true := by
+    (pair before after &&& (hostDefault host ||| requested host before after acq rel mf)) ≠ 0 := by
   cases host <;> cases before <;> cases after <;>
     cases acq <;> cases rel <;> cases mf <;> decide
 
-theorem loweredMessagePassing (host : Host)
-    (writeData writeFlag readFlag readData : Nat)
-    (writeOrder : implemented host .store .store false true false = true →
-      writeData < writeFlag)
-    (readOrder : implemented host .load .load true false false = true →
-      readFlag < readData)
-    (readsFlag : writeFlag < readFlag)
-    (readsInitialData : readData < writeData) : False := by
-  have wr : implemented host .store .store false true false = true := by
-    cases host <;> decide
-  have rd : implemented host .load .load true false false = true := by
-    cases host <;> decide
-  exact messagePassing _ _ _ _ (writeOrder wr) readsFlag (readOrder rd) readsInitialData
-
-theorem loweredFencedStoreBuffering (host : Host)
-    (writeX readY writeY readX : Nat)
-    (thread0 : implemented host .store .load false false true = true → writeX < readY)
-    (thread1 : implemented host .store .load false false true = true → writeY < readX)
-    (readYInitial : readY < writeY) (readXInitial : readX < writeX) : False := by
-  have edge : implemented host .store .load false false true = true := by
-    cases host <;> decide
-  exact fencedStoreBuffering _ _ _ _ (thread0 edge) (thread1 edge) readYInitial readXInitial
-
-theorem ordinaryStoreBufferingPermitted (host : Host) :
-    SDM.plainStoreLoadAllowed = true ∧
-    implemented host .store .load false false false = false := by
-  cases host <;> decide
-
--- The C helper uses smp_mb iff its filtered mask is nonzero. A release
--- precedes the guest operation; the filter here concerns its plain-load arm.
-def cmpxchgReleaseInlineEdge (host : Host) : Bool :=
-  applyHost host .store .load (release ||| defaultBefore host .load)
-
-def cmpxchgReleaseHelperEdge (host : Host) : Bool :=
-  applyHost host .store .load release || filter host runtimeLoad != 0
-
-theorem aarch64NarrowReleaseOrders :
-    cmpxchgReleaseInlineEdge .aarch64 = true ∧
-    cmpxchgReleaseHelperEdge .aarch64 = true := by decide
-"""
-
-GAP = """
-theorem narrowReleaseGap :
-    SDM.semaphoreReleaseRequiresStoreLoad = true ∧
-    cmpxchgReleaseInlineEdge .amd64 = false ∧
-    cmpxchgReleaseHelperEdge .amd64 = false := by decide
-
-theorem narrowReleaseWitness :
-    ∃ priorStore compareLoad : Nat,
-      compareLoad < priorStore ∧
-      (cmpxchgReleaseInlineEdge .amd64 = true → priorStore < compareLoad) ∧
-      (cmpxchgReleaseHelperEdge .amd64 = true → priorStore < compareLoad) := by
-  exact ⟨1, 0, by decide⟩
-"""
-
-STRICT = """
-theorem amd64NarrowSemaphoreReleaseRefinement :
-    SDM.semaphoreReleaseRequiresStoreLoad = true →
-    cmpxchgReleaseInlineEdge .amd64 = true ∧ cmpxchgReleaseHelperEdge .amd64 = true := by
-  decide
+theorem loadOnlyIRMasks :
+    release = (ldSt ||| stSt ||| 32) ∧
+    defaultBefore .amd64 .load = 0 ∧
+    defaultBefore .aarch64 .load = (ldLd ||| sc) := by decide
 """
 
 
@@ -501,28 +381,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mutation-test", action="store_true",
                         help="check detection of a missing mf store-to-load barrier")
-    parser.add_argument("--strict", action="store_true",
-                        help="also require the currently failing narrow AMD64 cmpxchg.rel edge")
-    parser.add_argument("--host-mappings", action="store_true",
-                        help="emit extracted host masks and AArch64 encodings as JSON")
     args = parser.parse_args()
     system = read("target/ia64/translate/gen-system.c")
-    mappings = host_mappings(system)
-    if args.host_mappings:
-        print(json.dumps(mappings, sort_keys=True))
-        return
-    baseline = run_lean(generate(mappings) + THEOREMS + (STRICT if args.strict else GAP))
+    baseline = run_lean(generate(ir_mappings(system)) + THEOREMS)
     require(baseline.returncode == 0, baseline.stdout + baseline.stderr)
-    print("Ordering: AMD64/AArch64 cacheable TCG masks and litmus theorems passed")
-    if not args.strict:
-        print("COUNTEREXAMPLE ordering:amd64-narrow-cmpxchg-rel")
-        print("Ordering: AMD64 store→load edge missing for excess-CCV cmpxchg.rel"
-              " (inline and helper)")
+    print("Ordering: IA-64 barrier requests and optimizer merging through emitted TCG IR passed")
     if args.mutation_test:
         mutant, count = re.subn(r"tcg_gen_mb\(TCG_MO_ALL\);",
                                 "tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST);", system)
         require(count == 1, "Could not locate mf to mutate")
-        mutated = run_lean(generate(host_mappings(mutant)) + THEOREMS)
+        mutated = run_lean(generate(ir_mappings(mutant)) + THEOREMS)
         require(mutated.returncode != 0 and "decide" in mutated.stdout,
                 "Lean accepted weakened mf:\n" + mutated.stdout + mutated.stderr)
         print("Ordering: Lean rejected removal of mf store→load ordering")

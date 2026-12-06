@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from Decode.check import Expression, ROOT, get_match, run_lean, uncomment
+from ExceptionEntry.vector_catalog import generate_catalog
 
 
 def compact(text):
@@ -328,6 +329,7 @@ def generate(root, include_slot_spec=True):
         + "\nnamespace IA64ExceptionEntry\nset_option maxHeartbeats 0\n"
         + helper_packet(files, terms) + dispatch(files, terms) + delivery(files, terms)
         + (HERE / "Proof.lean.inc").read_text(encoding="utf-8") + "\nend IA64ExceptionEntry\n"
+        + generate_catalog(files["target/ia64/cpu.h"], files["target/ia64/arch/exception.c"])
     )
 
 
@@ -348,7 +350,7 @@ def main():
             run_lean(work, proof, "-DwarningAsError=true")
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Exception entry check failed: {exc}\n")
-    print("IA-64 ordinary Illegal Operation helper request and defined vector-entry state verified")
+    print("IA-64 ordinary Illegal Operation entry and architected vector catalog verified")
 
 
 if __name__ == "__main__":

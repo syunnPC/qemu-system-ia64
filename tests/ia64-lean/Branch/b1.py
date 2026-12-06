@@ -5,6 +5,12 @@ from pathlib import Path
 import re
 
 from Integer.check import cases, compact, function, matching, require, stripped, switches
+from Branch.system_terminal import OPCODES as SYSTEM_TERMINAL_OPCODES
+from Branch.checked_alat import OPCODES as CHECK_ALAT_OPCODES
+from Branch.checked_spec import OPCODES as CHECK_SPEC_OPCODES
+from Branch.fp_status import OPCODES as FP_STATUS_OPCODES
+from Branch.tlb_purge import OPCODES as TLB_PURGE_OPCODES
+from Branch.tlb_insert import OPCODES as TLB_INSERT_OPCODES
 from SlotControl import bundle, check
 from SlotControl.records import CALLERS
 from SlotControl.reify import fixed, numeric_macro, recognize
@@ -201,7 +207,7 @@ def lift(root, target_exp, predicate_mutation=False):
     control = check.generate(root)
     return "\n\n".join((
         control.replace("import Std.Tactic.BVDecide\n", ""),
-        bundle.lift_decoder(root, ("BR_COND",)),
+        bundle.lift_decoder(root, ("BR_COND", "BR_INDIRECT", "BRL_COND", "BR_CEXIT", "BR_WEXIT", "BR_WTOP", "BR_CTOP", "BR_CLOOP", "BR_IA", "BR_RET", "BR_CALL", "BR_CALL_INDIRECT", "BRL_CALL", *CHECK_ALAT_OPCODES, *CHECK_SPEC_OPCODES, *FP_STATUS_OPCODES, *TLB_PURGE_OPCODES, *TLB_INSERT_OPCODES, *SYSTEM_TERMINAL_OPCODES)),
         (HERE / "B1.lean.inc").read_text(encoding="utf-8"),
         f"""namespace IA64Branch.B1
 open IA64Slot

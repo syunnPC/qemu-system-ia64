@@ -143,3 +143,520 @@ statement = """
     some (completed.data, executed, IA64ExceptionEntry.SDM.singleStepEntry
       (IA64ExceptionEntry.beforeFromBoundary cfg completed) ip (IA64Add.realSlot i.ri)))
 """
+
+[contract."route:tcg-a1-a5-unimplemented-target-entry"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open FullDecodeSpec FullDecodeImplementation IA64OptimizedSlot IA64ExceptionEntry IA64Add in
+∀ {Temp α : Type} [DecidableEq Temp]
+  (ordinary branchless : ScalarRun Temp) (tag : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (state completed : Joined α) (facts : IA64Tcg.Facts)
+  (ctx : Context) (regs : IA64Tcg.Reg → Temp) (extract : Option (BitVec 6)) (cfg : Before)
+  (model : AddressModel) (executed : Bool) (request : IA64Slot.NativeRequest),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound state.data (IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)) facts →
+  EntryFacts state (IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index))
+    {ctx with stopAfter := cStop (templateBits low) index} →
+  (let i := IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)
+   ¬ (IA64Alu.fastGuard i facts ∧ IA64Alu.conditionalFast tag = true) →
+   IA64Tcg.prepareProjected state.data i facts = .execute →
+   OrdinaryRun ordinary state.data i tag regs) →
+  (let i := IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)
+   IA64Alu.fastGuard i facts → IA64Alu.conditionalFast tag = true →
+   BranchlessRun branchless state.data i tag extract) →
+  optimizedBundle ordinary branchless tag low high ip index state facts ctx regs =
+    .native completed executed request →
+  (let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+   let target := (IA64Slot.SDM.successor ip (realSlot i.ri) false).bundle
+   ctx.vaImplemented = cVaImplemented model target ∧ ctx.paImplemented = cPaImplemented model target) →
+  (let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+   let target := (IA64Slot.SDM.successor ip (realSlot i.ri) false).bundle
+   (if completed.control.psr.getLsbD 36 then IA64ExceptionEntry.SDM.vaImplemented model target
+     else IA64ExceptionEntry.SDM.paImplemented model target) = false) →
+  (if completed.control.psr.getLsbD 36 then IA64ExceptionEntry.SDM.vaImplemented model ip
+    else IA64ExceptionEntry.SDM.paImplemented model ip) = true →
+  nativeOrdinary (beforeFromBoundary cfg completed) →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 → cfg.cfle = false →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  realSlot i.ri = .third ∧
+  (∃ inputs, OperandChoice state.data i inputs ∧
+    IA64Alu.sdmBundleStep tag low high ip index state inputs ctx = .native completed executed request) ∧
+  sequentialUiObservation cfg
+    (optimizedBundle ordinary branchless tag low high ip index state facts ctx regs)
+    ctx.vaImplemented ctx.paImplemented =
+    some (completed.data, executed,
+      IA64ExceptionEntry.SDM.unimplementedEntry (beforeFromBoundary cfg completed) ip (realSlot i.ri))
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_pa_is_implemented"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+∀ (model : IA64ExceptionEntry.AddressModel) (address : BitVec 64),
+  IA64ExceptionEntry.cPaImplemented model address = IA64ExceptionEntry.SDM.paImplemented model address
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_va_is_implemented"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+∀ (model : IA64ExceptionEntry.AddressModel) (address : BitVec 64),
+  IA64ExceptionEntry.cVaImplemented model address = IA64ExceptionEntry.SDM.vaImplemented model address
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_swap_banked_gr"]
+check = "exception-entry-banks"
+module = "ExceptionEntry.BankImplementation"
+statement = """
+open IA64BankExchange in
+∀ (live inactive : Fin 16 → BitVec 64) (index : Fin 16)
+  (liveTags : BitVec 64) (inactiveTags : BitVec 16),
+  cLiveGr live inactive index = inactive index ∧
+  cInactiveGr live inactive index = live index ∧
+  cLiveNat liveTags inactiveTags = exchangeLiveNat liveTags inactiveTags ∧
+  cInactiveNat liveTags inactiveTags = exchangeInactiveNat liveTags
+"""
+
+[contract."route:tcg-a1-a5-instruction-debug-entry"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open FullDecodeSpec FullDecodeImplementation IA64ExceptionEntry IA64Add in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s : Joined α) (facts : IA64Tcg.Facts) (ctx : Context)
+  (cfg : Before) (breakpoints : Breakpoints),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let atEntry := { s with control := setEntry s.control slot }
+  let before := beforeFromBoundary cfg atEntry
+  let fault : Fault := ⟨ip, slot.number.setWidth 32, 0⟩
+  nativeOrdinary before →
+  IA64ExceptionEntry.SDM.instructionDebugGate ip before.psr breakpoints = true →
+  IA64Alu.sourceBundleStep tag low high ip index s facts ctx =
+    .debug atEntry ⟨ip, slot.number⟩ ∧
+  observeInstructionDebug cfg breakpoints
+    (IA64Alu.sourceBundleStep tag low high ip index s facts ctx) =
+    some (s.data, IA64ExceptionEntry.SDM.instructionDebugEntry before fault)
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_instruction_breakpoint_match"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+∀ (address psr : BitVec 64) (breakpoints : IA64ExceptionEntry.Breakpoints),
+  IA64ExceptionEntry.cIbrMatch address psr breakpoints =
+    IA64ExceptionEntry.SDM.ibrMatch address psr breakpoints
+"""
+
+[contract."route:tcg-native-interruption-banks"]
+check = "exception-entry-banks"
+module = "ExceptionEntry.BankImplementation"
+statement = """
+open IA64ExceptionEntry in
+∀ (before : Before) (live inactive : Fin 16 → BitVec 64)
+  (index : Fin 16) (liveTags : BitVec 64) (inactiveTags : BitVec 16),
+  cBankOnEntry before live inactive index liveTags inactiveTags =
+    sdmBankOnEntry before live inactive index liveTags inactiveTags
+"""
+
+[contract."route:tcg-a1-a5-suppression-return"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open FullDecodeSpec FullDecodeImplementation IA64ExceptionEntry IA64Add IA64Suppression in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s completed : Joined α) (facts : IA64Tcg.Facts)
+  (ctx : Context) (cfg : Before) (deferred executed : Bool),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  IA64Alu.sourceBundleStep tag low high ip index s facts ctx =
+    .suppression completed executed →
+  ctx.trackSuppression = true → completed.control.ip = ip →
+  IA64Slot.SDM.ri completed.control.psr =
+    (realSlot (IA64Alu.sdmRecord tag (slotBits low high index) ip index).ri).number →
+  (let cleared := clearSuppression (savedSuppressionInput completed cfg deferred)
+   (if cleared.state.psr.getLsbD 36 then ctx.vaImplemented else ctx.paImplemented) = true) →
+  (clearSuppression (savedSuppressionInput completed cfg deferred)).state.psr.getLsbD 40 = false →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let c := {ctx with stopAfter := templateAddStop (templateBits low) index}
+  (∃ inputs, OperandChoice s.data i inputs ∧
+    IA64Alu.sdmBundleStep tag low high ip index s inputs ctx = .suppression completed executed) ∧
+  sourceSuppressionResume cfg deferred c ip slot
+    (IA64Alu.sourceBundleStep tag low high ip index s facts ctx) =
+      some (sdmSuppressionResume cfg deferred c ip slot completed executed)
+"""
+
+[contract."route:tcg-a1-a5-instruction-debug-return"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open FullDecodeSpec FullDecodeImplementation IA64ExceptionEntry IA64Add in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s : Joined α) (facts : IA64Tcg.Facts) (ctx : Context)
+  (cfg : Before) (breakpoints : Breakpoints),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let issued := { s with control := setEntry s.control slot }
+  let before := beforeFromBoundary cfg issued
+  let c := {ctx with stopAfter := templateAddStop (templateBits low) index}
+  IA64Slot.SDM.instructionDebug issued.control.psr = true →
+  IA64ExceptionEntry.SDM.instructionDebugGate ip before.psr breakpoints = false →
+  sourceAfterDebugReturn cfg breakpoints tag
+    (IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)) facts
+    {ctx with stopAfter := cStop (templateBits low) index}
+    (IA64Alu.sourceBundleStep tag low high ip index s facts ctx) =
+    some (sdmBodyAfterDebug issued i
+      (IA64Alu.sdmData tag s.data i (representedOperands s.data i)) c)
+"""
+
+[contract."route:tcg-a1-a5-suppression-trap"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open FullDecodeSpec FullDecodeImplementation IA64ExceptionEntry IA64Add IA64Suppression in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s completed : Joined α) (facts : IA64Tcg.Facts)
+  (ctx : Context) (cfg : Before) (deferred executed : Bool),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  IA64Alu.sourceBundleStep tag low high ip index s facts ctx =
+    .suppression completed executed →
+  (ctx.trapDynamic || ctx.singleStepFlag ||
+    !(if ctx.virtualAddress then ctx.vaImplemented else ctx.paImplemented)) = true →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 → cfg.cfle = false →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let c := {ctx with stopAfter := templateAddStop (templateBits low) index}
+  let cleared := clearSuppression (savedSuppressionInput completed cfg deferred)
+  let live := injectCleared completed cleared
+  let before := beforeFromBoundary cfg live
+  let implemented := if live.control.psr.getLsbD 36 then c.vaImplemented else c.paImplemented
+  nativeOrdinary before →
+  (implemented = false ∨ live.control.psr.getLsbD 40 = true) →
+  (∃ inputs, OperandChoice s.data i inputs ∧
+    IA64Alu.sdmBundleStep tag low high ip index s inputs ctx = .suppression completed executed) ∧
+  sourceSuppressionTrap cfg deferred c ip slot
+    (IA64Alu.sourceBundleStep tag low high ip index s facts ctx) =
+    some (completed.data, executed,
+      if implemented then IA64ExceptionEntry.SDM.singleStepEntry before ip slot
+      else IA64ExceptionEntry.SDM.unimplementedEntry before ip slot, cleared.needsFlush)
+"""
+
+[contract."route:tcg-a1-a5-first-slot-boundary"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (deferred : Bool) (model : AddressModel),
+  s.control.psr.getLsbD 34 = false →
+  index < 3 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  let key := cKeyFromState s deferred
+  let ip := cNativePc s.control
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let next := IA64Slot.SDM.successor ip (realSlot i.ri) false
+  let facts := (IA64Tcg.newFlow (cKeyNatClear key)).facts i
+  let c := cFirstContext key (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) index)
+  cNativeTb s deferred = some (ip, key) ∧
+  cEntryRi key = (realSlot i.ri).number ∧
+  c.vaImplemented = IA64ExceptionEntry.SDM.vaImplemented model next.bundle ∧
+  c.paImplemented = IA64ExceptionEntry.SDM.paImplemented model next.bundle ∧
+  IA64Alu.selected tag low high ip index ∧
+  ∃ inputs, OperandChoice s.data i inputs ∧
+    IA64Alu.sourceBundleStep tag low high ip index s facts c =
+      IA64Alu.sdmBundleStep tag low high ip index s inputs c
+"""
+
+[contract."route:tcg-a1-a5-first-slot-illegal"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (deferred : Bool) (model : AddressModel) (cfg : Before),
+  index < 3 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  let key := cKeyFromState s deferred
+  let ip := cNativePc s.control
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let next := IA64Slot.SDM.successor ip (realSlot i.ri) false
+  let facts := (IA64Tcg.newFlow (cKeyNatClear key)).facts i
+  let c := cFirstContext key (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) index)
+  let stopped := expectedStopped s i c
+  let before := beforeFromBoundary cfg stopped
+  sdmTargetFault s i → nativeOrdinary before → ip &&& 15 = 0 →
+  cfg.iva &&& 0x7fff = 0 →
+  (IA64ExceptionEntry.SDM.collecting before.psr = true ∨ cfg.iva ≠ 0) →
+  IA64Alu.sourceBundleStep tag low high ip index s facts c =
+    .fault stopped .illegal ⟨ip, (realSlot i.ri).number⟩ i.raw ∧
+  emittedAluEntry tag low high ip index s facts c cfg =
+    some (IA64ExceptionEntry.SDM.illegalEntry
+      {before with lastSuccessfulBundle := s.control.lastSuccess}
+      ⟨ip, (realSlot i.ri).number.setWidth 32, i.raw⟩)
+"""
+
+[contract."route:tcg-a1-a5-first-slot-retirement"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (deferred : Bool) (model : AddressModel),
+  index < 3 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  let key := cKeyFromState s deferred
+  let ip := cNativePc s.control
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let next := IA64Slot.SDM.successor ip slot false
+  let facts := (IA64Tcg.newFlow (cKeyNatClear key)).facts i
+  let c := cFirstContext key (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) index)
+  let issued := setEntry s.control slot
+  let qualified := IA64Tcg.SDM.qualified s.data i.qp
+  s.control.psr.getLsbD 34 = false →
+  IA64Slot.SDM.instructionDebug issued.psr = false →
+  c.trackSuppression = false → s.control.psr.getLsbD 40 = false →
+  (if s.control.psr.getLsbD 36 then IA64ExceptionEntry.SDM.vaImplemented model next.bundle
+   else IA64ExceptionEntry.SDM.paImplemented model next.bundle) = true →
+  (qualified = true → IA64Tcg.SDM.legalTarget s.data i.dst = true) →
+  (qualified = true → IA64Tcg.SDM.definedSources s.data i (IA64Alu.operation tag)) →
+  let data := if qualified then IA64Tcg.SDM.operate s.data i (IA64Alu.operation tag) else s.data
+  let control := IA64Slot.SDM.restart
+    {issued with lastSuccess := IA64Slot.SDM.success issued ip} ip slot false
+  IA64Alu.sourceBundleStep tag low high ip index s facts c =
+    .retirement ⟨data, control⟩ qualified (templateAddStop (templateBits low) index)
+"""
+
+[contract."route:tcg-a1-a5-first-slot-illegal-sentinel"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (deferred : Bool) (model : AddressModel) (cfg : Before),
+  index < 3 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  let key := cKeyFromState s deferred
+  let ip := cNativePc s.control
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let next := IA64Slot.SDM.successor ip (realSlot i.ri) false
+  let facts := (IA64Tcg.newFlow (cKeyNatClear key)).facts i
+  let c := cFirstContext key (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) index)
+  let stopped := expectedStopped s i c
+  let before := beforeFromBoundary cfg stopped
+  sdmTargetFault s i → nativeOrdinary before →
+  IA64ExceptionEntry.SDM.collecting before.psr = false → cfg.iva = 0 →
+  IA64Alu.sourceBundleStep tag low high ip index s facts c =
+    .fault stopped .illegal ⟨ip, (realSlot i.ri).number⟩ i.raw ∧
+  emittedAluEntry tag low high ip index s facts c cfg =
+    some ⟨ip, before.psr, before.isr,
+      if before.icInFlight then none else some before.saved, before.cfle, false⟩
+"""
+
+[contract."route:tcg-a1-first-optimized-boundary"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (low high : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (deferred : Bool) (model : AddressModel),
+  index < 3 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format .ADD) low high index →
+  let key := cKeyFromState s deferred
+  let ip := cNativePc s.control
+  let i := IA64Alu.sdmRecord .ADD (slotBits low high index) ip index
+  let next := IA64Slot.SDM.successor ip (realSlot i.ri) false
+  let facts := (IA64Tcg.newFlow (cKeyNatClear key)).facts i
+  let c := cFirstContext key (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) index)
+  s.control.psr.getLsbD 34 = false →
+  IA64OptimizedSlot.sourceOptimizedAddBundle low high ip index s facts c =
+    IA64Alu.sourceBundleStep .ADD low high ip index s facts c
+"""
+
+[contract."route:tcg-a1-a5-debug-return-illegal"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (facts : IA64Tcg.Facts) (ctx : Context) (cfg : Before)
+  (breakpoints : Breakpoints),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let issued := {s with control := setEntry s.control slot}
+  let before := beforeFromBoundary cfg issued
+  let stopped := expectedStopped s i ctx
+  let faulted := beforeFromBoundary cfg stopped
+  let decoded := IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)
+  IA64Slot.SDM.instructionDebug issued.control.psr = true →
+  IA64ExceptionEntry.SDM.instructionDebugGate ip before.psr breakpoints = false →
+  IA64Tcg.SDM.qualified s.data i.qp = true →
+  IA64Tcg.SDM.legalTarget s.data i.dst = false →
+  nativeOrdinary faulted →
+  (IA64ExceptionEntry.SDM.collecting faulted.psr = true ∨ cfg.iva ≠ 0) →
+  dispatchReturnedAluIllegal cfg decoded.dst
+    (sourceAfterDebugReturn cfg breakpoints tag decoded facts
+      {ctx with stopAfter := cStop (templateBits low) index}
+      (IA64Alu.sourceBundleStep tag low high ip index s facts ctx)) =
+    some (IA64ExceptionEntry.SDM.illegalEntry faulted ⟨ip, slot.number.setWidth 32, i.raw⟩)
+"""
+
+[contract."route:tcg-a1-a5-debug-return-retirement"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64) (index : BitVec 2)
+  (s : Joined α) (facts : IA64Tcg.Facts) (ctx : Context) (cfg : Before)
+  (breakpoints : Breakpoints),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format tag) low high index →
+  IA64Tcg.Sound s.data (IA64Alu.sdmRecord tag (slotBits low high index) ip index) facts →
+  EntryFacts s (IA64Alu.sdmRecord tag (slotBits low high index) ip index)
+    {ctx with stopAfter := templateAddStop (templateBits low) index} →
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 →
+  let i := IA64Alu.sdmRecord tag (slotBits low high index) ip index
+  let slot := realSlot i.ri
+  let issued := {s with control := setEntry s.control slot}
+  let before := beforeFromBoundary cfg issued
+  let qualified := IA64Tcg.SDM.qualified s.data i.qp
+  IA64Slot.SDM.instructionDebug issued.control.psr = true →
+  IA64ExceptionEntry.SDM.instructionDebugGate ip before.psr breakpoints = false →
+  ctx.trackSuppression = false →
+  ctx.trapDynamic = false →
+  ctx.singleStepFlag = false →
+  (if ctx.virtualAddress then ctx.vaImplemented else ctx.paImplemented) = true →
+  (qualified = true → IA64Tcg.SDM.legalTarget s.data i.dst = true) →
+  (qualified = true → IA64Tcg.SDM.definedSources s.data i (IA64Alu.operation tag)) →
+  let data := if qualified then IA64Tcg.SDM.operate s.data i (IA64Alu.operation tag) else s.data
+  let control := IA64Slot.SDM.restart
+    {issued.control with lastSuccess := IA64Slot.SDM.success issued.control ip} ip slot false
+  sourceAfterDebugReturn cfg breakpoints tag
+    (IA64Alu.emittedRecord (IA64Alu.decode tag low high ip index)) facts
+    {ctx with stopAfter := cStop (templateBits low) index}
+    (IA64Alu.sourceBundleStep tag low high ip index s facts ctx) =
+    some (.retirement ⟨data, control⟩ qualified (templateAddStop (templateBits low) index))
+"""
+
+[contract."route:tcg-a1-a5-successive-slots"]
+check = "exception-entry-alu"
+module = "ExceptionEntry.AluImplementation"
+statement = """
+open IA64Add IA64ExceptionEntry FullDecodeSpec FullDecodeImplementation in
+(∀ {α : Type} (first second : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s t : Joined α) (flow : IA64Tcg.Flow) (c : Context)
+  (executed trackIipa icModified va pa : Bool),
+  index < 2 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format first) low high index →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format second) low high (index + 1) →
+  IA64Tcg.Flow.Sound s.data flow →
+  let i := IA64Alu.sdmRecord first (slotBits low high index) ip index
+  let j := IA64Alu.sdmRecord second (slotBits low high (index + 1)) ip (index + 1)
+  let current := {c with stopAfter := templateAddStop (templateBits low) index}
+  let following := cFollowingScalarContext c (realSlot j.ri).number trackIipa icModified va pa
+    (templateAddStop (templateBits low) (index + 1))
+  let updated := IA64Tcg.nextFlow flow (IA64Alu.operation first) i
+  EntryFacts s i current →
+  c.trackSuppression = false →
+  IA64Alu.sourceBundleStep first low high ip index s (flow.facts i) c =
+    .retirement t executed current.stopAfter →
+  EntryFacts t j following ∧ IA64Tcg.Flow.Sound t.data updated ∧
+    IA64Alu.sourceBundleStep second low high ip (index + 1) t (updated.facts j) following =
+      IA64Alu.sdmBundleStep second low high ip (index + 1) t (representedOperands t.data j) following) ∧
+(∀ {α : Type} (first second : IA64Alu.Opcode) (low high : BitVec 64)
+  (index : BitVec 2) (s t : Joined α) (deferred executed : Bool) (model : AddressModel),
+  index < 2 → IA64Slot.SDM.ri s.control.psr = index.setWidth 64 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format first) low high index →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format second) low high (index + 1) →
+  let ip := cNativePc s.control
+  let key := cKeyFromState s deferred
+  let flow := IA64Tcg.newFlow (cKeyNatClear key)
+  let i := IA64Alu.sdmRecord first (slotBits low high index) ip index
+  let j := IA64Alu.sdmRecord second (slotBits low high (index + 1)) ip (index + 1)
+  let next := IA64Slot.SDM.successor ip (realSlot j.ri) false
+  let current := cFirstContext key (cVaImplemented model ip) (cPaImplemented model ip)
+    (templateAddStop (templateBits low) index)
+  let following := cFollowingScalarContext current (realSlot j.ri).number (cKeyIc key) false
+    (cVaImplemented model next.bundle) (cPaImplemented model next.bundle)
+    (templateAddStop (templateBits low) (index + 1))
+  let updated := IA64Tcg.nextFlow flow (IA64Alu.operation first) i
+  s.control.psr.getLsbD 34 = false →
+  current.trackSuppression = false →
+  IA64Alu.sourceBundleStep first low high ip index s (flow.facts i) current =
+    .retirement t executed current.stopAfter →
+  cNativeTb s deferred = some (ip, key) ∧
+  EntryFacts t j following ∧ IA64Tcg.Flow.Sound t.data updated ∧
+    IA64Alu.sourceBundleStep second low high ip (index + 1) t (updated.facts j) following =
+      IA64Alu.sdmBundleStep second low high ip (index + 1) t (representedOperands t.data j) following) ∧
+(∀ {α : Type} (first second : IA64Alu.Opcode) (low high ip : BitVec 64)
+  (index : BitVec 2) (s t : Joined α) (flow : IA64Tcg.Flow) (c : Context)
+  (executed trackIipa icModified va pa : Bool) (cfg : Before) (breakpoints : Breakpoints),
+  ip &&& 15 = 0 → cfg.iva &&& 0x7fff = 0 → index < 2 →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format first) low high index →
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (IA64Alu.format second) low high (index + 1) →
+  IA64Tcg.Flow.Sound s.data flow →
+  let i := IA64Alu.sdmRecord first (slotBits low high index) ip index
+  let j := IA64Alu.sdmRecord second (slotBits low high (index + 1)) ip (index + 1)
+  let current := {c with stopAfter := templateAddStop (templateBits low) index}
+  let following := cFollowingScalarContext c (realSlot j.ri).number trackIipa icModified va pa
+    (templateAddStop (templateBits low) (index + 1))
+  let updated := IA64Tcg.nextFlow flow (IA64Alu.operation first) i
+  let issued := { s with control := setEntry s.control (realSlot i.ri) }
+  let before := beforeFromBoundary cfg issued
+  EntryFacts s i current →
+  c.trackSuppression = false →
+  IA64Slot.SDM.instructionDebug issued.control.psr = true →
+  IA64ExceptionEntry.SDM.instructionDebugGate ip before.psr breakpoints = false →
+  sourceAfterDebugReturn cfg breakpoints first
+    (IA64Alu.emittedRecord (IA64Alu.decode first low high ip index)) (flow.facts i)
+    {c with stopAfter := cStop (templateBits low) index}
+    (IA64Alu.sourceBundleStep first low high ip index s (flow.facts i) c) =
+    some (.retirement t executed current.stopAfter) →
+  EntryFacts t j following ∧ IA64Tcg.Flow.Sound t.data updated ∧
+    IA64Alu.sourceBundleStep second low high ip (index + 1) t (updated.facts j) following =
+      IA64Alu.sdmBundleStep second low high ip (index + 1) t (representedOperands t.data j) following)
+"""

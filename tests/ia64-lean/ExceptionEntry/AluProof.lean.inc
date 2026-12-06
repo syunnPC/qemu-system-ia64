@@ -130,6 +130,31 @@ def sdmTargetFault (s : Joined α) (i : IA64Tcg.Slot) : Prop :=
   IA64Tcg.SDM.qualified s.data i.qp = true ∧
   IA64Tcg.SDM.legalTarget s.data i.dst = false
 
+theorem alu_slot_illegal_requests (tag : IA64Alu.Opcode) (lo hi ip : Word) (index : BitVec 2)
+    (state : Joined α) (facts : IA64Tcg.Facts) (ctx : Context)
+    (present : IA64Alu.selected tag lo hi ip index)
+    (sound : IA64Tcg.Sound state.data (IA64Alu.emittedRecord (IA64Alu.decode tag lo hi ip index)) facts)
+    (entry : EntryFacts state (IA64Alu.emittedRecord (IA64Alu.decode tag lo hi ip index))
+      {ctx with stopAfter := cStop (templateBits lo) index}) :
+    let i := IA64Alu.sdmRecord tag (slotBits lo hi index) ip index
+    let stopped := expectedStopped state i ctx
+    sdmTargetFault state i →
+    IA64Alu.sourceBundleStep tag lo hi ip index state facts ctx =
+      .fault stopped .illegal ⟨i.ip, (realSlot i.ri).number⟩ i.raw := by
+  intro i stopped condition
+  obtain ⟨debug, qualified, target⟩ := condition
+  have clean : i.malformed = false ∧ i.illegalPlacement = false ∧
+      i.reservedField = false ∧ i.missingFeature = false := ⟨rfl, rfl, rfl, rfl⟩
+  have prep : IA64Tcg.SDM.prepare state.data i = .fault .illegal := by
+    simp [IA64Tcg.SDM.prepare, clean.1, clean.2.1, clean.2.2.1, clean.2.2.2, qualified, target]
+  obtain ⟨inputs, _, eq⟩ := IA64Alu.bundleRefines tag lo hi ip index state facts ctx present sound entry
+  rw [eq]
+  change referenceSlot state i (IA64Alu.sdmData tag state.data i inputs) _ = _
+  dsimp only [referenceSlot, IA64Alu.sdmData]
+  rw [debug]
+  simp only [Bool.false_eq_true, ite_false, prep]
+  rfl
+
 theorem alu_slot_illegal_deliverable (tag : IA64Alu.Opcode) (lo hi ip : Word) (index : BitVec 2)
     (state : Joined α) (facts : IA64Tcg.Facts) (ctx : Context) (cfg : Before)
     (present : IA64Alu.selected tag lo hi ip index)
@@ -147,20 +172,7 @@ theorem alu_slot_illegal_deliverable (tag : IA64Alu.Opcode) (lo hi ip : Word) (i
       some (SDM.illegalEntry {before with lastSuccessfulBundle := state.control.lastSuccess}
         ⟨i.ip, (realSlot i.ri).number.setWidth 32, i.raw⟩) := by
   intro i stopped before condition native alignedIp alignedIVA vector
-  obtain ⟨debug, qualified, target⟩ := condition
-  have clean : i.malformed = false ∧ i.illegalPlacement = false ∧
-      i.reservedField = false ∧ i.missingFeature = false := ⟨rfl, rfl, rfl, rfl⟩
-  have prep : IA64Tcg.SDM.prepare state.data i = .fault .illegal := by
-    simp [IA64Tcg.SDM.prepare, clean.1, clean.2.1, clean.2.2.1, clean.2.2.2, qualified, target]
-  obtain ⟨inputs, _, eq⟩ := IA64Alu.bundleRefines tag lo hi ip index state facts ctx present sound entry
-  have issued : IA64Alu.sourceBundleStep tag lo hi ip index state facts ctx =
-      .fault stopped .illegal ⟨i.ip, (realSlot i.ri).number⟩ i.raw := by
-    rw [eq]
-    change referenceSlot state i (IA64Alu.sdmData tag state.data i inputs) _ = _
-    dsimp only [referenceSlot, IA64Alu.sdmData]
-    rw [debug]
-    simp only [Bool.false_eq_true, ite_false, prep]
-    rfl
+  have issued := alu_slot_illegal_requests tag lo hi ip index state facts ctx present sound entry condition
   exact ⟨issued, (alu_slot_illegal_enters tag lo hi ip index state stopped facts ctx cfg
     ⟨i.ip, (realSlot i.ri).number⟩ i.raw present sound entry issued native alignedIp alignedIVA vector).2⟩
 

@@ -1,0 +1,678 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[contract."route:tcg-ia32-logic-operands"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (raw modrm : BitVec 8) (default32 override locked : Bool),
+  IA64.IA32Logic.cLogicRoute raw modrm (if default32 then 1 else 0)
+    (if override then 1 else 0) (if locked then 1 else 0) =
+    IA64.IA32Logic.logicForm raw modrm default32 override locked
+"""
+
+[contract."route:tcg-ia32-logic-value-and"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ lhs rhs : BitVec 64, IA64.IA32Logic.cAndValue lhs rhs = lhs &&& rhs
+"""
+
+[contract."route:tcg-ia32-logic-value-or"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ lhs rhs : BitVec 64, IA64.IA32Logic.cOrValue lhs rhs = lhs ||| rhs
+"""
+
+[contract."route:tcg-ia32-logic-value-xor"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (lhs rhs : BitVec 64) (sameRegister : Bool),
+  IA64.IA32Logic.cXorValue lhs rhs (if sameRegister then 1 else 0) =
+    (if sameRegister then 0 else lhs ^^^ rhs)
+"""
+
+[contract."route:tcg-ia32-logic-flags"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (result : BitVec 64), width < 3 →
+  (IA64.IA32Logic.cLogicFlags width result).setWidth 32 &&& 0x8c5 =
+    IA64.IA32Logic.widthLogicFlags width result
+"""
+
+[contract."route:tcg-ia32-logic-eflag-export"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (raw : BitVec 32) (result : BitVec 64), width < 3 →
+  IA64.IA32Bridge.cFlagsLeave
+    (IA64.IA32Bridge.cFlagRebuild (IA64.IA32Bridge.cFlagOrdinary raw)
+      ((IA64.IA32Logic.cLogicFlags width result).setWidth 32) (IA64.IA32Bridge.cFlagDirection raw)) &&& 0x003f7fd7 =
+    (raw &&& 0x003f7702) ||| IA64.IA32Logic.widthLogicFlags width result ||| 2
+"""
+
+[contract."route:tcg-ia32-register-index"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (width : BitVec 2) (reg : BitVec 3), (IA64.IA32Logic.cRegisterIndex width reg).setWidth 3 = IA64.IA32Logic.registerIndex width reg"""
+
+[contract."route:tcg-ia32-register-read"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (width : BitVec 2) (reg : BitVec 3) (cell : BitVec 64), IA64.IA32Logic.registerValue width 0 (IA64.IA32Logic.cRegisterRead width reg cell) = IA64.IA32Logic.registerValue width reg cell"""
+
+[contract."route:tcg-ia32-register-write"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (width : BitVec 2) (reg : BitVec 3) (cell value : BitVec 64), IA64.IA32Logic.cRegisterWrite width reg cell value = IA64.IA32Logic.writeRegister width reg cell value"""
+
+[contract."route:tcg-ia32-immediate"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (width : BitVec 2) (bytes : BitVec 32), width < 3 → IA64.IA32Logic.cImmediate width bytes = IA64.IA32Logic.immediateValue width bytes"""
+
+[contract."route:tcg-ia32-completion-debug"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (psr : BitVec 64) (flags breakpoints : BitVec 32), IA64.IA32Logic.cCompleteDebug psr flags breakpoints = IA64.IA32Logic.completionDebug psr flags breakpoints"""
+
+[contract."route:tcg-ia32-completion-eflags"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ raw : BitVec 32, IA64.IA32Logic.cCompleteEflags raw = raw.extractLsb' 17 15 ++ 0#1 ++ raw.extractLsb' 0 16"""
+
+[contract."route:tcg-ia32-completion-psr"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (psr : BitVec 64) (hflags : BitVec 32), IA64.IA32Logic.cCompletePsr psr hflags = psr.extractLsb' 38 26 ++ 0#1 ++ psr.extractLsb' 34 3 ++ hflags.extractLsb' 0 2 ++ psr.extractLsb' 0 32"""
+
+[contract."route:tcg-ia32-completion-breakpoint-state"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """IA64.IA32Logic.cCompleteBreakpointState = 0"""
+
+[contract."route:tcg-ia32-completion-ip"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ base nextEip : BitVec 64, IA64.IA32Logic.cCompleteIP base nextEip = base.setWidth 32 + nextEip.setWidth 32"""
+
+[contract."route:tcg-ia32-memory-alignment"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (psr : BitVec 64) (flags : BitVec 32) (cr0 : BitVec 64) (hflags : BitVec 32) (addr : BitVec 64) (size : BitVec 8), (size = 1 ∨ size = 2 ∨ size = 4) → IA64.IA32Logic.cScalarAlignment psr flags cr0 hflags addr size = IA64.IA32Logic.scalarAlignment psr flags cr0 hflags addr size"""
+
+[contract."route:tcg-ia32-memory-segment-vector"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (flags : BitVec 32) (cr0 : BitVec 64) (hflags descriptor : BitVec 32) (seg size access : BitVec 8)
+  (withinLower offsetWithinUpper wrap lastWithinUpper lastWithinLimit fullLimit : Bool),
+    IA64.IA32Logic.cSegmentVector flags cr0 hflags descriptor seg size access
+      (if withinLower then 1 else 0) (if offsetWithinUpper then 1 else 0) (if wrap then 1 else 0)
+      (if lastWithinUpper then 1 else 0) (if lastWithinLimit then 1 else 0) (if fullLimit then 1 else 0) =
+    IA64.IA32Logic.segmentVector flags cr0 hflags descriptor seg size access
+      withinLower offsetWithinUpper wrap lastWithinUpper lastWithinLimit fullLimit
+"""
+
+[contract."route:tcg-ia32-arithmetic-operands"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (raw modrm : BitVec 8) (default32 override locked : Bool),
+  IA64.IA32Logic.cArithmeticRoute raw modrm (if default32 then 1 else 0)
+    (if override then 1 else 0) (if locked then 1 else 0) =
+    IA64.IA32Logic.arithmeticForm raw modrm default32 override locked
+"""
+
+[contract."route:tcg-ia32-arithmetic-add-value"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 64, IA64.IA32Logic.cAddValue lhs rhs = lhs + rhs"""
+
+[contract."route:tcg-ia32-arithmetic-sub-value"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 64, IA64.IA32Logic.cSubValue lhs rhs = lhs - rhs"""
+
+[contract."route:tcg-ia32-modrm-operands"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ modrm : BitVec 8, IA64.IA32Logic.cModRMOperands modrm = IA64.IA32Logic.modRMOperands modrm"""
+
+[contract."route:tcg-ia32-memory-access-plan"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (memory : BitVec 3) (width : BitVec 2) (locked : Bool), IA64.IA32Logic.cMemoryPlan memory width (if locked then 1 else 0) = IA64.IA32Logic.memoryPlan memory width locked"""
+
+[contract."route:tcg-ia32-memory-lock-intercept"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (dcr psr : BitVec 64) (flags : BitVec 32) (cr0 : BitVec 64) (hflags : BitVec 32)
+    (linear : BitVec 64) (size : BitVec 3) (writeback : Bool),
+    (size = 1 ∨ size = 2 ∨ size = 4) →
+    IA64.IA32Logic.cLockOutcome dcr psr flags cr0 hflags linear size (if writeback then 1 else 0) =
+      IA64.IA32Logic.lockOutcome dcr psr flags cr0 hflags linear size writeback
+"""
+
+[contract."route:tcg-ia32-exception-isr"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (vector code : BitVec 32) (ia32Exception trap : Bool),
+    IA64.IA32Logic.cExceptionIsr vector code (if ia32Exception then 1 else 0) (if trap then 1 else 0) =
+      (0#16 ++ vector ++ code.extractLsb' 0 16) |||
+        (if ia32Exception && vector == 1 && !trap then 0x100000000 else 0)
+"""
+
+[contract."route:tcg-ia32-exception-resume-offset"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (nextIp : BitVec 32) (base : BitVec 64), IA64.IA32Logic.cExceptionResume nextIp base = nextIp - base.setWidth 32"""
+
+[contract."route:tcg-ia32-arithmetic-add-carry8"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 8, IA64.IA32Logic.cAddAco8 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags false lhs rhs"""
+
+[contract."route:tcg-ia32-arithmetic-sub-carry8"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 8, IA64.IA32Logic.cSubAco8 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags true lhs rhs"""
+
+[contract."route:tcg-ia32-arithmetic-add-carry16"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 16, IA64.IA32Logic.cAddAco16 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags false lhs rhs"""
+
+[contract."route:tcg-ia32-arithmetic-sub-carry16"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 16, IA64.IA32Logic.cSubAco16 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags true lhs rhs"""
+
+[contract."route:tcg-ia32-arithmetic-add-carry32"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 32, IA64.IA32Logic.cAddAco32 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags false lhs rhs"""
+
+[contract."route:tcg-ia32-arithmetic-sub-carry32"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ lhs rhs : BitVec 32, IA64.IA32Logic.cSubAco32 lhs rhs = IA64.IA32Logic.arithmeticCarryFlags true lhs rhs"""
+
+[contract."route:tcg-ia32-exception-invalid-code"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (length : BitVec 5) (data32 address32 : Bool) (prefixBits : BitVec 3) (segment : BitVec 8),
+    (segment.msb = true ∨ segment < 6) →
+    IA64.IA32Logic.cIllegalCode length (if data32 then 1 else 0) (if address32 then 1 else 0) prefixBits segment =
+      IA64.IA32Logic.illegalCode length data32 address32 prefixBits segment
+"""
+
+[contract."route:tcg-ia32-exception-invalid-iim"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (bytes : BitVec 64) (length : BitVec 4), IA64.IA32Logic.cIllegalIim bytes length = IA64.IA32Logic.opcodeIim bytes length"""
+
+[contract."route:tcg-ia32-arithmetic-psz"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (result : BitVec 64) (carry : BitVec 3), width < 3 →
+    (IA64.IA32Logic.cPszFlags width result carry).setWidth 32 = IA64.IA32Logic.packCarry carry ||| IA64.IA32Logic.widthLogicFlags width result
+"""
+
+[contract."route:tcg-ia32-logic-data-register-register"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (operation : BitVec 3) (width : BitVec 2) (lhs rhs : BitVec 3) (left right : BitVec 64),
+    (lhs = rhs → left = right) →
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.emittedLogicResult operation
+      (IA64.IA32Logic.cRegisterRead width lhs left) (IA64.IA32Logic.cRegisterRead width rhs right) (lhs == rhs)) =
+    IA64.IA32Logic.logicResult operation (IA64.IA32Logic.registerValue width lhs left) (IA64.IA32Logic.registerValue width rhs right)
+"""
+
+[contract."route:tcg-ia32-logic-data-register-immediate"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (operation : BitVec 3) (width immediateWidth : BitVec 2) (lhs : BitVec 3) (left : BitVec 64)
+    (encoded : BitVec 32), immediateWidth < 3 →
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.emittedLogicResult operation
+      (IA64.IA32Logic.cRegisterRead width lhs left) (IA64.IA32Logic.cImmediate immediateWidth encoded) false) =
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.logicResult operation
+      (IA64.IA32Logic.registerValue width lhs left) (IA64.IA32Logic.immediateValue immediateWidth encoded))
+"""
+
+[contract."route:tcg-ia32-logic-data-register-memory"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (operation : BitVec 3) (width : BitVec 2) (reg : BitVec 3) (cell memory : BitVec 64) (registerLeft : Bool),
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.emittedLogicResult operation
+      (if registerLeft then IA64.IA32Logic.cRegisterRead width reg cell else memory)
+      (if registerLeft then memory else IA64.IA32Logic.cRegisterRead width reg cell) false) =
+    if registerLeft then IA64.IA32Logic.logicResult operation (IA64.IA32Logic.registerValue width reg cell) (IA64.IA32Logic.scalarWidth width memory)
+    else IA64.IA32Logic.logicResult operation (IA64.IA32Logic.scalarWidth width memory) (IA64.IA32Logic.registerValue width reg cell)
+"""
+
+[contract."route:tcg-ia32-logic-data-memory-immediate"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (operation : BitVec 3) (width immediateWidth : BitVec 2) (memory : BitVec 64) (encoded : BitVec 32),
+    immediateWidth < 3 →
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.emittedLogicResult operation memory (IA64.IA32Logic.cImmediate immediateWidth encoded) false) =
+    IA64.IA32Logic.scalarWidth width (IA64.IA32Logic.logicResult operation (IA64.IA32Logic.scalarWidth width memory)
+      (IA64.IA32Logic.immediateValue immediateWidth encoded))
+"""
+
+[contract."route:tcg-ia32-logic-data-writeback"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (operation : BitVec 3) (width : BitVec 2) (dst : BitVec 3) (prior result : BitVec 64),
+    IA64.IA32Logic.logicWriteback operation width dst prior result =
+      if operation = 4 then prior else IA64.IA32Logic.writeRegister width dst prior (IA64.IA32Logic.scalarWidth width result)
+"""
+
+[contract."route:tcg-ia32-address-base-gate"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (segment : BitVec 8) (addseg : Bool),
+    (IA64.IA32Logic.cAddressAddsBase segment (if addseg then 1 else 0)).getLsbD 0 =
+      (!segment.msb && (addseg || segment == 1 || decide (4 ≤ segment)))
+"""
+
+[contract."route:tcg-ia32-address-linear16"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ base offset : BitVec 64, IA64.IA32Logic.cLinearAddr16 base offset = base.setWidth 32 + (offset.extractLsb' 0 16).setWidth 32"""
+
+[contract."route:tcg-ia32-address-linear32"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ base offset : BitVec 64, IA64.IA32Logic.cLinearAddr32 base offset = base.setWidth 32 + offset.setWidth 32"""
+
+[contract."route:tcg-ia32-address-offset-recovery"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ (linear : BitVec 32) (base : BitVec 64), IA64.IA32Logic.cUnsegmentedOffset linear base = linear - base.setWidth 32"""
+
+[contract."route:tcg-ia32-address-last-offset"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ offset size : BitVec 32, IA64.IA32Logic.cLastOffset offset size = offset + size - 1"""
+
+[contract."route:tcg-ia32-address-modrm-and-sib"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (modrm sib : BitVec 8) (displacement : BitVec 32) (address32 : Bool),
+    IA64.IA32Logic.cAddressParts modrm sib displacement (if address32 then 1 else 0) =
+      IA64.IA32Logic.addressParts modrm sib displacement address32
+"""
+
+[contract."route:tcg-ia32-logic-locked-and"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (old operand : BitVec 64) (parallel : Bool), width < 3 →
+    IA64.IA32Logic.cLockedAnd width old operand (if parallel then 1 else 0) =
+      IA64.IA32Logic.scalarWidth width (old &&& operand)
+"""
+
+[contract."route:tcg-ia32-logic-locked-or"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (old operand : BitVec 64) (parallel : Bool), width < 3 →
+    IA64.IA32Logic.cLockedOr width old operand (if parallel then 1 else 0) =
+      IA64.IA32Logic.scalarWidth width (old ||| operand)
+"""
+
+[contract."route:tcg-ia32-logic-locked-xor"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (width : BitVec 2) (old operand : BitVec 64) (parallel : Bool), width < 3 →
+    IA64.IA32Logic.cLockedXor width old operand (if parallel then 1 else 0) =
+      IA64.IA32Logic.scalarWidth width (old ^^^ operand)
+"""
+
+[contract."route:tcg-ia32-memory-expand-down-upper"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """∀ descriptor : BitVec 32, IA64.IA32Logic.cSegmentUpper descriptor = IA64.IA32Logic.segmentUpper descriptor"""
+
+[contract."route:tcg-ia32-memory-segment-fault"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (flags : BitVec 32) (cr0 : BitVec 64) (hflags desc limit linear : BitVec 32)
+    (base : BitVec 64) (segment size access : BitVec 8),
+    IA64.IA32Logic.cSegmentFault flags cr0 hflags desc limit linear base segment size access =
+      IA64.IA32Logic.segmentFault flags cr0 hflags desc limit linear base segment size access
+"""
+
+[contract."route:tcg-ia32-fetch-integrity"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (descriptor flags hflags : BitVec 32) (cr0 cr4 : BitVec 64) (within span : Bool),
+    (IA64.IA32Logic.cFetchAllowed descriptor flags hflags cr0 cr4 (if within then 1 else 0)
+      (if span then 1 else 0)).getLsbD 0 = IA64.IA32Logic.fetchAllowed descriptor flags hflags cr0 cr4 within span
+"""
+
+[contract."route:tcg-ia32-fetch-breakpoint-pair"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (psr address control : BitVec 64) (ip : BitVec 32),
+    IA64.IA32Logic.cFetchBreakPair psr address control ip =
+      (IA64.IA32Logic.breakpointEnabled psr address control && IA64.IA32Logic.breakpointAddress address control ip)
+"""
+
+[contract."route:tcg-ia32-fetch-fault-priority"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (psr : BitVec 64) (flags : BitVec 32) (hit allowed : Bool),
+    IA64.IA32Logic.cFetchFault psr flags (if hit then 1 else 0) (if allowed then 1 else 0) =
+      IA64.IA32Logic.fetchFault psr flags hit allowed
+"""
+
+[contract."route:tcg-ia32-fetch-second-page-address"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ linear : BitVec 32, IA64.IA32Logic.cFetchSecondPage linear = ((linear.extractLsb' 12 20) + 1) ++ 0#12
+"""
+
+[contract."route:tcg-ia32-fetch-page-crossing"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ (linear : BitVec 32) (size : BitVec 4),
+    (IA64.IA32Logic.cFetchCrossesPage linear size).getLsbD 0 =
+      decide (4096 < (linear.extractLsb' 0 12).setWidth 13 + size.setWidth 13)
+"""
+
+[contract."route:tcg-ia32-fetch-second-page-priority"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+∀ crosses within beyond firstValid spanValid : Bool,
+    (IA64.IA32Logic.cSecondPageProbeGate (if crosses then 1 else 0) (if within then 1 else 0)
+      (if beyond then 1 else 0) (if firstValid then 1 else 0) (if spanValid then 1 else 0)).getLsbD 0 =
+    (crosses && within && beyond && firstValid && spanValid)
+"""
+
+[contract."route:tcg-ia32-flag-control"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+(∀ (context : FlagContext) (prefixes : List (BitVec 8)) (opcode : BitVec 8) (state : FlagState),
+  context.ia32 = true → context.fetchAdmitted = true → context.psrDfh = false →
+  flagLegacyPrefixes prefixes → prefixes.length < 15 → context.savedPc ≠ -1 →
+  state.eip.toNat + prefixes.length + 1 < (if context.code32 then 2^32 else 2^16) →
+  flagView state.flags → state.eip = context.linearPc.setWidth 32 - context.csBase.setWidth 32 →
+  (context.pcRelative = true →
+    context.storedEip.setWidth 32 = context.savedPc.setWidth 32 - context.csBase.setWidth 32) →
+  cFlagRun context prefixes opcode state =
+    sdmFlagRun (context.csBase.setWidth 32) prefixes.length opcode state) ∧
+(∀ (op : DirectionFlagOp) (input : LeaInputs) (entry : LeaProductionEntry)
+    (fetch : LeaFetchState) (subsequent : Bool) (offset : BitVec 12) (checks : Nat → Nat → FetchChecks),
+    flagView input.flags → Ia32TBCflags entry.cflags →
+    (∀ width ∈ entry.savedWidths, width ≤ 15) → entry.savedWidths.length ≤ 512 →
+    cDirectionInstruction op (directionProductionInput input entry) fetch subsequent offset checks =
+      directionInstructionSpec op (directionProductionInput input entry) fetch subsequent offset checks) ∧
+(∀ (op : DirectionFlagOp) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+    (site : Nat) (next : IA64GenericTail.Ref) (eip : List LeaEipOp) (ccDirty : Bool) (cc : BitVec 32),
+    cDirectionPublication op host abi site next eip ccDirty cc =
+      directionPublicationSpec op abi site next eip ccDirty cc) ∧
+(∀ (op : DirectionFlagOp) (code32 : Bool) (prefixes : List (BitVec 8))
+    (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat),
+    (cDirectionDecodeFault op code32 prefixes).map (fun (iim, code) => cLeaIntercept host abi site iim code) =
+    (directionDecodeFaultSpec op code32 prefixes).map (fun (iim, code) => leaInterceptSpec abi site iim code))
+"""
+
+[contract."route:tcg-ia32-mov-immediate"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+(((∀ (extract32 code32 : Bool) (prefixes : List (BitVec 8)) (raw : BitVec 8) (bytes : BitVec 32),
+    flagLegacyPrefixes prefixes → prefixes.length + 5 ≤ 15 →
+    cMovSequence extract32 code32 prefixes raw bytes = movSequenceSpec extract32 code32 prefixes raw bytes) ∧
+  (∀ (width : BitVec 2) (reg : BitVec 3) (old : BitVec 64) (imm : BitVec 32),
+    width < 3 → cRegisterWrite width reg old (cImmediate width imm) =
+      writeRegister width reg old (imm.zeroExtend 64))) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (next : IA64GenericTail.Ref) (ccDirty : Bool) (cc : BitVec 32) (extract32 code32 : Bool)
+    (prefixes : List (BitVec 8)) (raw : BitVec 8) (imm : BitVec 32),
+  flagLegacyPrefixes prefixes → prefixes.length + 5 ≤ 15 →
+    cMovBridge host abi site next ccDirty cc extract32 code32 prefixes raw imm =
+      movBridgeSpec abi site next ccDirty cc extract32 code32 prefixes raw imm)) ∧
+(∀ (location : FlagContext) (prefixes : List (BitVec 8))
+    (width : BitVec 2) (position : BitVec 32), width < 3 →
+    location.savedPc ≠ -1 →
+    position = location.linearPc.setWidth 32 - location.csBase.setWidth 32 →
+    (location.pcRelative = true →
+      location.storedEip.setWidth 32 = location.savedPc.setWidth 32 - location.csBase.setWidth 32) →
+    cMovContinuation location prefixes width =
+      sequentialEipSpec position prefixes (immediateSize width))
+"""
+
+[contract."route:tcg-ia32-mov-register-to-register"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+(∀ (canExtract code32 : Bool) (prefixes : List (BitVec 8)) (raw modrm : BitVec 8),
+    flagLegacyPrefixes prefixes → prefixes.length + 2 ≤ 15 →
+      cMovRegisterSequence canExtract code32 prefixes raw modrm =
+        expectedMovRegisterSequence canExtract code32 prefixes raw modrm) ∧
+  (∀ (width : BitVec 2) (dst src : BitVec 3) (gprs : BitVec 3 → BitVec 64),
+    cMoveRegisterValue width dst src gprs = moveRegisterValue width dst src gprs)
+"""
+
+[contract."route:tcg-ia32-mov-resolved-memory"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+((∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat) (addr : IA64GenericTail.Ref)
+  (seg : BitVec 32) (mmu : Nat) (extract32 code32 : Bool) (prefixes : List (BitVec 8))
+  (raw modrm : BitVec 8),
+  flagLegacyPrefixes prefixes → prefixes.length + 7 ≤ 15 →
+    cMovMemorySequence host abi site addr seg mmu extract32 code32 prefixes raw modrm =
+      expectedMovMemorySequence abi site addr seg mmu extract32 code32 prefixes raw modrm) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat) (addr : IA64GenericTail.Ref)
+  (seg : BitVec 32) (mmu : BitVec 5) (cap : TcgMemory.ScalarPublication.Options)
+  (extract32 code32 : Bool) (prefixes : List (BitVec 8)) (raw modrm : BitVec 8),
+  flagLegacyPrefixes prefixes → prefixes.length + 7 ≤ 15 →
+    cMovMemoryPublication host abi site addr seg mmu cap extract32 code32 prefixes raw modrm =
+      expectedMovMemoryPublication abi site addr seg mmu cap extract32 code32 prefixes raw modrm)) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat) (addr : IA64GenericTail.Ref)
+    (mmu : BitVec 5) (cap : TcgMemory.ScalarPublication.Options) (extract32 addseg code32 : Bool)
+    (prefixes : List (BitVec 8)) (raw modrm sib : BitVec 8) (displacement : BitVec 32)
+    (gprs segBases : BitVec 3 → BitVec 64),
+    flagLegacyPrefixes prefixes → prefixes.length + 7 ≤ 15 →
+    cMovMemoryAddressed host abi site addr mmu cap extract32 addseg code32 prefixes raw modrm sib
+      displacement gprs segBases =
+    movMemoryAddressedSpec abi site addr mmu cap extract32 addseg code32 prefixes raw modrm sib
+      displacement gprs segBases)
+"""
+
+[contract."route:tcg-ia32-lea-register-result"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+((((((((∀ (code32 : Bool) (prefixes : List (BitVec 8)) (raw modrm sib : BitVec 8)
+  (encoded : BitVec 32) (gprs : BitVec 3 → BitVec 64),
+  flagLegacyPrefixes prefixes → prefixes.length + 7 ≤ 15 →
+    cLeaSequence code32 prefixes raw modrm sib encoded gprs =
+      leaSequenceSpec code32 prefixes raw modrm sib encoded gprs) ∧
+(∀ (location : FlagContext) (code32 : Bool) (prefixes : List (BitVec 8))
+    (modrm sib : BitVec 8) (displacement position : BitVec 32),
+    flagLegacyPrefixes prefixes → location.savedPc ≠ -1 →
+    position = location.linearPc.setWidth 32 - location.csBase.setWidth 32 →
+    (location.pcRelative = true →
+      location.storedEip.setWidth 32 = location.savedPc.setWidth 32 - location.csBase.setWidth 32) →
+    cLeaContinuation location code32 prefixes modrm sib displacement =
+      sequentialEipSpec position prefixes (leaOperandBytesSpec (code32 != prefixes.contains 0x67) modrm sib))) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat) (data32 address32 : Bool) (prefixLength : BitVec 5)
+    (prefixBits : BitVec 3) (segment modrm sib : BitVec 8) (displacement : BitVec 32)
+    (bytes : BitVec 64), segment.msb = true ∨ segment < 6 →
+    (cLeaFault data32 address32 prefixLength prefixBits segment modrm sib displacement bytes).map
+      (fun (iim, code) => cLeaIntercept host abi site iim code) =
+    (leaFaultSpec data32 address32 prefixLength prefixBits segment modrm sib bytes).map
+      (fun (iim, code) => leaInterceptSpec abi site iim code))) ∧
+(∀ (canExtract : Nat → Bool) (temps : LeaTemps) (form : BitVec 16)
+    (address32 : Bool) (parts : BitVec 64),
+    form.getLsbD 5 = true → form.getLsbD 6 = false →
+    (form.extractLsb' 3 2 = 1 ∨ form.extractLsb' 3 2 = 2) →
+    (cLeaDataOps canExtract form address32 parts).map
+      (fun seq => (seq.foldl LeaOp.run temps).regs) =
+      some fun readReg =>
+        let dest := form.extractLsb' 0 3
+        let word := effectiveOffsetSpec temps.regs parts
+        let narrowed := if address32 then word &&& 0xffffffff else word &&& 0xffff
+        if readReg = dest then writeRegister (form.extractLsb' 3 2) dest (temps.regs dest) narrowed
+        else temps.regs readReg) ∧
+(∀ (code32 : Bool) (prefixes : List (BitVec 8)) (modrm sib : BitVec 8) (displacement : BitVec 32),
+    cLeaRawFault code32 prefixes modrm sib displacement =
+      leaRawFaultSpec code32 prefixes modrm sib displacement)) ∧
+(∀ (location : FlagContext) (tb : LeaTBContext)
+    (prefixes : List (BitVec 8)) (modrm sib : BitVec 8)
+    (displacement flags position : BitVec 32) (psr : BitVec 64) (breakpoints : BitVec 32)
+    (gprs : BitVec 3 → BitVec 64), flagLegacyPrefixes prefixes →
+    prefixes.length + 7 ≤ 15 → location.savedPc ≠ -1 →
+    position = location.linearPc.setWidth 32 - location.csBase.setWidth 32 →
+    (location.pcRelative = true →
+      location.storedEip.setWidth 32 = location.savedPc.setWidth 32 - location.csBase.setWidth 32) →
+    (location.pcRelative = true → tb.directJumps = true →
+      tb.samePage = true → location.code32 = false →
+      sequentialEipSpec position prefixes
+        (leaOperandBytesSpec (location.code32 != prefixes.contains 0x67) modrm sib) < 0x10000) →
+    cLeaRetire location tb prefixes modrm sib displacement flags psr breakpoints gprs =
+      leaRetireSpec location tb prefixes modrm sib displacement flags position psr breakpoints gprs)) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat) (location : FlagContext)
+    (tb : LeaTBContext) (publication : LeaExitPublication) (cpuEip temporary : IA64GenericTail.Ref)
+    (ccDirty : Bool) (cc : BitVec 32) (hasExtract : Nat → Bool) (form : BitVec 16)
+    (address32 : Bool) (parts nextPc : BitVec 64),
+    cLeaPublished host abi site location tb publication cpuEip temporary ccDirty cc
+      hasExtract form address32 parts nextPc =
+    leaPublishedSpec abi site location tb publication cpuEip temporary ccDirty cc
+      hasExtract form address32 parts nextPc) ∧
+(∀ (location : FlagContext) (cpuEip temporary : IA64GenericTail.Ref) (nextPc : BitVec 64),
+    evalLeaCompletionArgument location cpuEip temporary nextPc =
+      if location.savedPc = -1 then location.storedEip.setWidth 32
+      else if location.pcRelative then (cRelativeEip nextPc location.savedPc location.storedEip).setWidth 32
+      else cAbsoluteEip nextPc location.csBase)) ∧
+((∀ (input : LeaInputs) (fetch : LeaFetchState) (subsequent : Bool)
+    (pageOffset : BitVec 12) (checks : Nat → Nat → FetchChecks),
+    (leaRawFaultSpec input.location.code32 input.prefixes input.modrm input.sib
+      input.displacement = none → flagLegacyPrefixes input.prefixes) →
+    input.location.savedPc ≠ -1 →
+    input.previousPosition = input.location.linearPc.setWidth 32 - input.location.csBase.setWidth 32 →
+    (input.location.pcRelative = true →
+      input.location.storedEip.setWidth 32 =
+        input.location.savedPc.setWidth 32 - input.location.csBase.setWidth 32) →
+    (input.location.pcRelative = true → input.tb.directJumps = true →
+      input.tb.samePage = true → input.location.code32 = false →
+      sequentialEipSpec input.previousPosition input.prefixes
+        (leaOperandBytesSpec (input.location.code32 != input.prefixes.contains 0x67)
+          input.modrm input.sib) < 0x10000) →
+    cLeaWithFetch input fetch subsequent pageOffset checks =
+      leaWithFetchSpec input fetch subsequent pageOffset checks) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (emitter : LeaEmitterInput) (prefixes : List (BitVec 8)) (modrm sib : BitVec 8)
+    (disp : BitVec 32) (source : LeaTemps),
+    cLeaRawPublication host abi site emitter prefixes modrm sib disp =
+      leaRawPublicationSpec abi site emitter prefixes modrm sib disp ∧
+    (cLeaRawPublication host abi site emitter prefixes modrm sib disp).map
+      (leaPublishedRegisters source) =
+    let scan := processPrefixes prefixStep prefixes 0xff00
+    let code32 := emitter.location.code32
+    let address32 := code32 != scan.getLsbD 4
+    leaWriteSpec source.regs (leaForm 0x8d modrm code32 (scan.getLsbD 3) (scan.getLsbD 2))
+      address32 (addressParts modrm sib disp address32)) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (code32 : Bool) (prefixes : List (BitVec 8)) (modrm sib : BitVec 8) (disp : BitVec 32),
+    (cLeaRawFault code32 prefixes modrm sib disp).map (fun (iim, code) => cLeaIntercept host abi site iim code) =
+    (leaRawFaultSpec code32 prefixes modrm sib disp).map (fun (iim, code) => leaInterceptSpec abi site iim code)) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat),
+    cLeaGP host abi site = leaGPSpec abi site))) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (input : LeaInputs) (options : LeaFrontendOptions) (fetch : LeaFetchState) (subsequent : Bool)
+    (pageOffset : BitVec 12) (checks : Nat → Nat → FetchChecks),
+    (leaRawFaultSpec input.location.code32 input.prefixes input.modrm input.sib
+      input.displacement = none → flagLegacyPrefixes input.prefixes) →
+    input.location.savedPc ≠ -1 →
+    input.previousPosition = input.location.linearPc.setWidth 32 - input.location.csBase.setWidth 32 →
+    (input.location.pcRelative = true →
+      input.location.storedEip.setWidth 32 =
+        input.location.savedPc.setWidth 32 - input.location.csBase.setWidth 32) →
+    (input.location.pcRelative = true → input.tb.directJumps = true →
+      input.tb.samePage = true → input.location.code32 = false →
+      sequentialEipSpec input.previousPosition input.prefixes
+        (leaOperandBytesSpec (input.location.code32 != input.prefixes.contains 0x67)
+          input.modrm input.sib) < 0x10000) →
+    cLeaFrontendObservation host abi site input options fetch subsequent pageOffset checks =
+      leaFrontendObservationSpec abi site input options fetch subsequent pageOffset checks) ∧
+(∀ (location : FlagContext) (tb : LeaTBContext) (prefixes : List (BitVec 8))
+    (modrm sib : BitVec 8) (displacement flags : BitVec 32)
+    (psr : BitVec 64) (breakpoints : BitVec 32) (gprs : BitVec 3 → BitVec 64),
+    cLeaRetire location tb prefixes modrm sib displacement flags psr breakpoints gprs =
+      leaDecodedRetirementSpec location tb prefixes modrm sib displacement flags psr breakpoints gprs) ∧
+(∀ (context : FlagContext) (base position : BitVec 32),
+    (ia32FreshLocation context base position).savedPc ≠ -1 ∧
+    position = (ia32FreshLocation context base position).linearPc.setWidth 32 -
+      (ia32FreshLocation context base position).csBase.setWidth 32 ∧
+    (ia32FreshLocation context base position).storedEip.setWidth 32 =
+      (ia32FreshLocation context base position).savedPc.setWidth 32 -
+        (ia32FreshLocation context base position).csBase.setWidth 32)) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (input : LeaInputs) (entry : LeaProductionEntry) (options : LeaFrontendOptions)
+    (fetch : LeaFetchState) (subsequent : Bool) (offset : BitVec 12) (checks : Nat → Nat → FetchChecks),
+    Ia32TBCflags entry.cflags → (∀ width ∈ entry.savedWidths, width ≤ 15) →
+    entry.savedWidths.length ≤ 512 →
+    (leaRawFaultSpec (leaProductionInput input entry).location.code32 input.prefixes input.modrm input.sib
+      input.displacement = none → flagLegacyPrefixes input.prefixes) →
+    cLeaFrontendObservation host abi site (leaProductionInput input entry) (leaProductionOptions input entry options) fetch subsequent offset checks =
+      leaFrontendObservationSpec abi site (leaProductionInput input entry) (leaProductionOptions input entry options) fetch subsequent offset checks)
+"""
+
+[contract."route:tcg-ia32-bswap-register"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+(∀ primary opcode : BitVec 8, cBswapForm primary opcode = bswapFormSpec primary opcode) ∧
+(∀ (native : Bool), cBswapPublish native =
+    if native then ByteSwapPublication.directZeroExtending else ByteSwapPublication.scalarExpansion) ∧
+(∀ (native : Bool) (primary opcode : BitVec 8) (reads : BitVec 3 → BitVec 64),
+    cBswapWriteback native primary opcode reads = bswapWritebackSpec primary opcode reads)
+"""
+
+[contract."route:tcg-ia32-sign-extend-implicit-registers"]
+check = "ia32-logic"
+module = "Ia32.LogicImplementation"
+statement = """
+open IA64.IA32Logic in
+(∀ (raw : BitVec 8) (code32 : Bool) (prefixes : List (BitVec 8)),
+  flagLegacyPrefixes prefixes →
+  cSignExtendForm raw (if code32 != (processPrefixes cPrefixStep prefixes 0).getLsbD 3 then 1 else 0) =
+    signExtendFormSpec raw (code32 != prefixes.contains 0x66)) ∧
+(∀ (cap : SignExtractCapabilities) (raw : BitVec 8) (wide : Bool) (gprs : BitVec 3 → BitVec 64),
+  cSignExtendWriteback cap raw wide gprs = signExtendWritebackSpec raw wide gprs)
+"""

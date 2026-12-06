@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+
+[contract."function:target/ia64/llvm.c:fp_inputs_ready"]
+check = "llvm-runtime"
+module = "Llvm.RuntimeImplementation"
+statement = """∀ x, LlvmRuntime.cFp x = LlvmRuntime.readyFp x"""
+
+[contract."function:target/ia64/llvm.c:region_inputs_ready"]
+check = "llvm-runtime"
+module = "Llvm.RuntimeImplementation"
+statement = """∀ x, LlvmRuntime.cRegion x = LlvmRuntime.readyRegion x"""

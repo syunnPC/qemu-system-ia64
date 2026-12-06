@@ -43,12 +43,13 @@ def generate(root, translator=None, decoder=None):
     ])
 
 
-def lean(program):
+def lean(program, *, stack_kib=None):
     with tempfile.TemporaryDirectory(prefix="ia64-slot-control-") as tmp:
         filename = Path(tmp) / "SlotControl.lean"
         filename.write_text(program, encoding="utf-8")
+        options = [] if stack_kib is None else ["-s", str(stack_kib)]
         return subprocess.run(
-            ["lake", "env", "lean", "-DwarningAsError=true", str(filename)],
+            ["lake", "env", "lean", *options, "-DwarningAsError=true", str(filename)],
             cwd=HERE.parent, capture_output=True, text=True, check=False,
         )
 

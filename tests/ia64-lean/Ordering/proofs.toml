@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"accel/tcg/cputlb.c" = "960b1114784658c397928bc4b7781781d28d8e76d593ca93668edd9320b223d8"
+"accel/tcg/ldst_common.c.inc" = "d84e2c2613cdb15c0419c9a2d8057db76b590724274700e2e6ea9f8aaf725cdb"
+"hw/ia64/hp_zx6000.c" = "2dbde17939826dd6ad8d64417620e3dd968e8a116e6f5204fd6bd848fdd7f438"
+"hw/ia64/hp_zx6000_pdh.c" = "ef040681fb324e7a0b9a85c57f1f32f8eb43a24cb204cf392991e98028feeb2d"
+"hw/ia64/ia64_iosapic.c" = "60ffb2a21a5af2cc40ca519c3b78ad7500dc8da69ae5c085556fbfa9e076be76"
+"hw/ia64/ia64_vpc.c" = "7caaea24bc1f2f21206fe0f0a08720d33d452eb73a31cd0ef391b6168f578431"
+"include/hw/ia64/hp_zx6000_pdh.h" = "e22ef0a598c11c9840fbb738ff58cd7c256d53ae9433534b693a500615530e4a"
+"include/tcg/tcg-opc.h" = "3e47eed754c6b688599d9650d6a874ace7ee0fc60bb1329c2972801f11cd1220"
+"system/memory.c" = "f6b5ed603ab0c9c233ee070fcc366bf3147209b6e6c18ca1b2c2b562796e7216"
+"target/ia64/cpu.h" = "0248204f0a5465666fbb7ec0021c69406ac3ca07fbd6f200c5bd2ad2708d5427"
+"target/ia64/translate/gen-system.c" = "14b73135ec8d7dd369e5e2ef4a9bdd476c55775639481d4c2c97aa17c5740b56"
+"tcg/optimize.c" = "12cd795c7371d5e6228d0be7b27ddc273ddc2b42e1bad69e613bdfb5f205c83f"
+"tcg/tcg-op.c" = "26590038bb6fb35bf518396496c9d488e748cc9891dc7b88bb8793243b34cd71"
+
+[proof."ordering:vpc-iosapic-acceptance"]
+theorem = "IA64Acceptance.scopedVpcSelector"
+sources = [
+  "accel/tcg/cputlb.c",
+  "accel/tcg/ldst_common.c.inc",
+  "hw/ia64/ia64_iosapic.c",
+  "hw/ia64/ia64_vpc.c",
+  "include/tcg/tcg-opc.h",
+  "system/memory.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/gen-system.c",
+  "tcg/optimize.c",
+  "tcg/tcg-op.c",
+]
+
+[proof."ordering:zx6000-pdh-nvram-acceptance"]
+theorem = "IA64Acceptance.scopedZxNvram"
+sources = [
+  "accel/tcg/cputlb.c",
+  "accel/tcg/ldst_common.c.inc",
+  "hw/ia64/hp_zx6000.c",
+  "hw/ia64/hp_zx6000_pdh.c",
+  "include/hw/ia64/hp_zx6000_pdh.h",
+  "include/tcg/tcg-opc.h",
+  "system/memory.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/gen-system.c",
+  "tcg/optimize.c",
+  "tcg/tcg-op.c",
+]

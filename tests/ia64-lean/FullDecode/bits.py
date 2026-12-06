@@ -15,8 +15,9 @@ def bit_rank(bit):
 
 
 class Bits:
-    def __init__(self):
+    def __init__(self, rank=bit_rank):
         self.nodes = [(None, 0, 0), (None, 1, 1)]
+        self.rank = rank
         self.unique = {}
         self.ite = lru_cache(maxsize=None)(self._ite)
         self.restrict = lru_cache(maxsize=None)(self._restrict)
@@ -40,7 +41,7 @@ class Bits:
             return yes
         if yes == 1 and no == 0:
             return select
-        next_var = min((self.nodes[i][0] for i in (select, yes, no) if i > 1), key=bit_rank)
+        next_var = min((self.nodes[i][0] for i in (select, yes, no) if i > 1), key=self.rank)
         operands = [(self.nodes[i][1], self.nodes[i][2])
                     if self.nodes[i][0] == next_var else (i, i)
                     for i in (select, yes, no)]

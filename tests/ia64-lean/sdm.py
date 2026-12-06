@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Extract factual coverage identifiers from pinned Intel SDM volumes."""
 
+from collections import Counter
+from dataclasses import dataclass
 import hashlib
 import re
 import subprocess
@@ -34,10 +36,31 @@ IA32_HEADING = re.compile(
 PAL_ENTRY = re.compile(
     r"(?m)^(?:\f?Table (11-\d+)\.|(PAL_[A-Z0-9_]+)[a-z]? +(\d+) +(?:Req|Opt)\.)"
 )
-SECTION = re.compile(
-    r"(?m)^ *([2-9]|1[0-3])((?:\.\d+)*) +[^\n]+? *"
-    r"(?:(?:\. *){2,}|\n {10,})([12]:\d+) *$"
-)
+CONTENTS_NUMBER = re.compile(r"^ *([1-9]\d?(?:\.[1-9]\d*)*) +([^ .].*?) *$")
+BODY_NUMBER = re.compile(r"(?m)^ *([1-9]\d?(?:\.[1-9]\d*)+) +(\S[^\n]*?) *$")
+CHAPTER_HEADING = re.compile(r"(.+?) {4,}([1-9]\d?) *$")
+PART_NUMBER = {"I": 1, "II": 2}
+CONTENTS_LEADERS = re.compile(r" *(?:\. *){2,}$")
+
+
+@dataclass(frozen=True)
+class Heading:
+    volume: int
+    part: int
+    number: str
+    page: int
+    title: str
+    in_contents: bool
+
+    @property
+    def category(self):
+        if self.number.split(".", 1)[0] == "1":
+            return "introduction"
+        if self.part == 2 and self.volume == 1:
+            return "optimization-guide"
+        if self.part == 2 and self.volume == 2:
+            return "system-programmer-guide"
+        return "architecture"
 
 
 def extract_native(manual):
@@ -122,29 +145,140 @@ def check_instruction_index(rows, manual):
         raise ValueError(f"missing IA-32 instruction index pages: {sorted(missing)}")
 
 
+def contents_headings(volume, manual):
+    # splitlines treats a form feed as a line boundary even when the
+    # contents entry starts immediately after the page break.
+    lines = manual.splitlines()
+    try:
+        start = next(i for i, line in enumerate(lines) if line.strip() == "Contents") + 1
+    except StopIteration as error:
+        raise ValueError(f"missing Volume {volume} contents") from error
+
+    part = 1
+    pending = None
+    page_number = re.compile(rf"(?<!\d){volume}:(\d+) *$")
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped in ("Figures", "Tables"):
+            break
+        if match := re.match(r"Part (I|II):", stripped):
+            if pending:
+                raise ValueError(f"unfinished Volume {volume} contents entry {pending[1]}")
+            part = PART_NUMBER[match[1]]
+            continue
+        if match := CONTENTS_NUMBER.match(line):
+            if pending:
+                raise ValueError(f"unfinished Volume {volume} contents entry {pending[1]}")
+            pending = (part, match[1], match[2])
+        elif pending and stripped:
+            pending = (*pending[:2], pending[2] + " " + stripped)
+        else:
+            continue
+        if number := page_number.search(pending[2]):
+            title = CONTENTS_LEADERS.sub("", pending[2][:number.start()]).rstrip()
+            yield Heading(volume, pending[0], pending[1], int(number[1]), title, True)
+            pending = None
+    if pending:
+        raise ValueError(f"unfinished Volume {volume} contents entry {pending[1]}")
+
+
+def numbered_body_pages(volume, manual):
+    pages = manual.split("\f")
+    number = re.compile(rf"\b{volume}:(\d+)\b")
+    offsets = Counter()
+    for physical, page in enumerate(pages):
+        lines = page.rstrip().splitlines()
+        # Running footers have the printed page number next to the
+        # volume title. Contents page leaders and cross-references do not.
+        for line in lines[-3:]:
+            if "Volume " in line or "Intel" in line:
+                if match := number.search(line):
+                    offsets[physical - int(match[1])] += 1
+    if not offsets:
+        raise ValueError(f"missing Volume {volume} body pagination")
+    offset, _ = offsets.most_common(1)[0]
+    for physical, page in enumerate(pages[offset + 1:], start=offset + 1):
+        if page.lstrip().startswith("Index\n"):
+            break
+        yield physical - offset, page
+
+
+def section_headings(volume, manual):
+    """Return numbered section headings checked against the printed body."""
+    contents = {}
+    for item in contents_headings(volume, manual):
+        key = (item.part, item.number)
+        if key in contents:
+            raise ValueError(f"duplicate Volume {volume} contents entry {item.number}")
+        contents[key] = item
+    if not contents:
+        raise ValueError(f"empty Volume {volume} section contents")
+
+    pages = list(numbered_body_pages(volume, manual))
+    footer = re.compile(rf"^ *Volume {volume}(?:, Part (\d+))?: *(.*?) +{volume}:(\d+) *$")
+    body = {}
+    for page_number, page in pages:
+        lines = [line.strip() for line in page.splitlines() if line.strip()]
+        footers = [match for line in lines[-3:] if (match := footer.fullmatch(line))]
+        if not footers:
+            continue
+        printed = footers[-1]
+        part = int(printed[1]) if printed[1] else 1
+        title_lines = []
+        for line in lines[:3]:
+            if match := CHAPTER_HEADING.fullmatch(line):
+                title = " ".join((*title_lines, match[1]))
+                if title.split() == printed[2].split():
+                    key = (part, match[2])
+                    if key in body:
+                        raise ValueError(f"duplicate Volume {volume} Part {part} chapter {match[2]}")
+                    body[key] = Heading(volume, part, match[2], page_number, title, False)
+                    break
+            title_lines.append(line)
+
+    part_two = min((item.page for item in body.values() if item.part == 2), default=float("inf"))
+    for page_number, page in pages:
+        part = 2 if page_number >= part_two else 1
+        for match in BODY_NUMBER.finditer(page):
+            key = (part, match[1])
+            if key in body:
+                raise ValueError(f"duplicate Volume {volume} Part {part} body heading {match[1]}")
+            body[key] = Heading(volume, part, match[1], page_number, match[2].strip(), False)
+
+    for key, item in contents.items():
+        located = body[key].page if key in body else None
+        if located != item.page:
+            location = "missing" if located is None else str(located)
+            raise ValueError(f"Volume {volume} Part {item.part} heading {item.number} "
+                             f"listed on {item.page} but found on {location}")
+        yield item
+
+    # The contents omits many levels below a listed section. Accept a
+    # body heading only if all numbered ancestors lead to a chapter.
+    for key, item in body.items():
+        if key in contents:
+            continue
+        elements = item.number.split(".")
+        ancestors = [(item.part, ".".join(elements[:n])) for n in range(1, len(elements))]
+        if all(ancestor in body for ancestor in ancestors):
+            yield item
+
+
 def extract_sections(volume, manual):
-    contents = manual.split("\fContents", 1)[1].split("\nFigures", 1)[0]
-    guide, programmer = contents.replace("\f", "\n").split("Part II:", 1)
-    for entry in SECTION.finditer(guide):
-        yield f"sdm-section:v{volume}:{entry[1]}{entry[2]}", f"v{volume} p.{entry[3]}"
-    if volume == 2:
-        for entry in SECTION.finditer(programmer):
-            yield (f"sdm-section:v2-p2:{entry[1]}{entry[2]}",
-                   f"v2 Part II p.{entry[3]}")
+    for item in section_headings(volume, manual):
+        if item.category in ("introduction", "optimization-guide"):
+            continue
+        part = "-p2" if item.part == 2 else ""
+        label = f"v{volume} Part II" if item.part == 2 else f"v{volume}"
+        yield f"sdm-section:v{volume}{part}:{item.number}", f"{label} p.{volume}:{item.page}"
 
 
 def extract_catalog(manuals):
     rows = dict(extract_native(manuals[3]))
     rows.update(extract_ia32(manuals[4]))
     check_instruction_index(rows, manuals[3])
-    for volume in (1, 2):
-        rows.update(extract_sections(volume, manuals[volume]))
-    # Include the encoding-table sections in addition to Chapter 2 formats.
-    for match in re.finditer(
-        r"(?m)^ *(4\.[1-8](?:\.\d+)?) +.+? *(?:\. *){3,}(3:\d+) *$",
-        manuals[3].split("Figures", 1)[0],
-    ):
-        rows[f"sdm-section:v3:{match[1]}"] = f"v3 p.{match[2]}"
+    for volume, manual in manuals.items():
+        rows.update(extract_sections(volume, manual))
     pal_table = manuals[2].split("\n11.10.1 PAL Procedure Summary\n", 1)[1]
     pal_table = pal_table.split("\n11.10.2", 1)[0]
     for match in PAL_ENTRY.finditer(pal_table):
@@ -175,6 +309,163 @@ def replacement_formats(page, letter):
     if not rows:
         raise ValueError(f"empty native Format block in V3-{letter}")
     return number, rows
+
+
+UPDATE_FOOTER = re.compile(
+    r"(?m)^(?: *(\d+) +Intel.*Specification Update *|Intel.*Specification Update +(\d+) *)$"
+)
+UPDATE_HEADING = re.compile(r"^ *(V[1-4]-[A-Z]{1,2})\b")
+UPDATE_SEPARATOR = " | "
+# Each row identifies the corresponding item of the base edition. Tables and
+# figures without their own ledger entry are attached to their enclosing section.
+UPDATE_SECTIONS = {
+    "V1-A": ("v1:3.1.8.11",),
+    "V1-B": ("v1:4.4.6.1", "v1:4.4.6.2", "v1:4.4.6.3"),
+    "V1-C": ("v1:4.7",),
+    "V2-A": ("v2:4.1.1.2",),
+    "V2-B": ("v2-p2:5.2.1.1", "v2-p2:5.2.2.1"),
+    "V2-C": ("v2:4.1.1.4",),
+    "V2-D": ("v2:4.1.1.5",),
+    "V2-E": ("v2:5.8.3.9",),
+    "V2-F": ("v2:7.2",),
+    "V2-G": ("v2:7.2.1", "v2:7.2.3"),
+    "V2-H": ("v2:11.5.2", "v2:11.4.2.1"),
+    "V2-I": ("v2:11.6.1.3",),
+    "V2-J": ("v2:11.6.1.5",),
+    "V2-K": ("v2:11.3.2.1", "v2:11.4.2.1", "v2:11.7.1"),
+    "V2-L": ("v2:11.7.4.1.3", "v2:11.7.4.3.5"),
+    "V2-M": ("v2:11.10", "v2:11.10.2.1.1", "v2:11.10.2.2.6", "v2:11.10.2.3",
+             "v2:11.10.2.4", "v2:11.10.2.5"),
+    "V2-U": ("v2:11.10.1",),  # Table 11-50
+    "V2-DD": ("v2-p2:13.3.4",),
+    "V2-EE": ("v2-p2:13.3.3",),
+    "V4-A": ("v4:2.3",),
+}
+UPDATE_PAL = {
+    "V2-N": ("BRAND_INFO",),
+    "V2-O": ("HALT_INFO",),
+    "V2-P": ("MC_DYNAMIC_STATE",),
+    "V2-Q": ("MC_ERROR_INFO", "MC_ERROR_INJECT"),
+    "V2-R": ("PERF_MON_INFO",),
+    "V2-S": ("VP_INFO",),
+    "V2-T": ("VP_REGISTER",),
+    "V2-U": ("PLATFORM_ADDR",),
+    "V2-V": ("PSTATE_INFO",),
+    "V2-W": ("GET_HW_POLICY", "SET_HW_POLICY"),
+    "V2-X": ("TEST_PROC",),
+    "V2-Y": ("VM_TR_READ",),
+    "V2-Z": ("VP_INIT_ENV",),
+    "V2-AA": ("VP_RESTORE",),
+    "V2-BB": ("VP_SAVE", "VP_TERMINATE"),
+    "V2-CC": ("PROC_GET_FEATURES", "PROC_SET_FEATURES"),
+}
+
+
+@dataclass(frozen=True)
+class UpdatePage:
+    printed: int
+    pdf: int
+    text: str
+
+
+def replacement_pages(manual):
+    """Locate replacement spans at their printed headings and page footers."""
+    spans = {}
+    appendix = None
+    for pdf_number, page in enumerate(manual.split("\f"), start=1):
+        heading = UPDATE_HEADING.match(page)
+        footer = UPDATE_FOOTER.search(page)
+        if not footer:
+            continue
+        number = int(footer[1] or footer[2])
+        if heading:
+            appendix = heading[1]
+            if appendix in spans:
+                raise ValueError(f"duplicate printed replacement heading: {appendix}")
+            spans[appendix] = []
+        if appendix:
+            if page.strip() == footer[0].strip():
+                continue  # Blank reverse page between appendices.
+            spans[appendix].append(UpdatePage(number, pdf_number, page))
+    expected = (set(UPDATE_SECTIONS) | set(UPDATE_PAL) | {"V3-K", "V3-L", "V3-M"}
+                | {f"V3-{letter}" for letter in REPLACEMENT_FAMILIES})
+    if spans.keys() != expected:
+        raise ValueError(f"unexpected replacement headings: {sorted(spans.keys() ^ expected)}")
+    return spans
+
+
+def merge_replacement_references(rows, spans, native, format_titles):
+    result = rows.copy()
+
+    def attach(key, appendix, page=None, *, new=False):
+        if key not in result and not new:
+            raise ValueError(f"unmapped replacement {appendix}: {key}")
+        pages = spans[appendix]
+        if page is None:
+            first, last = pages[0], pages[-1]
+        else:
+            first = last = next(item for item in pages if item.printed == page)
+        reference = f"p.{first.printed}" if first == last else f"pp.{first.printed}–{last.printed}"
+        if first.printed != first.pdf or last.printed != last.pdf:
+            reference += f" [PDF p.{first.pdf}]" if first == last else f" [PDF pp.{first.pdf}–{last.pdf}]"
+        reference = f"{NATIVE_UPDATE} {appendix} {reference}"
+        result[key] = result[key] + UPDATE_SEPARATOR + reference if key in result else reference
+
+    for appendix, sections in UPDATE_SECTIONS.items():
+        for section in sections:
+            key = "sdm-section:" + section
+            number = section.partition(":")[2]
+            page = next((p.printed for p in spans[appendix]
+                         if re.search(rf"(?m)^ *{re.escape(number)} +\S", p.text)), None)
+            if key not in result and page is None:
+                raise ValueError(f"replacement {appendix} lacks a printed heading for {key}")
+            attach(key, appendix, page, new=True)
+    for appendix, procedures in UPDATE_PAL.items():
+        for procedure in procedures:
+            attach("sdm-pal:PAL_" + procedure, appendix)
+    attach("sdm-ia32:CPUID", "V4-A")
+
+    for letter, (page, entries) in native.items():
+        appendix = f"V3-{letter}"
+        family = REPLACEMENT_FAMILIES[letter]
+        key = f"sdm-native:{family}"
+        if not update_reference(result[key]):
+            attach(key, appendix)
+        for index, (mnemonic, form) in enumerate(entries, start=1):
+            key = f"sdm-form:{family}:{mnemonic}:{form}:{index}"
+            if not update_reference(result[key]):
+                attach(key, appendix, page)
+
+    for chapter, appendix in enumerate(("V3-K", "V3-L", "V3-M"), 3):
+        prefix = f"sdm-section:v3:{chapter}"
+        headings = {}
+        title_pages = {}
+
+        def normalize_title(title):
+            return re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
+
+        for page in spans[appendix]:
+            for number, title in BODY_NUMBER.findall(page.text):
+                if number.startswith(f"{chapter}."):
+                    headings.setdefault("sdm-section:v3:" + number, page.printed)
+                    title_pages.setdefault(normalize_title(title), set()).add(page.printed)
+        # Chapter 4 reorganizes its numbering. Preserve original citations,
+        # link the whole replacement, and enumerate additional numbered headings.
+        for key in list(result):
+            if key == prefix or key.startswith(prefix + "."):
+                number = key.rsplit(":", 1)[1]
+                page = headings.get(key)
+                if chapter == 4 and key != prefix:
+                    # Sections can move. Cite the matching title when it is
+                    # unambiguous, falling back to the complete replacement.
+                    title = format_titles[number]
+                    matches = title_pages.get(normalize_title(title), set())
+                    page = next(iter(matches)) if len(matches) == 1 else None
+                attach(key, appendix, page)
+        for key, page in headings.items():
+            if key not in result:
+                attach(key, appendix, page, new=True)
+    return result
 
 
 def extract_native_update(manual):
@@ -229,9 +520,14 @@ def from_pdfs(directories):
     def layout(path):
         return subprocess.check_output(["pdftotext", "-layout", str(path), "-"], encoding="utf-8")
 
-    base = extract_catalog({volume: layout(path) for volume, path in paths.items()})
+    manuals = {volume: layout(path) for volume, path in paths.items()}
+    base = extract_catalog(manuals)
     if update:
-        return merge_native_update(base, extract_native_update(layout(update))), True
+        text = layout(update)
+        native = extract_native_update(text)
+        spans = replacement_pages(text)
+        titles = {heading.number: heading.title for heading in section_headings(3, manuals[3])}
+        return merge_replacement_references(merge_native_update(base, native), spans, native, titles), True
     return base, False
 
 
@@ -263,8 +559,10 @@ def read_catalog(path: Path, *, include_update=True, effective=True):
         if not line or line.startswith("#"):
             continue
         key, reference = line.split("\t")
-        if not include_update and update_reference(reference):
-            continue
+        if not include_update:
+            if update_reference(reference):
+                continue
+            reference = reference.partition(UPDATE_SEPARATOR)[0]
         if key in rows:
             raise ValueError(f"duplicate SDM entry {key}")
         rows[key] = reference

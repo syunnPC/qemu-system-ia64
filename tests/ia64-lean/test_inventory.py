@@ -11,7 +11,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from inventory import Obligation, c_functions, implementation_paths, in_tcg_scope, opcode_rows, tcg_scope
+from inventory import (
+    Obligation, c_functions, implementation_paths, in_tcg_scope, load_inventory,
+    opcode_rows, tcg_scope,
+)
 from verify import (
     CHECKS,
     DIRECTORY,
@@ -63,6 +66,73 @@ const char *second(void)
 }
 """
         self.assertEqual(c_functions(source), {"first", "second"})
+
+    def test_function_macro_calls_and_wrapped_pointer_return_types(self):
+        source = """\
+#define GENERATED(name, type) \\
+    static type fn_ ## name(type value) \\
+    { return value; }
+
+GENERATED(first, int)
+GENERATED(second,
+          unsigned)
+/* GENERATED(comment, int) */
+const char *
+ordinary(void)
+{
+    return "GENERATED(literal, int)";
+}
+"""
+        self.assertEqual(c_functions(source), {"fn_first", "fn_second", "ordinary"})
+
+    def test_return_of_call_with_compound_literal_is_not_a_definition(self):
+        source = """\
+int caller(void)
+{
+    return callee(&(struct Options) { .number = 1 });
+}
+"""
+        self.assertEqual(c_functions(source), {"caller"})
+
+    def test_gnu_attribute_and_return_type_on_same_line(self):
+        source = """\
+__attribute__((visibility("default"))) int
+exported(void)
+{
+    return 1;
+}
+"""
+        self.assertEqual(c_functions(source), {"exported"})
+
+    def test_macro_instantiations_are_function_obligations(self):
+        obligations, _ = load_inventory()
+        source_names = {
+            "target/ia64/arch/fp.c": {
+                "ia64_fp_fmin", "ia64_fp_fmax", "ia64_fp_famin", "ia64_fp_famax",
+            },
+            "target/ia64/ia32/translate-adapter.h": {
+                "ia64_ia32_tcg_gen_" + name for name in (
+                    "atomic_add_fetch_i64", "atomic_and_fetch_i64",
+                    "atomic_fetch_add_i64", "atomic_fetch_and_i64",
+                    "atomic_fetch_or_i64", "atomic_fetch_xor_i64",
+                    "atomic_or_fetch_i64", "atomic_xchg_i64",
+                    "atomic_xor_fetch_i64", "atomic_cmpxchg_i64",
+                    "atomic_cmpxchg_i128", "nonatomic_cmpxchg_i64",
+                    "nonatomic_cmpxchg_i128",
+                )
+            },
+            "target/ia64/cpu-qom.h": {"IA64_CPU", "IA64_CPU_CLASS", "IA64_CPU_GET_CLASS"},
+            "target/ia64/cpu.c": {
+                "do_qemu_init_ia64_cpu_type_info", "do_qemu_init_do_qemu_init_ia64_cpu_type_info",
+            },
+        }
+        for path, names in source_names.items():
+            for name in names:
+                self.assertEqual(obligations[f"function:{path}:{name}"].sources, (path,))
+        helpers = {key.removeprefix("helper:") for key in obligations if key.startswith("helper:")}
+        self.assertTrue(helpers)
+        for helper in helpers:
+            self.assertIn("function:target/ia64/helper.h:gen_helper_" + helper, obligations)
 
     def test_cpp_named_jit_callables(self):
         source = """
@@ -116,9 +186,11 @@ create_mapper()
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
-            paths = set(implementation_paths(root, include_backends=False))
-        self.assertFalse(selected - paths)
-        self.assertTrue(native.isdisjoint(paths))
+            for include_backends in (False, True):
+                with self.subTest(include_backends=include_backends):
+                    paths = set(implementation_paths(root, include_backends=include_backends))
+                    self.assertFalse(selected - paths)
+                    self.assertTrue(native.isdisjoint(paths))
         scope = tcg_scope()
         self.assertTrue(all(in_tcg_scope(path, scope, "sources", "paths") for path in selected))
         self.assertFalse(any(in_tcg_scope(path, scope, "sources", "paths") for path in native))

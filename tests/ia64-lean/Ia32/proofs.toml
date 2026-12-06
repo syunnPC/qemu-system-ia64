@@ -1,0 +1,507 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"accel/tcg/cpu-exec-common.c" = "bdaad1f6b12fd335227dc459371e43dabd1e6b3045a319e29d15bb6746ce86eb"
+"accel/tcg/cpu-exec.c" = "5b5a1dfa00535a5b5d09dd70d39bf5189697fde4d6b1418b7b09cf1bef514180"
+"accel/tcg/tb-maint.c" = "dd9bc4eaaf74541c256c396d1cdb344ffde47242e29ce0b137935c5913efeb66"
+"accel/tcg/tcg-accel-ops.c" = "8371f6f03bda6b909f702ff0f68149dea2b20d8cad753dcecf427d908c5a3b95"
+"accel/tcg/translate-all.c" = "d01a895eecd99533644b7627a7bdf66fc2d9694127e80f0c776780cb065c5f64"
+"accel/tcg/watchpoint.c" = "277515618cddfd504214a5e57d0ffd4b75119b58798c04fa31f75df37077d0c0"
+"hw/core/cpu-common.c" = "6012b7264674d135a04d37524333ca53c0281d692b0067d8090f864833752c55"
+"include/exec/translation-block.h" = "350d0314497e32a6d0ad1355751280522ee2aee91fb05cc3f8f17ee26e6e3765"
+"target/ia64/meson.build" = "dcf7544215a1a9db0cc3ebaa3a38d04911564191d521af83bdfe7a2aef458d7f"
+"target/i386/helper.h" = "d3defa6895ab948ac3c9dfad54b3cfebc0e5b376df998b08d0948e7258f41657"
+"accel/tcg/translator.c" = "9fa58ec7ea7249c2fbf88477a4a2788c209963a2f23a617968adb1d950cf4fa5"
+"include/exec/memopidx.h" = "a1cc840ff85e0bf59aaeb16e68e7a1f3dac8b0df38e205250e175c013c01b3aa"
+"include/plugins/qemu-plugin.h" = "9592f519d7344b1e38b0123b92c28c4e688faedf41263984910353736bb0b7be"
+"include/qemu/plugin.h" = "8e2082addbd4020375f44b8eacf52985d2108b7d1126dc6b1952c4c85c0a5659"
+"include/tcg/tcg-mo.h" = "c67d8ef7a2326c24fea654d024c1503a11b9a9d49a4e72ad58fc59bf2adbcac2"
+"accel/tcg/plugin-gen.c" = "f3c7a5e0f64ead3308d7fbb749e8642dbf1538d49365e4d839b06e5e30de4b53"
+"accel/tcg/tcg-runtime.h" = "d9b5d26acee9f003023ec8b6cfe3347f3015bec3b0b3211448bea44f99a71e5b"
+"include/exec/helper-gen.h.inc" = "bdc1f11c79b0538f9e7e3a12bbe3b75c263dd0a6565409e939f29e495686ecb3"
+"include/exec/helper-head.h.inc" = "1e2e8f071abd89510d3da8e7e01301341c3d4b760ebbb0425eb79fe43dc99375"
+"include/exec/helper-info.c.inc" = "6eac9b5de4f4b468d123b52fe6acda46c860170488c283648cbf7cfaf9257817"
+"include/exec/helper-proto.h.inc" = "af4436d780c24dc0acfb722f8adec2137a1f3e1280aa032ea774b9b848e7a6b6"
+"include/exec/plugin-gen.h" = "9d8daac6e75d6a6bdf0f3217ed228470a00bd035b49ce8fb2fb2399e6f7c26e5"
+"include/qemu/compiler.h" = "9640b9e818058e7872f42dbdba89b2605a6c66b7ccb7ce0a3836d1a902787f24"
+"include/tcg/tcg-opc.h" = "3e47eed754c6b688599d9650d6a874ace7ee0fc60bb1329c2972801f11cd1220"
+"include/tcg/tcg.h" = "556b00023e5a21c940e0ba41006d90fc3959fae9166970e743b69d82610148af"
+"target/ia64/helper.h" = "10e02bee2e0c44688b79f625c95c6eae6a2561f78ad11ff12e44a2c425712b0f"
+"tcg/region.c" = "bfe84bf0b57a28cdfe61e2a6fa3952b9d4ede69b781a4fef5f7a7268b346abe1"
+"tcg/tcg.c" = "fa90960ed269e0cdf58384b36db2ee11c09bef602ee9018ce74cabe16c351fdc"
+"configs/targets/ia64-softmmu.mak" = "4e5b773adede04cd43d13cab3c052bdefddbd3ed22582491091aff350329e312"
+"accel/tcg/atomic_template.h" = "352ec0906ee270cae4f7cee10b67a3fb092fb8251106ffe131ce2216c11627d4"
+"include/exec/memop.h" = "b8852c91479cd50307c1993049590233d3889ed46a031d19d4cb140447496432"
+"include/exec/target_page.h" = "16c8c15267cbedba3ed22a244408abac163edfbb7f7d05efc8dbaa68a92d0f16"
+"include/qemu/atomic.h" = "899788e917bc6855479128a7d319786789446fdbb7cb85b2209124857358e968"
+"include/qemu/host-utils.h" = "533c0162b8445327f0b39f8dcab6958b58e35a697a5f391dd0b0068b27dda15b"
+"include/tcg/tcg-op-mem.h" = "bebdcfd013dbb3dcfc18b951aa1e1fa435bdc6ee3b2e9212f911864f147fe235"
+"include/tcg/tcg-op.h" = "1012138591b49d4bca8266fb052734594aab12202510f37e48c342701eea8d8c"
+"target/i386/cpu.h" = "d843823a104d8cd69d8839e28a47cc6069b795800e0d670d6379336ffc79ab76"
+"target/i386/tcg/cc_helper.c" = "a518e751677471a28f99ebe88f05fae8e33c90d2aa980d16570f19f1509512e5"
+"target/i386/tcg/cc_helper_template.h.inc" = "beb278e56475f467e21b4b0a2c51ecb653299b5777611345f8667d3e54b10ffa"
+"target/i386/tcg/decode-new.c.inc" = "37d65b9a48cf4cc48e7538dab97e5a5dade6f42871354df54260827059192194"
+"target/i386/tcg/decode-new.h" = "6413e6e779717d92d07ccae5d0278e327083529ff06e3e3e13814b49ecfcb12d"
+"target/i386/tcg/emit.c.inc" = "3bbca9b0a24a5ef1b8dfd8e530898b8cef7109692dd7eb90df88e3842605698f"
+"target/i386/tcg/helper-tcg.h" = "c8de704481ca8222a0816d465dc86767155d128f383d72c6b7508892ff18c349"
+"target/i386/tcg/translate.c" = "fffafb22eec7f5a152fd1b2c56d561e848cb30a0a06f7ef2767a1e6ce8b4693e"
+"target/ia64/cpu-param.h" = "be61f76761b5452fb249c753630cb6f27b8190ef011296b3e11530d2d3f1adfa"
+"target/ia64/cpu.c" = "c18fc3fc75b0856e2f8b84457c24d8e206745c2525a39a2f4d7ca0faec0ad3e2"
+"target/ia64/cpu.h" = "0248204f0a5465666fbb7ec0021c69406ac3ca07fbd6f200c5bd2ad2708d5427"
+"target/ia64/ia32/excp_helper.c" = "c6b01e27b86a628ea8cceacf4387188019c8e2ecc7e808b7177bc8ef8fe41497"
+"target/ia64/ia32/ia32.h" = "393785ecd7876015ba5835733c6bc4c43749e92c8508e06db670bf0aca7b615a"
+"target/ia64/ia32/state.c" = "62d1223b4dea2f564eea6df55fd26629a9c0a348d8565316105785d9f6df3046"
+"target/ia64/ia32/translate-adapter.h" = "8c69b30874a0f429fe33d4f89ff84eec600c8508f00653d966bc6a2087358ac8"
+"target/ia64/translate/translate.c" = "c3e614d2e55b7683783c55daf81097d993d2bdab9e2b6e76a1fee14e6626c2a8"
+"tcg/tcg-op-ldst.c" = "ac15c84fa6de0ae9fea3ecea70cd2e8d53eee897cf6685b2be24f6f87eb3bc65"
+"tcg/tcg-op.c" = "26590038bb6fb35bf518396496c9d488e748cc9891dc7b88bb8793243b34cd71"
+
+[proof."route:tcg-ia32-logic-operands"]
+theorem = "IA64.IA32Logic.rootAndGroup_match"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-logic-value-and"]
+theorem = "IA64.IA32Logic.andValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-value-or"]
+theorem = "IA64.IA32Logic.orValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-value-xor"]
+theorem = "IA64.IA32Logic.xorValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-flags"]
+theorem = "IA64.IA32Logic.lazyFlags_match"
+sources = [ "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h" ]
+
+[proof."route:tcg-ia32-logic-eflag-export"]
+theorem = "IA64.IA32Logic.bridgeLogicFlags_match"
+sources = [ "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/ia64/ia32/state.c", "target/ia64/cpu.h" ]
+
+[proof."route:tcg-ia32-register-index"]
+theorem = "IA64.IA32Logic.registerIndex_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-register-read"]
+theorem = "IA64.IA32Logic.registerRead_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-register-write"]
+theorem = "IA64.IA32Logic.registerWrite_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-immediate"]
+theorem = "IA64.IA32Logic.immediate_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-completion-debug"]
+theorem = "IA64.IA32Logic.completeDebug_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-completion-eflags"]
+theorem = "IA64.IA32Logic.completeEflags_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-completion-psr"]
+theorem = "IA64.IA32Logic.completePsr_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-completion-breakpoint-state"]
+theorem = "IA64.IA32Logic.completeBreakpoints_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-completion-ip"]
+theorem = "IA64.IA32Logic.completeIP_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-memory-alignment"]
+theorem = "IA64.IA32Logic.scalarAlignment_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h" ]
+
+[proof."route:tcg-ia32-memory-segment-vector"]
+theorem = "IA64.IA32Logic.segmentVector_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h" ]
+
+[proof."route:tcg-ia32-arithmetic-operands"]
+theorem = "IA64.IA32Logic.arithmeticOperands_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-add-value"]
+theorem = "IA64.IA32Logic.addValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-arithmetic-sub-value"]
+theorem = "IA64.IA32Logic.subValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-modrm-operands"]
+theorem = "IA64.IA32Logic.modRMOperands_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-memory-access-plan"]
+theorem = "IA64.IA32Logic.memoryPlan_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/translate.c", "include/exec/memop.h" ]
+
+[proof."route:tcg-ia32-memory-lock-intercept"]
+theorem = "IA64.IA32Logic.lockOutcome_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h", "target/i386/tcg/decode-new.c.inc" ]
+
+[proof."route:tcg-ia32-exception-isr"]
+theorem = "IA64.IA32Logic.exceptionIsr_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-exception-resume-offset"]
+theorem = "IA64.IA32Logic.exceptionResume_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-arithmetic-add-carry8"]
+theorem = "IA64.IA32Logic.addAco8_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-sub-carry8"]
+theorem = "IA64.IA32Logic.subAco8_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-add-carry16"]
+theorem = "IA64.IA32Logic.addAco16_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-sub-carry16"]
+theorem = "IA64.IA32Logic.subAco16_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-add-carry32"]
+theorem = "IA64.IA32Logic.addAco32_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-arithmetic-sub-carry32"]
+theorem = "IA64.IA32Logic.subAco32_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h", "target/i386/tcg/cc_helper_template.h.inc" ]
+
+[proof."route:tcg-ia32-exception-invalid-code"]
+theorem = "IA64.IA32Logic.illegalCode_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/i386/tcg/translate.c" ]
+
+[proof."route:tcg-ia32-exception-invalid-iim"]
+theorem = "IA64.IA32Logic.illegalIim_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/i386/tcg/translate.c" ]
+
+[proof."route:tcg-ia32-arithmetic-psz"]
+theorem = "IA64.IA32Logic.pszFlags_matches"
+sources = [ "target/i386/tcg/cc_helper.c", "target/i386/tcg/helper-tcg.h", "target/i386/cpu.h", "include/qemu/host-utils.h" ]
+
+[proof."route:tcg-ia32-logic-data-register-register"]
+theorem = "IA64.IA32Logic.registerRegisterResult_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-data-register-immediate"]
+theorem = "IA64.IA32Logic.registerImmediateResult_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-data-register-memory"]
+theorem = "IA64.IA32Logic.registerMemoryResult_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-data-memory-immediate"]
+theorem = "IA64.IA32Logic.memoryImmediateResult_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c" ]
+
+[proof."route:tcg-ia32-logic-data-writeback"]
+theorem = "IA64.IA32Logic.logicalRegisterWriteback_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-address-base-gate"]
+theorem = "IA64.IA32Logic.addressUsesSegmentBase_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-address-linear16"]
+theorem = "IA64.IA32Logic.linearAddr16_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-address-linear32"]
+theorem = "IA64.IA32Logic.linearAddr32_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-address-offset-recovery"]
+theorem = "IA64.IA32Logic.segmentOffset_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-address-last-offset"]
+theorem = "IA64.IA32Logic.segmentLast_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-address-modrm-and-sib"]
+theorem = "IA64.IA32Logic.addressParts_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "target/ia64/ia32/excp_helper.c", "target/i386/cpu.h" ]
+
+[proof."route:tcg-ia32-logic-locked-and"]
+theorem = "IA64.IA32Logic.lockedAndValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "include/exec/memop.h", "include/tcg/tcg-op-mem.h", "include/qemu/atomic.h", "tcg/tcg-op-ldst.c", "accel/tcg/atomic_template.h" ]
+
+[proof."route:tcg-ia32-logic-locked-or"]
+theorem = "IA64.IA32Logic.lockedOrValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "include/exec/memop.h", "include/tcg/tcg-op-mem.h", "include/qemu/atomic.h", "tcg/tcg-op-ldst.c", "accel/tcg/atomic_template.h" ]
+
+[proof."route:tcg-ia32-logic-locked-xor"]
+theorem = "IA64.IA32Logic.lockedXorValue_matches"
+sources = [ "target/ia64/translate/translate.c", "target/ia64/ia32/translate-adapter.h", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc", "include/tcg/tcg-op.h", "tcg/tcg-op.c", "include/exec/memop.h", "include/tcg/tcg-op-mem.h", "include/qemu/atomic.h", "tcg/tcg-op-ldst.c", "accel/tcg/atomic_template.h" ]
+
+[proof."route:tcg-ia32-memory-expand-down-upper"]
+theorem = "IA64.IA32Logic.segmentUpper_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h" ]
+
+[proof."route:tcg-ia32-memory-segment-fault"]
+theorem = "IA64.IA32Logic.segmentFault_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/ia32/ia32.h", "target/ia64/translate/translate.c", "target/i386/tcg/translate.c", "target/i386/tcg/decode-new.c.inc", "target/i386/tcg/emit.c.inc" ]
+
+[proof."route:tcg-ia32-fetch-integrity"]
+theorem = "IA64.IA32Logic.fetchAllowed_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c" ]
+
+[proof."route:tcg-ia32-fetch-breakpoint-pair"]
+theorem = "IA64.IA32Logic.fetchBreakPair_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c" ]
+
+[proof."route:tcg-ia32-fetch-fault-priority"]
+theorem = "IA64.IA32Logic.fetchFault_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c" ]
+
+[proof."route:tcg-ia32-fetch-second-page-address"]
+theorem = "IA64.IA32Logic.fetchSecondPage_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c", "target/ia64/cpu-param.h", "include/exec/target_page.h", "target/i386/tcg/decode-new.c.inc" ]
+
+[proof."route:tcg-ia32-fetch-page-crossing"]
+theorem = "IA64.IA32Logic.fetchCrossing_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c", "target/ia64/cpu-param.h", "include/exec/target_page.h", "target/i386/tcg/decode-new.c.inc" ]
+
+[proof."route:tcg-ia32-fetch-second-page-priority"]
+theorem = "IA64.IA32Logic.fetchProbeGate_matches"
+sources = [ "target/ia64/ia32/translate-adapter.h", "target/ia64/ia32/excp_helper.c", "target/ia64/ia32/state.c", "target/ia64/cpu.h", "target/i386/cpu.h", "target/ia64/cpu.c", "target/ia64/cpu-param.h", "include/exec/target_page.h", "target/i386/tcg/decode-new.c.inc" ]
+
+[proof."route:tcg-ia32-flag-control"]
+theorem = "IA64.IA32Logic.flagControlWithDirectionPublication"
+sources = [
+  "accel/tcg/cpu-exec-common.c",
+  "accel/tcg/cpu-exec.c",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tb-maint.c",
+  "accel/tcg/tcg-accel-ops.c",
+  "accel/tcg/tcg-runtime.h",
+  "accel/tcg/translate-all.c",
+  "accel/tcg/translator.c",
+  "accel/tcg/watchpoint.c",
+  "configs/targets/ia64-softmmu.mak",
+  "hw/core/cpu-common.c",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/memop.h",
+  "include/exec/plugin-gen.h",
+  "include/exec/translation-block.h",
+  "include/qemu/compiler.h",
+  "include/qemu/host-utils.h",
+  "include/tcg/tcg-op.h",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "target/i386/cpu.h",
+  "target/i386/helper.h",
+  "target/i386/tcg/cc_helper.c",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/helper-tcg.h",
+  "target/i386/tcg/translate.c",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/ia32/excp_helper.c",
+  "target/ia64/ia32/state.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/meson.build",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op-ldst.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."route:tcg-ia32-mov-immediate"]
+theorem = "IA64.IA32Logic.movImmediateBridgeWithContinuation"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/plugin-gen.h",
+  "include/qemu/compiler.h",
+  "include/qemu/host-utils.h",
+  "include/tcg/tcg-op.h",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "target/i386/cpu.h",
+  "target/i386/tcg/cc_helper.c",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/helper-tcg.h",
+  "target/i386/tcg/translate.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/ia32/excp_helper.c",
+  "target/ia64/ia32/state.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."route:tcg-ia32-mov-register-to-register"]
+theorem = "IA64.IA32Logic.movRegisterAccepted"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/qemu/host-utils.h",
+  "include/tcg/tcg-op.h",
+  "target/i386/cpu.h",
+  "target/i386/tcg/cc_helper.c",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/helper-tcg.h",
+  "target/i386/tcg/translate.c",
+  "target/ia64/cpu.h",
+  "target/ia64/ia32/excp_helper.c",
+  "target/ia64/ia32/state.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg-op.c",
+]
+
+[proof."route:tcg-ia32-mov-resolved-memory"]
+theorem = "IA64.IA32Logic.movMemoryAddressRoute"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/memop.h",
+  "include/exec/memopidx.h",
+  "include/exec/plugin-gen.h",
+  "include/plugins/qemu-plugin.h",
+  "include/qemu/compiler.h",
+  "include/qemu/host-utils.h",
+  "include/qemu/plugin.h",
+  "include/tcg/tcg-mo.h",
+  "include/tcg/tcg-op.h",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "target/i386/cpu.h",
+  "target/i386/tcg/cc_helper.c",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/helper-tcg.h",
+  "target/i386/tcg/translate.c",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/ia32/excp_helper.c",
+  "target/ia64/ia32/ia32.h",
+  "target/ia64/ia32/state.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op-ldst.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."route:tcg-ia32-lea-register-result"]
+theorem = "IA64.IA32Logic.leaScopedProduction"
+sources = [
+  "accel/tcg/cpu-exec-common.c",
+  "accel/tcg/cpu-exec.c",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tb-maint.c",
+  "accel/tcg/tcg-accel-ops.c",
+  "accel/tcg/tcg-runtime.h",
+  "accel/tcg/translate-all.c",
+  "accel/tcg/translator.c",
+  "accel/tcg/watchpoint.c",
+  "configs/targets/ia64-softmmu.mak",
+  "hw/core/cpu-common.c",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/memop.h",
+  "include/exec/plugin-gen.h",
+  "include/exec/translation-block.h",
+  "include/qemu/compiler.h",
+  "include/qemu/host-utils.h",
+  "include/tcg/tcg-op.h",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "target/i386/cpu.h",
+  "target/i386/helper.h",
+  "target/i386/tcg/cc_helper.c",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/helper-tcg.h",
+  "target/i386/tcg/translate.c",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/ia32/excp_helper.c",
+  "target/ia64/ia32/state.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/meson.build",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op-ldst.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."route:tcg-ia32-bswap-register"]
+theorem = "IA64.IA32Logic.bswapRegisterPublication"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/tcg/tcg-op.h",
+  "include/tcg/tcg.h",
+  "target/i386/cpu.h",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/translate.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg-op.c",
+]
+
+[proof."route:tcg-ia32-sign-extend-implicit-registers"]
+theorem = "IA64.IA32Logic.signExtendPublication"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/memop.h",
+  "include/tcg/tcg-op.h",
+  "target/i386/cpu.h",
+  "target/i386/tcg/decode-new.c.inc",
+  "target/i386/tcg/decode-new.h",
+  "target/i386/tcg/emit.c.inc",
+  "target/i386/tcg/translate.c",
+  "target/ia64/ia32/translate-adapter.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg-op-ldst.c",
+  "tcg/tcg-op.c",
+]

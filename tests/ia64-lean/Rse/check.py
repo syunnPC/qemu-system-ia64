@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from Decode.check import ROOT, c_function, expression, get_match, run_lean, uncomment
+from Rse.fill import fill_updates
 from Rse.frames import frame_updates
 from Rse.registers import register_updates
 from Rse.spill import spill_updates
@@ -294,6 +295,7 @@ def generate(root):
     spec += (HERE / "RegisterSpec.lean.inc").read_text(encoding="utf-8")
     spec += (HERE / "SpillSpec.lean.inc").read_text(encoding="utf-8")
     spec += (HERE / "SpillRamSpec.lean.inc").read_text(encoding="utf-8")
+    spec += (HERE / "FillSpec.lean.inc").read_text(encoding="utf-8")
     return spec + "\nnamespace RseImplementation\nopen RseSpec\n" + "\n".join([
         addresses(source), move_bsp(source), frame(source, header),
         register_map(source, header), wrap(source, header), rotate(source), proofs,
@@ -303,6 +305,7 @@ def generate(root):
         spill_updates(source), (HERE / "SpillProofs.lean.inc").read_text(encoding="utf-8"),
         ram_updates(root, source, header), (HERE / "SpillRamProofs.lean.inc").read_text(encoding="utf-8"),
         (HERE / "SpillRamExamples.lean.inc").read_text(encoding="utf-8"),
+        fill_updates(root, source, header), (HERE / "FillProofs.lean.inc").read_text(encoding="utf-8"),
     ]) + "\nend RseImplementation\n"
 
 
@@ -326,7 +329,8 @@ def main():
                 proof = work / "Implementation.lean"
                 proof.write_text(source, encoding="utf-8")
                 run_lean(work, proof)
-            print("IA-64 RSE arithmetic, rotation, and resident frame transitions and mandatory spill prefixes verified")
+            print("IA-64 RSE arithmetic, rotation, resident frames, mandatory spill prefixes, "
+                  "and final RNAT/payload fill verified")
             if args.qemu:
                 print("IA-64 ALLOC and COVER frame theorems instantiated at emitted and optimized TCG calls")
     except (ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:

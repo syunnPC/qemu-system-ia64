@@ -46,11 +46,12 @@ ENTRY_PINS = {
 }
 
 
-def lift_decoder(root):
+def lift_decoder(root, *, extra_opcodes=()):
     tests = Path(__file__).resolve().parent.parent
     with tempfile.TemporaryDirectory(prefix="ia64-f2-decoder-") as tmp:
         output = Path(tmp) / "Decoder.lean"
-        choices = [arg for opcode, _ in XMA for arg in ("--emit-opcode", opcode)]
+        opcodes = tuple(opcode for opcode, _ in XMA) + tuple(extra_opcodes)
+        choices = [arg for opcode in opcodes for arg in ("--emit-opcode", opcode)]
         subprocess.run([
             sys.executable, "FullDecode/check.py", "--source-root", str(root),
             "--emit-lean", str(output), *choices,

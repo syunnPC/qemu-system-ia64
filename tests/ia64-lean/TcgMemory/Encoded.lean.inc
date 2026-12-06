@@ -11,10 +11,9 @@ def raw (slot : SlotInput) : Slot := slotBits slot.low slot.high slot.index
 
 -- Ordinary M1/M2/M3 loads and M4/M5 stores (Vol. 3 Figure 4-13
 -- and §4.4.1, with the format names corrected by Intel 248699-014).
--- Locality hints do not affect these accesses. The .bias form is excluded.
+-- Locality hints and .bias leave the selected scalar load and operand plan unchanged.
 def inScope (bits : Slot) : Prop :=
-  (bits.extractLsb' 37 4 = 4 ∧ bits.extractLsb' 27 1 = 0 ∨ bits.extractLsb' 37 4 = 5) ∧
-    ¬ (16 ≤ bits.extractLsb' 30 6 ∧ bits.extractLsb' 30 6 ≤ 19)
+  bits.extractLsb' 37 4 = 4 ∧ bits.extractLsb' 27 1 = 0 ∨ bits.extractLsb' 37 4 = 5
 
 instance (bits : Slot) : Decidable (inScope bits) := by unfold inScope; infer_instance
 
@@ -44,7 +43,7 @@ def matchesMode (tag : Tag) (bits : Slot) : Prop :=
   if isStore tag then
     (bits.extractLsb' 37 4 = 5 ∨ bits.extractLsb' 36 1 = 0) ∧
       x6 = n + (if isRelease tag then 52 else 48)
-  else x6 = n ∨ x6 = n + 20
+  else x6 = n ∨ x6 = n + 16 ∨ x6 = n + 20
 
 instance (tag : Tag) (bits : Slot) : Decidable (matchesMode tag bits) := by
   unfold matchesMode
@@ -211,8 +210,7 @@ private theorem tailFlags (tag : Tag) (bits : Slot) :
 private theorem slotEncoding (s : SlotInput) (tag : Tag) (scope : inScope (raw s)) :
     aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (cForm tag)
         s.low s.high s.index ↔ validMemorySlot s ∧ matchesMode tag (raw s) := by
-  have shape := scope.1
-  have notBias := scope.2
+  unfold inScope at scope
   have modes : aEncoding (cForm tag) (raw s) ↔ matchesMode tag (raw s) := by
     cases tag <;> simp [aEncoding, cForm, hasExtension,
       matchesMode, isStore, isRelease, sizeCode, width] <;> bv_decide

@@ -1,0 +1,3741 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"configs/targets/ia64-softmmu.mak" = "4e5b773adede04cd43d13cab3c052bdefddbd3ed22582491091aff350329e312"
+"include/exec/helper-gen.h.inc" = "bdc1f11c79b0538f9e7e3a12bbe3b75c263dd0a6565409e939f29e495686ecb3"
+"include/exec/helper-head.h.inc" = "1e2e8f071abd89510d3da8e7e01301341c3d4b760ebbb0425eb79fe43dc99375"
+"include/exec/helper-info.c.inc" = "6eac9b5de4f4b468d123b52fe6acda46c860170488c283648cbf7cfaf9257817"
+"include/exec/helper-proto.h.inc" = "af4436d780c24dc0acfb722f8adec2137a1f3e1280aa032ea774b9b848e7a6b6"
+"include/exec/target_long.h" = "284cf217f74fee13a7c391449232e1e347a7e2223e3809c1dade3c698216eaaa"
+"include/qemu/compiler.h" = "9640b9e818058e7872f42dbdba89b2605a6c66b7ccb7ce0a3836d1a902787f24"
+"include/tcg/helper-info.h" = "7861539d916469b0f240819b25f0396946dd3bf69994d4a5c51713e7b28ed93a"
+"include/tcg/target-reg-bits.h" = "a7a2c78351c5a437c6088a7c190b3edbaf9cba7de7bc899d55749bf82ec088ff"
+"include/tcg/tcg.h" = "556b00023e5a21c940e0ba41006d90fc3959fae9166970e743b69d82610148af"
+"target/ia64/cpu.c" = "c18fc3fc75b0856e2f8b84457c24d8e206745c2525a39a2f4d7ca0faec0ad3e2"
+"target/ia64/helper.h" = "10e02bee2e0c44688b79f625c95c6eae6a2561f78ad11ff12e44a2c425712b0f"
+"target/ia64/translate/translate.c" = "c3e614d2e55b7683783c55daf81097d993d2bdab9e2b6e76a1fee14e6626c2a8"
+"tcg/tcg.c" = "fa90960ed269e0cdf58384b36db2ee11c09bef602ee9018ce74cabe16c351fdc"
+
+[proof."function:target/ia64/helper.h:gen_helper_advanced_load_allowed"]
+theorem = "IA64HelperEmitters.gen_helper_advanced_load_allowed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alat_ensure_exclusive"]
+theorem = "IA64HelperEmitters.gen_helper_alat_ensure_exclusive"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alat_load_begin"]
+theorem = "IA64HelperEmitters.gen_helper_alat_load_begin"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alat_write_begin"]
+theorem = "IA64HelperEmitters.gen_helper_alat_write_begin"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alat_write_cancel"]
+theorem = "IA64HelperEmitters.gen_helper_alat_write_cancel"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alat_write_end"]
+theorem = "IA64HelperEmitters.gen_helper_alat_write_end"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_alloc_rse"]
+theorem = "IA64HelperEmitters.gen_helper_alloc_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_call_rse"]
+theorem = "IA64HelperEmitters.gen_helper_br_call_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_cexit"]
+theorem = "IA64HelperEmitters.gen_helper_br_cexit"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_ctop"]
+theorem = "IA64HelperEmitters.gen_helper_br_ctop"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_ia"]
+theorem = "IA64HelperEmitters.gen_helper_br_ia"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_ret_rse"]
+theorem = "IA64HelperEmitters.gen_helper_br_ret_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_wexit"]
+theorem = "IA64HelperEmitters.gen_helper_br_wexit"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_br_wtop"]
+theorem = "IA64HelperEmitters.gen_helper_br_wtop"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_alignment"]
+theorem = "IA64HelperEmitters.gen_helper_check_alignment"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_load_alat"]
+theorem = "IA64HelperEmitters.gen_helper_check_load_alat"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_load_alat_addr"]
+theorem = "IA64HelperEmitters.gen_helper_check_load_alat_addr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_load_alat_fp"]
+theorem = "IA64HelperEmitters.gen_helper_check_load_alat_fp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_load_alat_fp_addr"]
+theorem = "IA64HelperEmitters.gen_helper_check_load_alat_fp_addr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_montecito_16byte_access"]
+theorem = "IA64HelperEmitters.gen_helper_check_montecito_16byte_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_native_traps"]
+theorem = "IA64HelperEmitters.gen_helper_check_native_traps"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_check_semaphore_access"]
+theorem = "IA64HelperEmitters.gen_helper_check_semaphore_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_chk_a"]
+theorem = "IA64HelperEmitters.gen_helper_chk_a"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_clear_psr_fault_suppression"]
+theorem = "IA64HelperEmitters.gen_helper_clear_psr_fault_suppression"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_cloop_fill_st1"]
+theorem = "IA64HelperEmitters.gen_helper_cloop_fill_st1"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_clrrrb_rse"]
+theorem = "IA64HelperEmitters.gen_helper_clrrrb_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_cmp8xchg16"]
+theorem = "IA64HelperEmitters.gen_helper_cmp8xchg16"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_cmpxchg"]
+theorem = "IA64HelperEmitters.gen_helper_cmpxchg"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_cover_rse"]
+theorem = "IA64HelperEmitters.gen_helper_cover_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_data_debug"]
+theorem = "IA64HelperEmitters.gen_helper_data_debug"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_epc"]
+theorem = "IA64HelperEmitters.gen_helper_epc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fadd"]
+theorem = "IA64HelperEmitters.gen_helper_fadd"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_famax"]
+theorem = "IA64HelperEmitters.gen_helper_famax"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_famin"]
+theorem = "IA64HelperEmitters.gen_helper_famin"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fc"]
+theorem = "IA64HelperEmitters.gen_helper_fc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fchkf"]
+theorem = "IA64HelperEmitters.gen_helper_fchkf"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fclass"]
+theorem = "IA64HelperEmitters.gen_helper_fclass"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fclrf"]
+theorem = "IA64HelperEmitters.gen_helper_fclrf"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fcmp"]
+theorem = "IA64HelperEmitters.gen_helper_fcmp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fcvt_fx"]
+theorem = "IA64HelperEmitters.gen_helper_fcvt_fx"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fcvt_xf"]
+theorem = "IA64HelperEmitters.gen_helper_fcvt_xf"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_firmware_debug_enter"]
+theorem = "IA64HelperEmitters.gen_helper_firmware_debug_enter"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_firmware_debug_restore"]
+theorem = "IA64HelperEmitters.gen_helper_firmware_debug_restore"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_firmware_debug_save"]
+theorem = "IA64HelperEmitters.gen_helper_firmware_debug_save"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_flogical_and"]
+theorem = "IA64HelperEmitters.gen_helper_flogical_and"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_flogical_andcm"]
+theorem = "IA64HelperEmitters.gen_helper_flogical_andcm"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_flogical_or"]
+theorem = "IA64HelperEmitters.gen_helper_flogical_or"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_flogical_xor"]
+theorem = "IA64HelperEmitters.gen_helper_flogical_xor"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_flushrs_rse"]
+theorem = "IA64HelperEmitters.gen_helper_flushrs_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fma"]
+theorem = "IA64HelperEmitters.gen_helper_fma"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fma4"]
+theorem = "IA64HelperEmitters.gen_helper_fma4"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmax"]
+theorem = "IA64HelperEmitters.gen_helper_fmax"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmerge_ns"]
+theorem = "IA64HelperEmitters.gen_helper_fmerge_ns"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmerge_s"]
+theorem = "IA64HelperEmitters.gen_helper_fmerge_s"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmerge_se"]
+theorem = "IA64HelperEmitters.gen_helper_fmerge_se"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmin"]
+theorem = "IA64HelperEmitters.gen_helper_fmin"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmix"]
+theorem = "IA64HelperEmitters.gen_helper_fmix"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmov"]
+theorem = "IA64HelperEmitters.gen_helper_fmov"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fmpy"]
+theorem = "IA64HelperEmitters.gen_helper_fmpy"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fms"]
+theorem = "IA64HelperEmitters.gen_helper_fms"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fnma"]
+theorem = "IA64HelperEmitters.gen_helper_fnma"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fnma4"]
+theorem = "IA64HelperEmitters.gen_helper_fnma4"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fnorm"]
+theorem = "IA64HelperEmitters.gen_helper_fnorm"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpabs"]
+theorem = "IA64HelperEmitters.gen_helper_fpabs"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpack"]
+theorem = "IA64HelperEmitters.gen_helper_fpack"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpcmp"]
+theorem = "IA64HelperEmitters.gen_helper_fpcmp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpcvt"]
+theorem = "IA64HelperEmitters.gen_helper_fpcvt"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpma"]
+theorem = "IA64HelperEmitters.gen_helper_fpma"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpmerge"]
+theorem = "IA64HelperEmitters.gen_helper_fpmerge"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpminmax"]
+theorem = "IA64HelperEmitters.gen_helper_fpminmax"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpneg"]
+theorem = "IA64HelperEmitters.gen_helper_fpneg"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpnegabs"]
+theorem = "IA64HelperEmitters.gen_helper_fpnegabs"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fprcpa"]
+theorem = "IA64HelperEmitters.gen_helper_fprcpa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fprsqrta"]
+theorem = "IA64HelperEmitters.gen_helper_fprsqrta"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fpswa_dispatch"]
+theorem = "IA64HelperEmitters.gen_helper_fpswa_dispatch"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_frcpa"]
+theorem = "IA64HelperEmitters.gen_helper_frcpa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_frsqrta"]
+theorem = "IA64HelperEmitters.gen_helper_frsqrta"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fselect"]
+theorem = "IA64HelperEmitters.gen_helper_fselect"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fsetc"]
+theorem = "IA64HelperEmitters.gen_helper_fsetc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fsub"]
+theorem = "IA64HelperEmitters.gen_helper_fsub"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fswap"]
+theorem = "IA64HelperEmitters.gen_helper_fswap"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_fsxt"]
+theorem = "IA64HelperEmitters.gen_helper_fsxt"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_getf"]
+theorem = "IA64HelperEmitters.gen_helper_getf"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_bound_access"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_bound_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_check_disabled_fp"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_check_disabled_fp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_code_fetch_check"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_code_fetch_check"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_complete_instruction"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_complete_instruction"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_fxstate_access"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_fxstate_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_instruction_intercept"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_instruction_intercept"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_jmpe"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_jmpe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_jmpe_check"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_jmpe_check"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_lock_check"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_lock_check"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_rdpmc"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_rdpmc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_rdtsc"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_rdtsc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_rep_iteration"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_rep_iteration"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_segment_access"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_segment_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_sse_exception_begin"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_sse_exception_begin"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_sse_exception_end"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_sse_exception_end"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_system_flag"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_system_flag"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_taken_branch"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_taken_branch"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_unsupported"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_unsupported"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_virtual_popf"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_virtual_popf"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ia32_virtual_sti_check"]
+theorem = "IA64HelperEmitters.gen_helper_ia32_virtual_sti_check"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_instruction_debug"]
+theorem = "IA64HelperEmitters.gen_helper_instruction_debug"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_invala"]
+theorem = "IA64HelperEmitters.gen_helper_invala"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_invalidate_alat_fp_reg"]
+theorem = "IA64HelperEmitters.gen_helper_invalidate_alat_fp_reg"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_invalidate_alat_reg"]
+theorem = "IA64HelperEmitters.gen_helper_invalidate_alat_reg"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_itc_insert"]
+theorem = "IA64HelperEmitters.gen_helper_itc_insert"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_itc_read"]
+theorem = "IA64HelperEmitters.gen_helper_itc_read"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_itr_insert"]
+theorem = "IA64HelperEmitters.gen_helper_itr_insert"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ldf_fill"]
+theorem = "IA64HelperEmitters.gen_helper_ldf_fill"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ldfe"]
+theorem = "IA64HelperEmitters.gen_helper_ldfe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_lfetch_fault"]
+theorem = "IA64HelperEmitters.gen_helper_lfetch_fault"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_llvm_region"]
+theorem = "IA64HelperEmitters.gen_helper_llvm_region"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_llvm_region_fixed"]
+theorem = "IA64HelperEmitters.gen_helper_llvm_region_fixed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_loadrs_rse"]
+theorem = "IA64HelperEmitters.gen_helper_loadrs_rse"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_merced_dtlb1_touch"]
+theorem = "IA64HelperEmitters.gen_helper_merced_dtlb1_touch"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_grpkr_indexed_write"]
+theorem = "IA64HelperEmitters.gen_helper_mov_grpkr_indexed_write"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_grpkr_write"]
+theorem = "IA64HelperEmitters.gen_helper_mov_grpkr_write"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_grrr_write"]
+theorem = "IA64HelperEmitters.gen_helper_mov_grrr_write"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_pkrgr_indexed_read"]
+theorem = "IA64HelperEmitters.gen_helper_mov_pkrgr_indexed_read"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_pkrgr_read"]
+theorem = "IA64HelperEmitters.gen_helper_mov_pkrgr_read"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_psr_write"]
+theorem = "IA64HelperEmitters.gen_helper_mov_psr_write"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_mov_rrgr_read"]
+theorem = "IA64HelperEmitters.gen_helper_mov_rrgr_read"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_notify_alat_store"]
+theorem = "IA64HelperEmitters.gen_helper_notify_alat_store"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_pal_dispatch"]
+theorem = "IA64HelperEmitters.gen_helper_pal_dispatch"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_probe"]
+theorem = "IA64HelperEmitters.gen_helper_probe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_probe_fault"]
+theorem = "IA64HelperEmitters.gen_helper_probe_fault"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ptc_purge"]
+theorem = "IA64HelperEmitters.gen_helper_ptc_purge"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ptr_purge"]
+theorem = "IA64HelperEmitters.gen_helper_ptr_purge"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_raise_exception"]
+theorem = "IA64HelperEmitters.gen_helper_raise_exception"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_raise_nat_consumption"]
+theorem = "IA64HelperEmitters.gen_helper_raise_nat_consumption"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_raise_unaligned"]
+theorem = "IA64HelperEmitters.gen_helper_raise_unaligned"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_ar"]
+theorem = "IA64HelperEmitters.gen_helper_read_ar"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_cpuid"]
+theorem = "IA64HelperEmitters.gen_helper_read_cpuid"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_cr"]
+theorem = "IA64HelperEmitters.gen_helper_read_cr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_dahr_indexed"]
+theorem = "IA64HelperEmitters.gen_helper_read_dahr_indexed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_dbr"]
+theorem = "IA64HelperEmitters.gen_helper_read_dbr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_ibr"]
+theorem = "IA64HelperEmitters.gen_helper_read_ibr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_msr"]
+theorem = "IA64HelperEmitters.gen_helper_read_msr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pmc"]
+theorem = "IA64HelperEmitters.gen_helper_read_pmc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pmc_indexed"]
+theorem = "IA64HelperEmitters.gen_helper_read_pmc_indexed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pmd"]
+theorem = "IA64HelperEmitters.gen_helper_read_pmd"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pmd_checked"]
+theorem = "IA64HelperEmitters.gen_helper_read_pmd_checked"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pmd_indexed"]
+theorem = "IA64HelperEmitters.gen_helper_read_pmd_indexed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_read_pr"]
+theorem = "IA64HelperEmitters.gen_helper_read_pr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_rfi"]
+theorem = "IA64HelperEmitters.gen_helper_rfi"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_rsm"]
+theorem = "IA64HelperEmitters.gen_helper_rsm"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_set_alat"]
+theorem = "IA64HelperEmitters.gen_helper_set_alat"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_set_alat_fp"]
+theorem = "IA64HelperEmitters.gen_helper_set_alat_fp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_set_alat_pa"]
+theorem = "IA64HelperEmitters.gen_helper_set_alat_pa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_set_psr_bn"]
+theorem = "IA64HelperEmitters.gen_helper_set_psr_bn"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_setf_exp"]
+theorem = "IA64HelperEmitters.gen_helper_setf_exp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_setf_s"]
+theorem = "IA64HelperEmitters.gen_helper_setf_s"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_czx"]
+theorem = "IA64HelperEmitters.gen_helper_simd_czx"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_mix"]
+theorem = "IA64HelperEmitters.gen_helper_simd_mix"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_mux"]
+theorem = "IA64HelperEmitters.gen_helper_simd_mux"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pack"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pack"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pavg"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pavg"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pcmp"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pcmp"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pminmax"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pminmax"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pmpy"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pmpy"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_psad1"]
+theorem = "IA64HelperEmitters.gen_helper_simd_psad1"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_pshladd2"]
+theorem = "IA64HelperEmitters.gen_helper_simd_pshladd2"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_sum"]
+theorem = "IA64HelperEmitters.gen_helper_simd_sum"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_simd_unpack"]
+theorem = "IA64HelperEmitters.gen_helper_simd_unpack"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_speculative_int_load"]
+theorem = "IA64HelperEmitters.gen_helper_speculative_int_load"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_speculative_int_probe"]
+theorem = "IA64HelperEmitters.gen_helper_speculative_int_probe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_speculative_int_probe_pa"]
+theorem = "IA64HelperEmitters.gen_helper_speculative_int_probe_pa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_speculative_probe"]
+theorem = "IA64HelperEmitters.gen_helper_speculative_probe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_speculative_probe_pa"]
+theorem = "IA64HelperEmitters.gen_helper_speculative_probe_pa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ssm"]
+theorem = "IA64HelperEmitters.gen_helper_ssm"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_st_spill_unat"]
+theorem = "IA64HelperEmitters.gen_helper_st_spill_unat"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_stf_spill"]
+theorem = "IA64HelperEmitters.gen_helper_stf_spill"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_stfe"]
+theorem = "IA64HelperEmitters.gen_helper_stfe"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_sync_rotating_fr"]
+theorem = "IA64HelperEmitters.gen_helper_sync_rotating_fr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_tak"]
+theorem = "IA64HelperEmitters.gen_helper_tak"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_thash"]
+theorem = "IA64HelperEmitters.gen_helper_thash"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_tlb_serialize"]
+theorem = "IA64HelperEmitters.gen_helper_tlb_serialize"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_tpa"]
+theorem = "IA64HelperEmitters.gen_helper_tpa"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_ttag"]
+theorem = "IA64HelperEmitters.gen_helper_ttag"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_validate_ar_access"]
+theorem = "IA64HelperEmitters.gen_helper_validate_ar_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_validate_cr_access"]
+theorem = "IA64HelperEmitters.gen_helper_validate_cr_access"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_validate_rr_value"]
+theorem = "IA64HelperEmitters.gen_helper_validate_rr_value"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_ar"]
+theorem = "IA64HelperEmitters.gen_helper_write_ar"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_cr"]
+theorem = "IA64HelperEmitters.gen_helper_write_cr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_dahr"]
+theorem = "IA64HelperEmitters.gen_helper_write_dahr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_dbr"]
+theorem = "IA64HelperEmitters.gen_helper_write_dbr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_ibr"]
+theorem = "IA64HelperEmitters.gen_helper_write_ibr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_msr"]
+theorem = "IA64HelperEmitters.gen_helper_write_msr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_pmc"]
+theorem = "IA64HelperEmitters.gen_helper_write_pmc"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_pmc_indexed"]
+theorem = "IA64HelperEmitters.gen_helper_write_pmc_indexed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_pmd"]
+theorem = "IA64HelperEmitters.gen_helper_write_pmd"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_pmd_indexed"]
+theorem = "IA64HelperEmitters.gen_helper_write_pmd_indexed"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_write_pr"]
+theorem = "IA64HelperEmitters.gen_helper_write_pr"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]
+
+[proof."function:target/ia64/helper.h:gen_helper_xma"]
+theorem = "IA64HelperEmitters.gen_helper_xma"
+sources = [
+  "configs/targets/ia64-softmmu.mak",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/target_long.h",
+  "include/qemu/compiler.h",
+  "include/tcg/helper-info.h",
+  "include/tcg/target-reg-bits.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.c",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg.c",
+]

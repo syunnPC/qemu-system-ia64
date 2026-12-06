@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Check page rights, probe CPL, Merced lookup and VHPT arithmetic."""
+"""Check page rights, probe CPL, Merced lookup VHPT arithmetic and data memory attributes."""
 
 import argparse
 import os
@@ -20,7 +20,7 @@ def compact(text):
 
 def function(source, name):
     # These definitions use the QEMU convention of a column-zero closing brace.
-    found = re.search(rf"^([\w *]+\s+{name}\s*\([^;{{}}]*\)\s*{{.*?^}})",
+    found = re.search(rf"^([\w *]+(?:\s|\*){name}\s*\([^;{{}}]*\)\s*{{.*?^}})",
                       source, flags=re.MULTILINE | re.DOTALL)
     if found is None:
         raise ValueError(f"missing MMU definition {name}")
@@ -172,6 +172,94 @@ example (pta va hpn : BitVec 64) :
     return source + "\nend IA64Mmu\n"
 
 
+def attribute_theorems(root, header, mmu):
+    """Lift the actual attribute tests and bind their slow-path consumers."""
+    cpu = (root / "target/ia64/cpu.c").read_text(encoding="utf-8")
+    tlb = (root / "accel/tcg/cputlb.c").read_text(encoding="utf-8")
+
+    def capture(pattern, source, name):
+        found = re.search(pattern, body(source, name))
+        if found is None:
+            raise ValueError(f"unrecognized attribute decision in {name}")
+        return found.groups()
+
+    def ma(name):
+        return int(macro(header, "IA64_PTE_MA_" + name).split()[-1])
+
+    tr, vhpt = [
+        capture(r"\(ma==(\d+)\|\|ma>=(\d+)\);$", mmu, name)
+        for name in ("ia64_translation_insert_fields_valid", "ia64_vhpt_pte_valid")
+    ]
+    (shift, mask, speculative) = recognize(
+        r"switch\(\(pte>>(\d+)\)&(\d+)\)\{((?:case\d+:)+)"
+        r"returnIA64_MEM_SPECULATIVE;(?:case\d+:)*default:"
+        r"returnIA64_MEM_NON_SPECULATIVE;\}",
+        header, "ia64_pte_memory_speculation")
+    if (shift, mask) != ("2", "7"):
+        raise ValueError("unexpected PTE speculation bit field")
+    for name in ("ia64_translation_insert_fields_valid", "ia64_vhpt_pte_valid"):
+        capture(r"ma=\(pte&IA64_PTE_MA_MASK\)>>IA64_PTE_MA_SHIFT;",
+                mmu, name)
+    if (compact(macro(header, "IA64_PTE_MA_SHIFT")) != "#defineIA64_PTE_MA_SHIFT2"
+        or compact(macro(header, "IA64_PTE_MA_MASK"))
+            != "#defineIA64_PTE_MA_MASK(7ULL<<IA64_PTE_MA_SHIFT)"):
+        raise ValueError("unexpected PTE attribute bit field")
+    (uc, uce) = capture(
+        r"if\(memory_attribute==IA64_PTE_MA_(\w+)\|\|"
+        r"memory_attribute==IA64_PTE_MA_(\w+)\)"
+        r"\{full\.tlb_fill_flags\|=TLB_FORCE_ST_LD;\}",
+        cpu, "ia64_tlb_set_entry_page")
+    capture(r"read_flags=full->tlb_fill_flags;", tlb, "tlb_set_page_full")
+    retained = []
+    for access, flags in (("DATA_LOAD", "read"), ("DATA_STORE", "write"),
+                          ("INST_FETCH", "read")):
+        (cleared,) = capture(
+            rf"tlb_set_compare\(full,&tn,addr_page,{flags}_flags"
+            rf"(&~TLB_FORCE_ST_LD)?,MMU_{access},prot&PAGE_\w+\);",
+            tlb, "tlb_set_page_full")
+        retained.append("true" if cleared is None else "false")
+    tlb_flags = (root / "include/exec/tlb-flags.h").read_text(encoding="utf-8")
+    if "TLB_FORCE_ST_LD" not in macro(tlb_flags, "TLB_SLOW_FLAGS_MASK"):
+        raise ValueError("missing Store→Load bit in TLB slow flags")
+    capture(r"flags&=TLB_SLOW_FLAGS_MASK;if\(flags\)\{address\|=TLB_FORCE_SLOW;\}"
+            r".*full->slow_flags\[access_type\]=flags;",
+            tlb, "tlb_set_compare")
+    for name, flag in (("probe_access_internal", "flags"),
+                       ("mmu_lookup", "flags"), ("atomic_mmu_lookup", "tlb_addr")):
+        capture(rf"if\(unlikely\({flag}&TLB_FORCE_ST_LD\)\)\{{smp_mb\(\);",
+                tlb, name)
+    (wb,) = capture(r"if\(translation.memory_attribute!=IA64_PTE_MA_(\w+)\)"
+                    r"\{ia64_raise_data_reference_exception\("
+                    r"env,va,true,true,false,0,IA64_EXCP_UNSUPPORTED_DATA_REFERENCE,",
+                    mmu, "ia64_mmu_check_semaphore_access")
+    (physical_bit,) = re.fullmatch(
+        r"#defineIA64_PHYS_UC_BIT\(1ULL<<(\d+)\)",
+        compact(macro(header, "IA64_PHYS_UC_BIT"))).groups()
+    (phys_uc, phys_wbl) = capture(
+        r"ia64_set_data_reference_result\(result,pa,"
+        r"\(va&IA64_PHYS_UC_BIT\)\?IA64_MEM_NON_SPECULATIVE:"
+        r"IA64_MEM_LIMITED_SPECULATION,\(va&IA64_PHYS_UC_BIT\)\?"
+        r"IA64_PTE_MA_(\w+):IA64_PTE_MA_(\w+)\);",
+        mmu, "ia64_data_reference_exception")
+    spec_cases = " || ".join(f"a == {n}" for n in re.findall(r"case(\d+):", speculative))
+    load, store, fetch = retained
+    return f"""
+namespace IA64Mmu
+def cAttributeInsertable (a : BitVec 3) : Bool := a == {tr[0]} || a >= {tr[1]}
+def cAttributeVhpt (a : BitVec 3) : Bool := a == {vhpt[0]} || a >= {vhpt[1]}
+def cAttributeSpeculates (a : BitVec 3) : Bool := {spec_cases}
+def cAttributeStoreLoadFence (a : BitVec 3) (access : AttributeAccess) : Bool :=
+  (a == {ma(uc)} || a == {ma(uce)}) && match access with
+    | .load => {load}
+    | .store => {store}
+    | .fetch => {fetch}
+def cAttributeAllowsSemaphore (a : BitVec 3) : Bool := a == {ma(wb)}
+def cPhysicalDataAttribute (a : BitVec 64) : BitVec 3 × Bool :=
+  if a.getLsbD {physical_bit} then ({ma(phys_uc)}, false) else ({ma(phys_wbl)}, true)
+end IA64Mmu
+"""
+
+
 def check(root, mutation_test):
     header = (root / "target/ia64/cpu.h").read_text(encoding="utf-8")
     mmu = (root / "target/ia64/arch/mmu.c").read_text(encoding="utf-8")
@@ -181,6 +269,11 @@ def check(root, mutation_test):
         values = run_probe(header, mmu, work)
         module = work / "MmuProof.lean"
         module.write_text(spec + projected_theorems(values, lift_address(header, mmu)),
+                          encoding="utf-8")
+        module.write_text(module.read_text(encoding="utf-8")
+                          + (HERE / "AttributeSpec.lean").read_text(encoding="utf-8")
+                          + attribute_theorems(root, header, mmu)
+                          + (HERE / "AttributeProof.lean").read_text(encoding="utf-8"),
                           encoding="utf-8")
         lean = ["lake", "env", "lean", str(module)]
         subprocess.run(lean, cwd=HERE.parent, check=True)
@@ -197,7 +290,7 @@ def check(root, mutation_test):
                 raise ValueError("Lean failed to reject the inverted privilege check:\n"
                                  + result.stdout)
             print("PASS MMU privilege mutation check")
-    print("PASS MMU page rights, probe CPL, Merced lookup and symbolic address arithmetic")
+    print("PASS MMU page rights, probe CPL, Merced lookup and symbolic address arithmetic, and data memory attributes")
 
 
 def main():

@@ -117,6 +117,7 @@ def binaryNormal (raw : Word) : Prop :=
 
 inductive BitwiseForm where
   | band | bandComplement | bor | bxor | mixLR | mixR | mixL
+  | swap | swapNegLeft | swapNegRight | extendRight | extendLeft
   deriving DecidableEq
 
 -- SDM Vol. 3 pp. 3:59–60, 3:83–84, 3:94, 3:142. The mix
@@ -130,6 +131,12 @@ def bitwisePayload (form : BitwiseForm) (a b : Word) : Word :=
   | .mixLR => a.extractLsb' 32 32 ++ b.extractLsb' 0 32
   | .mixR => a.extractLsb' 0 32 ++ b.extractLsb' 0 32
   | .mixL => a.extractLsb' 32 32 ++ b.extractLsb' 32 32
+
+  | .swap => b.extractLsb' 0 32 ++ a.extractLsb' 32 32
+  | .swapNegLeft => (~~~(b.extractLsb' 31 1)) ++ b.extractLsb' 0 31 ++ a.extractLsb' 32 32
+  | .swapNegRight => b.extractLsb' 0 32 ++ (~~~(a.extractLsb' 63 1)) ++ a.extractLsb' 32 31
+  | .extendRight => (if a.getLsbD 31 then 0xffffffff#32 else 0#32) ++ b.extractLsb' 0 32
+  | .extendLeft => (if a.getLsbD 63 then 0xffffffff#32 else 0#32) ++ b.extractLsb' 32 32
 
 def bitwiseRegister (form : BitwiseForm) (a b : Register) : Register :=
   if a = natVal ∨ b = natVal then natVal

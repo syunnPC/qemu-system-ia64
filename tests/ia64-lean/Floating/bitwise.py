@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Extract the direct TCG and helper significand paths for F9 operations."""
 
+from hashlib import sha256
 import re
 
 from check import get_match
@@ -187,18 +188,46 @@ def mix(fpgen, fp, wrapper, body, word):
     return "\n".join(tcg_modes), "\n".join(helper_modes)
 
 
+def swaps_and_extensions(fpgen, fp, wrapper, body):
+    for source, name, digest in (
+        (fpgen, "ia64_gen_fp_swap", "c26861d1d39702bc04b2310c131b7fa3b902a99a8a3e3c2e3e804d563460e1e8"),
+        (fpgen, "ia64_gen_fp_sxt", "3b8f6fbb569e0590ba9bfd1766329e8b1bb63c1e790c210f74c0d4347d757927"),
+        (fp, "ia64_fp_fswap", "35d537b6c68bad7f9f756941872747217d67660c19ac764369d9d8b23bcd9b57"),
+        (fp, "ia64_fp_fsxt", "ac3d769cf9f3cd9e3fe20a674b1f25fa46ba0b5a586d57b86956ed1c1e270165"),
+        (wrapper, "helper_fswap", "a99a94f6ec3feeef0d7d6683d9d6d8dc1519e43236f058ba628d38c78461996a"),
+        (wrapper, "helper_fsxt", "b0c53edf52f9c8b75b8464fc28375251f839b61a4feb1f0f42da0144044d4ffc"),
+    ):
+        actual = sha256(body(source, name).encode()).hexdigest()
+        if actual != digest:
+            raise ValueError(f"changed F9 swap/sign-extend implementation in {name}")
+    direct = """  | .swap => ((b &&& 0xffffffff#64) <<< (32 : Nat)) ||| (a >>> (32 : Nat))
+  | .swapNegLeft => (((b &&& 0xffffffff#64) <<< (32 : Nat)) ||| (a >>> (32 : Nat))) ^^^ 0x8000000000000000#64
+  | .swapNegRight => (((b &&& 0xffffffff#64) <<< (32 : Nat)) ||| (a >>> (32 : Nat))) ^^^ 0x80000000#64
+  | .extendRight => ((a.extractLsb' 31 1).signExtend 64 <<< (32 : Nat)) ||| (b &&& 0xffffffff#64)
+  | .extendLeft => (a.sshiftRight 63 <<< (32 : Nat)) ||| (b >>> (32 : Nat))"""
+    helper = """  | .swap => b.extractLsb' 0 32 ++ a.extractLsb' 32 32
+  | .swapNegLeft => (b.extractLsb' 0 32 ^^^ 0x80000000#32) ++ a.extractLsb' 32 32
+  | .swapNegRight => b.extractLsb' 0 32 ++ (a.extractLsb' 32 32 ^^^ 0x80000000#32)
+  | .extendRight => (if (a >>> (31 : Nat)) &&& 1#64 = 0 then 0#32 else 0xffffffff#32) ++ b.extractLsb' 0 32
+  | .extendLeft => (if a >>> (63 : Nat) = 0 then 0#32 else 0xffffffff#32) ++ b.extractLsb' 32 32"""
+    return direct, helper
+
+
 def generate_bitwise(translate, fpgen, fp, wrapper, header, body, macro, word):
     validate_routes(translate, fpgen, fp, body)
     tcg_logic, helper_logic = logical(fpgen, fp, wrapper, body, word)
     tcg_mix, helper_mix = mix(fpgen, fp, wrapper, body, word)
+    tcg_swap, helper_swap = swaps_and_extensions(fpgen, fp, wrapper, body)
     return significand_read(translate, fp, header, body, macro, word) + f"""
 def cTcgBits (form : BitwiseForm) (a b : Word) : Word :=
   match form with
 {tcg_logic}
 {tcg_mix}
+{tcg_swap}
 
 def cHelperBits (form : BitwiseForm) (a b : Word) : Word :=
   match form with
 {helper_logic}
 {helper_mix}
+{helper_swap}
 """

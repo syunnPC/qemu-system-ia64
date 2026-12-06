@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"target/ia64/llvm.c" = "54a0d0d20f80182c2afcbe37477d37eda70e319076df305d6a86ac6ac7b38430"
+"target/ia64/cpu.h" = "0248204f0a5465666fbb7ec0021c69406ac3ca07fbd6f200c5bd2ad2708d5427"
+"target/ia64/internals.h" = "b655e955551b08cfb70186560c24d58f4f4eedfb28a7073c1a1a58620dd61075"
+"contrib/ia64-llvm/region.h" = "a426bea483dec71ea359e45c9c01b10868d30a37d0f55dbd5080809b58a7c641"
+
+[proof."function:target/ia64/llvm.c:fp_inputs_ready"]
+theorem = "LlvmRuntime.fpMatches"
+sources = ["target/ia64/llvm.c", "target/ia64/cpu.h", "target/ia64/internals.h", "contrib/ia64-llvm/region.h"]
+
+[proof."function:target/ia64/llvm.c:region_inputs_ready"]
+theorem = "LlvmRuntime.regionMatches"
+sources = ["target/ia64/llvm.c", "target/ia64/cpu.h", "target/ia64/internals.h", "contrib/ia64-llvm/region.h"]

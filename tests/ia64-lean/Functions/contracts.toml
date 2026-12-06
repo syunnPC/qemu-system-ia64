@@ -1,0 +1,1852 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+
+[contract."function:target/ia64/cpu.h:ia64_sapic_lid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ id eid : BitVec 8, FunctionImplementation.c_ia64_sapic_lid id eid = FunctionSpec.lid id eid
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_rr_rid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ rr : BitVec 64, FunctionImplementation.c_ia64_rr_rid rr = FunctionSpec.rid rr
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_physical_address"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ addr : BitVec 64, FunctionImplementation.c_ia64_physical_address addr = FunctionSpec.physicalPayload addr
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_ip_bundle_addr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ ip : BitVec 64, FunctionImplementation.c_ia64_ip_bundle_addr ip = FunctionSpec.bundleStart ip
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_psr_cpl"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ psr : BitVec 64, FunctionImplementation.c_ia64_psr_cpl psr = FunctionSpec.currentPrivilege psr
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_rsc_pl"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ rsc : BitVec 64, FunctionImplementation.c_ia64_rsc_pl rsc = FunctionSpec.rsePrivilege rsc
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_pte_ma"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ pte : BitVec 64, FunctionImplementation.c_ia64_pte_ma pte = FunctionSpec.memoryAttribute pte
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_rr_index"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ va : BitVec 64, FunctionImplementation.c_ia64_rr_index va = FunctionSpec.regionNumber va
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_pte_ar"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ pte : BitVec 64, FunctionImplementation.c_ia64_pte_ar pte = FunctionSpec.accessRights pte
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_pte_pl"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ pte : BitVec 64, FunctionImplementation.c_ia64_pte_pl pte = FunctionSpec.protectionLevel pte
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_external_interrupt_vector_valid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ vector : BitVec 8, FunctionImplementation.cVectorValid vector = FunctionSpec.vectorAdmissible vector
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_cfm_frame_fields_valid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ sof sol sor : BitVec 32, FunctionImplementation.cFrameValid sof sol sor = FunctionSpec.validFrameSize sof sol sor
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_page_size_from_shift"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ s : BitVec 64, s < 64 → FunctionImplementation.cPageBytes s = FunctionSpec.pageBytes (s.truncate 6)
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_itir_page_size"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ itir : BitVec 64, FunctionImplementation.cItirBytes itir = FunctionSpec.pageBytes (FunctionSpec.itirLogSize itir)
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_gr_page_size"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ value : BitVec 64, FunctionImplementation.cGrBytes value = FunctionSpec.pageBytes (FunctionSpec.itirLogSize value)
+"""
+
+[contract."function:target/ia64/arch/rse.c:ia64_rse_current_pfs"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (sof sol sor gr fr pr : BitVec 8) (ec psr : BitVec 64),
+      FunctionImplementation.cCurrentPfs sof sol sor gr fr pr ec psr = FunctionSpec.savedFrameBytes sof sol sor gr fr pr ec psr
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_tlb_entry_present"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ pte : BitVec 64, FunctionImplementation.cEntryPresent pte = FunctionSpec.present pte
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_tlb_effective_perm"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ ar pl cpl : BitVec 8, FunctionImplementation.cRights ar pl cpl = FunctionSpec.effectivePerm ar pl cpl
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_pte_perm"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (pte : BitVec 64) (cpl : BitVec 8), FunctionImplementation.cPtePerm pte cpl = FunctionSpec.ptePerm pte cpl
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_probe_access_level"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ psr operand : BitVec 64, FunctionImplementation.cProbe psr operand = FunctionSpec.probePrivilege psr operand
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_tlb_match"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (v : BitVec 8) (size : BitVec 64) (entryRid queryRid : BitVec 32) (entryVa queryVa mask : BitVec 64),
+      FunctionImplementation.cTagMatch v size entryRid queryRid entryVa queryVa mask =
+        FunctionSpec.tagMatch v size entryRid queryRid entryVa queryVa mask
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_va_vpn_mask"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ size : BitVec 64, FunctionImplementation.cVpnMask size = FunctionSpec.vpnMask size
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_va_page_base"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ address size : BitVec 64, FunctionImplementation.cPageBase address size = FunctionSpec.pageBase address size
+"""
+
+[contract."function:target/ia64/fpreg.h:ia64_fpreg_tag_bit"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ reg : BitVec 32, FunctionImplementation.cBankTag reg = FunctionSpec.bankTag reg
+"""
+
+[contract."function:target/ia64/fpreg.h:ia64_fpreg_is_nat"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (reg : BitVec 32), FunctionImplementation.cIsNat lo hi reg = FunctionSpec.tagged (hi ++ lo) reg
+"""
+
+[contract."function:target/ia64/fpreg.h:ia64_fpreg_is_integer"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (reg : BitVec 32), FunctionImplementation.cIsInteger lo hi reg = FunctionSpec.tagged (hi ++ lo) reg
+"""
+
+[contract."function:target/ia64/fpreg.h:ia64_fpreg_mark_written"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (psr : BitVec 64) (live : Bool) (reg : BitVec 32), FunctionImplementation.cMarkFpWrite psr live reg = FunctionSpec.recordFpWrite psr live reg
+"""
+
+[contract."function:target/ia64/arch/pal.c:pal_halt_valid_io_size"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ bytes : BitVec 64, FunctionImplementation.cPalWidth bytes = FunctionSpec.validIoWidth bytes
+"""
+
+[contract."function:target/ia64/arch/pal.c:pal_reserved_args_are_zero"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ a b c : BitVec 64, FunctionImplementation.cPalArgsZero a b c = FunctionSpec.staticArgumentsZero a b c
+"""
+
+[contract."function:target/ia64/arch/pal.c:pal_not_implemented"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (gr : Nat → BitVec 64) (reg : Nat), FunctionImplementation.cPalUnsupported gr reg = FunctionSpec.unsupportedResults gr reg
+"""
+
+[contract."function:target/ia64/arch/rse.c:ia64_gr_nat_get"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (reg : BitVec 32), reg < 128 → FunctionImplementation.cGrNaT lo hi reg = FunctionSpec.grNaT (hi ++ lo) reg
+"""
+
+[contract."function:target/ia64/arch/rse.c:ia64_gr_nat_set"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (reg : BitVec 32) (value : Bool), reg < 128 → FunctionImplementation.cPutGrNaT lo hi reg value = FunctionSpec.putGrNaT (hi ++ lo) reg value
+"""
+
+[contract."function:target/ia64/arch/rse.c:ia64_rse_pgr_nat_get"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (p : BitVec 32), p < 128 → FunctionImplementation.cPgrTag lo hi p = FunctionSpec.pgrTag (hi ++ lo) p
+"""
+
+[contract."function:target/ia64/cpu.h:ia64_rse_mark_gr_dirty"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (lo hi : BitVec 64) (r : BitVec 32), FunctionImplementation.cMarkStackDirty lo hi r = FunctionSpec.markStackDirty (hi ++ lo) r
+"""
+
+[contract."function:target/ia64/arch/fp.c:ia64_fpsr_sf_shift"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ sf : BitVec 32, FunctionImplementation.cSfShift sf = FunctionSpec.statusFieldOffset sf
+"""
+
+[contract."function:target/ia64/arch/fp.c:ia64_fpsr_sf_controls"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (fpsr : BitVec 64) (sf : BitVec 32), FunctionImplementation.cSfControls fpsr sf = FunctionSpec.statusControls fpsr sf
+"""
+
+[contract."function:target/ia64/arch/fp.c:ia64_fpsr_sf_flags"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (fpsr : BitVec 64) (sf : BitVec 32), FunctionImplementation.cSfFlags fpsr sf = FunctionSpec.statusFlags fpsr sf
+"""
+
+[contract."function:target/ia64/arch/fp.c:ia64_fpcvt_signed_magnitude"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ v : BitVec 32, FunctionImplementation.cSignedMagnitude v = FunctionSpec.signedMagnitude v
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_reserved_rsc_field"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ v : BitVec 64, FunctionImplementation.cRscReserved v = FunctionSpec.rscReserved v
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_reserved_pfs_field"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ v : BitVec 64, FunctionImplementation.cPfsReserved v = FunctionSpec.pfsReserved v
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_debug_plm_match"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (c : BitVec 64) (p : BitVec 8), FunctionImplementation.cBreakpointLevel c p = FunctionSpec.breakpointLevel c p
+"""
+
+[contract."function:target/ia64/arch/mmu.c:ia64_debug_address_match"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ r a m : BitVec 64, FunctionImplementation.cBreakpointAddress r a m = FunctionSpec.breakpointAddress r a m
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_mov_pkrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cPkrRead file index = FunctionSpec.readProtectionKey file index.toNat
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_mov_pkrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_mov_pkrgr_read file index = FunctionSpec.readProtectionKey file index.toNat
+"""
+
+[contract."helper:mov_pkrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_mov_pkrgr_read file index = FunctionSpec.readProtectionKey file index.toNat
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_mov_pkrgr_indexed_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cPkrIndexedRead file index = FunctionSpec.readIndexedKey file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_mov_pkrgr_indexed_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_mov_pkrgr_indexed_read file index = FunctionSpec.readIndexedKey file index
+"""
+
+[contract."helper:mov_pkrgr_indexed_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_mov_pkrgr_indexed_read file index = FunctionSpec.readIndexedKey file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_read_cpuid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ version features index : BitVec 64,
+  FunctionImplementation.cCpuidRead version features index = FunctionSpec.cpuidRead version features index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_read_cpuid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ version features index : BitVec 64,
+  FunctionImplementation.cHelper_read_cpuid version features index = FunctionSpec.cpuidRead version features index
+"""
+
+[contract."helper:read_cpuid"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ version features index : BitVec 64,
+  FunctionImplementation.cHelper_read_cpuid version features index = FunctionSpec.cpuidRead version features index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_read_dahr_indexed"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cDahrRead file index = FunctionSpec.localityRead file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_read_dahr_indexed"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_read_dahr_indexed file index = FunctionSpec.localityRead file index
+"""
+
+[contract."helper:read_dahr_indexed"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_read_dahr_indexed file index = FunctionSpec.localityRead file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_write_dahr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cDahrWrite file index value reg = FunctionSpec.localityWrite file index value reg
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_write_dahr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_dahr file index value reg = FunctionSpec.localityWrite file index value reg
+"""
+
+[contract."helper:write_dahr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_dahr file index value reg = FunctionSpec.localityWrite file index value reg
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_read_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cMsrRead file index = FunctionSpec.msrRead file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_read_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_read_msr file index = FunctionSpec.msrRead file index
+"""
+
+[contract."helper:read_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_read_msr file index = FunctionSpec.msrRead file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_write_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cMsrWrite file index value reg = FunctionSpec.msrWrite file index value reg
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_write_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_msr file index value reg = FunctionSpec.msrWrite file index value reg
+"""
+
+[contract."helper:write_msr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_msr file index value reg = FunctionSpec.msrWrite file index value reg
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_mov_rrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cRrRead file index = FunctionSpec.regionRead file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_mov_rrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_mov_rrgr_read file index = FunctionSpec.regionRead file index
+"""
+
+[contract."helper:mov_rrgr_read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 64),
+  FunctionImplementation.cHelper_mov_rrgr_read file index = FunctionSpec.regionRead file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_read_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cDbrRead file index = FunctionSpec.debugRead file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_read_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_read_dbr file index = FunctionSpec.debugRead file index
+"""
+
+[contract."helper:read_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_read_dbr file index = FunctionSpec.debugRead file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_write_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cDbrWrite file index value reg = FunctionSpec.debugWrite false file index value reg
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_write_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_dbr file index value reg = FunctionSpec.debugWrite false file index value reg
+"""
+
+[contract."helper:write_dbr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_dbr file index value reg = FunctionSpec.debugWrite false file index value reg
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_read_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cIbrRead file index = FunctionSpec.debugRead file index
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_read_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_read_ibr file index = FunctionSpec.debugRead file index
+"""
+
+[contract."helper:read_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32),
+  FunctionImplementation.cHelper_read_ibr file index = FunctionSpec.debugRead file index
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_write_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cIbrWrite file index value reg = FunctionSpec.debugWrite true file index value reg
+"""
+
+[contract."function:target/ia64/helper/helper-system.c:helper_write_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_ibr file index value reg = FunctionSpec.debugWrite true file index value reg
+"""
+
+[contract."helper:write_ibr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (index : BitVec 32) (value : BitVec 64) (reg : Nat),
+  FunctionImplementation.cHelper_write_ibr file index value reg = FunctionSpec.debugWrite true file index value reg
+"""
+
+[contract."function:target/ia64/arch/simd-ops.c:ia64_simd_psad1_value"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ a b : BitVec 64, FunctionImplementation.cSad1 a b = FunctionSpec.sad1 a b
+"""
+
+[contract."function:target/ia64/helper/helper-simd.c:helper_simd_psad1"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ a b : BitVec 64, FunctionImplementation.cHelper_simd_psad1 a b = FunctionSpec.sad1 a b
+"""
+
+[contract."helper:simd_psad1"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ a b : BitVec 64, FunctionImplementation.cHelper_simd_psad1 a b = FunctionSpec.sad1 a b
+"""
+
+[contract."function:target/ia64/arch/simd-ops.c:ia64_simd_czx_value"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (selector : BitVec 32) (a : BitVec 64), FunctionImplementation.cZeroScan selector a = FunctionSpec.zeroScan selector a
+"""
+
+[contract."function:target/ia64/helper/helper-simd.c:helper_simd_czx"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (selector : BitVec 32) (a : BitVec 64), FunctionImplementation.cHelper_simd_czx selector a = FunctionSpec.zeroScan selector a
+"""
+
+[contract."helper:simd_czx"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (selector : BitVec 32) (a : BitVec 64), FunctionImplementation.cHelper_simd_czx selector a = FunctionSpec.zeroScan selector a
+"""
+
+[contract."function:target/ia64/arch/simd-ops.c:ia64_simd_mux_value"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (v : BitVec 64) (p : BitVec 32), FunctionImplementation.cMux op v p = FunctionSpec.packedMux op v p
+"""
+
+[contract."function:target/ia64/helper/helper-simd.c:helper_simd_mux"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (v : BitVec 64) (p : BitVec 32), FunctionImplementation.cHelper_simd_mux op v p = FunctionSpec.packedMux op v p
+"""
+
+[contract."helper:simd_mux"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (v : BitVec 64) (p : BitVec 32), FunctionImplementation.cHelper_simd_mux op v p = FunctionSpec.packedMux op v p
+"""
+
+[contract."function:target/ia64/arch/simd-ops.c:ia64_simd_pcmp_value"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cPcmp op a b = FunctionSpec.comparePacked op a b
+"""
+
+[contract."function:target/ia64/helper/helper-simd.c:helper_simd_pcmp"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cHelper_simd_pcmp op a b = FunctionSpec.comparePacked op a b
+"""
+
+[contract."helper:simd_pcmp"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cHelper_simd_pcmp op a b = FunctionSpec.comparePacked op a b
+"""
+
+[contract."function:target/ia64/arch/simd-ops.c:ia64_simd_pminmax_value"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cPminmax op a b = FunctionSpec.extremumPacked op a b
+"""
+
+[contract."function:target/ia64/helper/helper-simd.c:helper_simd_pminmax"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cHelper_simd_pminmax op a b = FunctionSpec.extremumPacked op a b
+"""
+
+[contract."helper:simd_pminmax"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (op : BitVec 32) (a b : BitVec 64), FunctionImplementation.cHelper_simd_pminmax op a b = FunctionSpec.extremumPacked op a b
+"""
+
+[contract."function:target/ia64/arch/system.c:ia64_system_reset_dahr"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (file : Nat → BitVec 64) (reg : Nat), FunctionImplementation.cDahrReset file reg = FunctionSpec.localityReset file reg
+"""
+
+[contract."sdm-pal:PAL_PSTATE_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 44 → FunctionSpec.staticCallMode 44 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."sdm-pal:PAL_SHUTDOWN"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 45 → FunctionSpec.staticCallMode 45 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."sdm-pal:PAL_GET_HW_POLICY"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 48 → FunctionSpec.staticCallMode 48 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."sdm-pal:PAL_SET_HW_POLICY"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 49 → FunctionSpec.staticCallMode 49 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."sdm-pal:PAL_VP_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 50 → FunctionSpec.staticCallMode 50 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."sdm-pal:PAL_MC_HW_TRACKING"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 51 → FunctionSpec.staticCallMode 51 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = true ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticPortal s = FunctionSpec.staticUnsupported s
+"""
+
+[contract."function:target/ia64/arch/pal.c:pal_cache_init"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ file : Nat → BitVec 64,
+  FunctionImplementation.cPalCacheInit file =
+    FunctionSpec.palStatusWords file (FunctionSpec.cacheInitStatus (file 29) (file 30) (file 31))
+"""
+
+[contract."sdm-pal:PAL_CACHE_INIT"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 3 → FunctionSpec.staticCallMode 3 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  ∀ cacheLines : Nat, cacheLines = 0 →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧ cacheLines = 0 ∧
+    FunctionImplementation.cStaticService s (FunctionImplementation.cPalCacheInit s.gr) =
+      FunctionSpec.returnedStatus s (FunctionSpec.cacheInitStatus (s.gr 29) (s.gr 30) (s.gr 31))
+"""
+
+[contract."function:target/ia64/arch/pal.c:pal_mc_drain"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ file : Nat → BitVec 64,
+  FunctionImplementation.cPalMcDrain file =
+    FunctionSpec.palStatusWords file (FunctionSpec.drainStatus (file 29) (file 30) (file 31))
+"""
+
+[contract."sdm-pal:PAL_MC_DRAIN"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64)
+  (identity tlb : Option (BitVec 64)) (perm : BitVec 8),
+  s.gr 28 = 22 → FunctionSpec.staticCallMode 22 s.psr →
+  FunctionSpec.staticCallPsr s.psr → s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  ∀ pending : Nat, pending = 0 →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧ pending = 0 ∧
+    FunctionImplementation.cStaticService s (FunctionImplementation.cPalMcDrain s.gr) =
+      FunctionSpec.returnedStatus s (FunctionSpec.drainStatus (s.gr 29) (s.gr 30) (s.gr 31))
+"""
+
+[contract."route:tcg-native-gr-source"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (gr : Nat → Word) (reg : Fin 128),
+  grSrc gr reg.val = (if reg.val = 0 then 0 else gr reg.val)
+"""
+
+[contract."route:tcg-native-branch-read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (br gr nat : Nat → Word) (knownClear : Bool)
+    (b : Fin 8) (reg observe : Nat),
+  reg ≠ 0 → (knownClear = true → cNatRead nat reg = false) →
+  (cWriteGr gr nat knownClear reg (br (cBrIndex b.val))).1 observe =
+      (if observe = reg then br b.val else gr observe) ∧
+    cNatRead (cWriteGr gr nat knownClear reg (br (cBrIndex b.val))).2 observe =
+      (if observe = reg then false else cNatRead nat observe)
+"""
+
+[contract."route:tcg-native-branch-write"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (br gr nat : Nat → Word) (reg observe : Nat) (b : Fin 8)
+    (fact : Option Bool),
+  NatFactSound nat reg fact →
+  (if cNatCheck nat reg fact then none
+      else some (setPr br (cBrIndex b.val) (grSrc gr reg) observe)) =
+    (if reg ≠ 0 ∧ cNatRead nat reg then none
+      else some (if observe = b.val then (if reg = 0 then 0 else gr reg) else br observe))
+"""
+
+[contract."route:tcg-native-predicate-read"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (pr : Predicates) (rrb : Nat) (gr nat : Nat → Word)
+    (knownClear : Bool) (reg observe : Nat),
+  reg ≠ 0 → (knownClear = true → cNatRead nat reg = false) →
+  (∀ i : Nat, i < 64 →
+      ((cWriteGr gr nat knownClear reg (readPr pr rrb)).1 reg).getLsbD i =
+        (decide (i = 0) || (pr (physToVirt i rrb)).getLsbD 0)) ∧
+    cNatRead (cWriteGr gr nat knownClear reg (readPr pr rrb)).2 observe =
+      (if observe = reg then false else cNatRead nat observe)
+"""
+
+[contract."route:tcg-native-predicate-write"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (gr nat : Nat → Word) (reg : Nat) (fact : Option Bool)
+    (_sound : NatFactSound nat reg fact) (mask : Word) (rrb : Nat) (pr : Predicates),
+  (∃ out, MoveToPr gr nat reg fact mask rrb pr out) ∧
+    ∀ out, MoveToPr gr nat reg fact mask rrb pr out →
+      if reg ≠ 0 ∧ cNatRead nat reg then out = none
+      else ∃ changed, out = some changed ∧ ∀ i : Nat, i < 64 →
+        changed i = writePrView (if reg = 0 then 0 else gr reg) mask rrb pr i
+"""
+
+[contract."route:tcg-native-predicate-rotate-immediate"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (immediate : Word) (rrb : Nat) (pr : Predicates),
+  (∃ out, HelperWrite immediate rotatingWriteMask rrb pr out) ∧
+    ∀ out, HelperWrite immediate rotatingWriteMask rrb pr out → ∀ i : Nat, i < 64 →
+      out i = if i = 0 then 1
+        else if i < 16 then pr i else bit immediate (physicalIndex i rrb)
+"""
+
+[contract."route:tcg-native-predicate-rebase"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (pr : Predicates) (old new i : Nat),
+  i < 64 → pr 0 = 1 →
+  rebasePr pr old new (physToVirt i new) = pr (physToVirt i old)
+"""
+
+[contract."route:tcg-native-predicate-rotate"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (pr : Predicates) (old i : Nat),
+  i < 64 →
+  loopRotatePr pr i = rebasePr pr old (loopRrb old) i ∧
+      loopRrb old = (old + 47) % 48
+"""
+
+[contract."route:tcg-i22-branch-read-bundle"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeBranchRead FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined Branches)
+  (facts : IA64Tcg.Facts) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  IA64Tcg.Sound s.data (projected (bundleMOV_BRGR low high ip index)).slot facts →
+  IA64Add.EntryFacts s (projected (bundleMOV_BRGR low high ip index)).slot
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s facts c = sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i25-predicate-read-bundle"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativePredicateRead FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined RenameBase)
+  (facts : IA64Tcg.Facts) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  IA64Tcg.Sound s.data (projected (bundleMOV_PRGR low high ip index)) facts →
+  IA64Add.EntryFacts s (projected (bundleMOV_PRGR low high ip index))
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s facts c = sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-native-predicate-fact-invalidation"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+open NativeRegisters in ∀ (form : PredicateMoveMask) (pr : Predicates)
+  (value zero one : Word) (rrb : Nat) (exec knownFalse : Bool),
+  predicateFactsSound zero one pr → pr 0 = 1 →
+  (knownFalse = true → exec = false) →
+  predicateFactsSound
+    (if knownFalse then zero else cInvalidatePr zero form.word)
+    (if knownFalse then one else cInvalidatePr one form.word)
+    (if exec then writePrView value form.word rrb pr else pr)
+"""
+
+[contract."route:tcg-i24-predicate-rotate-bundle"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativePredicateRead.RenameBase)
+  (facts : IA64Tcg.Facts) (c : IA64Add.Context),
+  NativePredicateRotate.sdmEncoding low high index →
+  IA64Tcg.Sound s.data (NativePredicateRotate.projected (bundleMOV_PR_ROT_IMM low high ip index)) facts →
+  IA64Add.EntryFacts s (NativePredicateRotate.projected (bundleMOV_PR_ROT_IMM low high ip index))
+    {c with stopAfter := cStop (templateBits low) index} →
+  NativePredicateRotate.emittedBundle low high ip index s facts c =
+    NativePredicateRotate.sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-native-move-to-gr-facts"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeBranchRead in
+∀ {α : Type} (s t : IA64Tcg.State α) (i : IA64Tcg.Slot) (flow : IA64Tcg.Flow)
+  (v : BitVec 64),
+  IA64Tcg.Flow.Sound s flow →
+  IA64Tcg.Reaches (sdmReadData s i v) t →
+  IA64Tcg.Flow.Sound t (readFlow flow i)
+"""
+
+[contract."route:tcg-i21-branch-write-bundle"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeBranchWrite FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativeBranchRead.Branches)
+  (facts : IA64Tcg.Facts) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterWrite.sourceDefined s.data (projected (bundleMOV_GRBR low high ip index)).slot →
+  IA64Tcg.Sound s.data (projected (bundleMOV_GRBR low high ip index)).slot facts →
+  IA64Add.EntryFacts s (projected (bundleMOV_GRBR low high ip index)).slot
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s facts c = sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i23-predicate-write-bundle"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativePredicateWrite FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativePredicateRead.RenameBase)
+  (facts : IA64Tcg.Facts) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterWrite.sourceDefined s.data (projected (bundleMOV_GRPR low high ip index)) →
+  IA64Tcg.Sound s.data (projected (bundleMOV_GRPR low high ip index)) facts →
+  IA64Add.EntryFacts s (projected (bundleMOV_GRPR low high ip index))
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s facts c = sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-register-fresh-native-tb"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64Add IA64ExceptionEntry NativeRegisterLifecycle in
+∀ {α : Type} (s : Joined α) (i : IA64Tcg.Slot) (deferred va pa stop : Bool),
+  s.control.psr.getLsbD 34 = false →
+  i.ip = cNativePc s.control →
+  IA64Slot.SDM.ri s.control.psr = (realSlot i.ri).number →
+  cNativeTb s deferred = some (i.ip, cKeyFromState s deferred) ∧
+    EntryFacts s i (cFirstContext (cKeyFromState s deferred) va pa stop) ∧
+    IA64Tcg.Flow.Sound s.data (firstFlow s deferred)
+"""
+
+[contract."route:tcg-i21-branch-write-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeBranchWrite FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativeBranchRead.Branches)
+  (flow : IA64Tcg.Flow) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterWrite.sourceDefined s.data (projected (bundleMOV_GRBR low high ip index)).slot →
+  NativeRegisterLifecycle.Trace _ s (projected (bundleMOV_GRBR low high ip index)).slot flow
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s (flow.facts (projected (bundleMOV_GRBR low high ip index)).slot) c =
+    sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i22-branch-read-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeBranchRead FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativeBranchRead.Branches)
+  (flow : IA64Tcg.Flow) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterLifecycle.Trace _ s (projected (bundleMOV_BRGR low high ip index)).slot flow
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s (flow.facts (projected (bundleMOV_BRGR low high ip index)).slot) c =
+    sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i23-predicate-write-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativePredicateWrite FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativePredicateRead.RenameBase)
+  (flow : IA64Tcg.Flow) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterWrite.sourceDefined s.data (projected (bundleMOV_GRPR low high ip index)) →
+  NativeRegisterLifecycle.Trace _ s (projected (bundleMOV_GRPR low high ip index)) flow
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s (flow.facts (projected (bundleMOV_GRPR low high ip index))) c =
+    sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i24-predicate-rotate-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativePredicateRotate FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativePredicateRead.RenameBase)
+  (flow : IA64Tcg.Flow) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterLifecycle.Trace _ s (projected (bundleMOV_PR_ROT_IMM low high ip index)) flow
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s (flow.facts (projected (bundleMOV_PR_ROT_IMM low high ip index))) c =
+    sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-i25-predicate-read-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativePredicateRead FullDecodeSpec FullDecodeImplementation in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (s : IA64Add.Joined NativePredicateRead.RenameBase)
+  (flow : IA64Tcg.Flow) (c : IA64Add.Context),
+  sdmEncoding low high index →
+  NativeRegisterLifecycle.Trace _ s (projected (bundleMOV_PRGR low high ip index)) flow
+    {c with stopAfter := cStop (templateBits low) index} →
+  emittedBundle low high ip index s (flow.facts (projected (bundleMOV_PRGR low high ip index))) c =
+    sdmBundle low high ip index s c
+"""
+
+[contract."route:tcg-register-transfer-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64Add NativeRegisterLifecycle in
+∀ {α : Type} {s : Joined α} {i : IA64Tcg.Slot} {flow : IA64Tcg.Flow} {c : Context},
+  Trace α s i flow c →
+  EntryFacts s i c ∧ IA64Tcg.Flow.Sound s.data flow
+"""
+
+[contract."route:tcg-mixed-register-transfer-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64Add NativeRegisterLifecycle in
+∀ {s : Joined RegisterFiles} {i : IA64Tcg.Slot} {flow next : IA64Tcg.Flow} {c : Context}
+  {body : IA64Tcg.Outcome RegisterFiles} {after : IA64Tcg.State RegisterFiles} {bytes : BundleBytes},
+  Trace RegisterFiles s i flow c →
+  SourceEffect s.data i flow body next bytes c.stopAfter →
+  IA64Tcg.Reaches body after →
+  ∃ op : Transfer RegisterFiles,
+    body = op.outcome s.data i ∧ next = op.nextFlow flow i ∧
+    IA64Tcg.Flow.Sound after next ∧
+    emittedSlot s i body c = referenceSlot s i (op.outcome s.data i) c
+"""
+
+[contract."route:tcg-native-bundle-continuation"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeRegisterLifecycle in
+∀ (cursor : TbCursor) (ip : BitVec 64) (slot : IA64Slot.Slot)
+  (suppression exitAfterBundle : Bool) (opCount : Nat),
+  cContinue cursor ip slot suppression exitAfterBundle opCount = true ↔
+    suppression = false ∧ (slot ≠ .third ∨
+      (exitAfterBundle = false ∧
+        ((ip + 16#64) >>> (12 : Nat)) = cursor.firstPc >>> (12 : Nat) ∧
+        opCount < 4000 ∧ cursor.bundles < cursor.maxBundles))
+"""
+
+[contract."route:tcg-native-tb-page-invariant"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64Add NativeRegisterLifecycle in
+∀ {α : Type} {image : BitVec 64 → BundleBytes} {s : Joined α}
+  {i : IA64Tcg.Slot} {flow : IA64Tcg.Flow} {c : Context} {cursor : TbCursor},
+  TbTrace α image s i flow c cursor →
+  1 ≤ cursor.bundles ∧ (i.ip >>> (12 : Nat)) = cursor.firstPc >>> (12 : Nat)
+"""
+
+[contract."route:tcg-native-mixed-ordinary-trace"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64Add NativeRegisterLifecycle in
+∀ {image : BitVec 64 → BundleBytes} {s t : Joined RegisterFiles}
+  {i j : IA64Tcg.Slot} {flow next : IA64Tcg.Flow} {c : Context} {cursor : TbCursor}
+  {body : IA64Tcg.Outcome RegisterFiles}
+  (executed stop va pa stopNext exitAfterBundle : Bool) (opCount : Nat),
+  TbTrace RegisterFiles image s i flow c cursor →
+  SourceEffect s.data i flow body next (image i.ip) c.stopAfter →
+  cContinue cursor i.ip (realSlot i.ri) c.trackSuppression exitAfterBundle opCount = true →
+  IA64Slot.SDM.successor i.ip (realSlot i.ri) false = ⟨j.ip, (realSlot j.ri).number⟩ →
+  emittedSlot s i body c = .retirement t executed stop →
+  (∃ op : Transfer RegisterFiles, body = op.outcome s.data i ∧ next = op.nextFlow flow i ∧
+    referenceSlot s i (op.outcome s.data i) c = .retirement t executed stop) ∧
+  TbTrace RegisterFiles image t j next (following c i j va pa stopNext)
+    (advanceCursor cursor (realSlot i.ri) c.stopAfter) ∧
+  EntryFacts t j (following c i j va pa stopNext) ∧ IA64Tcg.Flow.Sound t.data next
+"""
+
+[contract."sdm-pal:PAL_CACHE_SUMMARY"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (merced splitL2 : Bool),
+  s.gr 28 = 4 →
+  FunctionSpec.staticCallMode 4 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  (merced = true → splitL2 = false) →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  (List.range 3).map (fun level =>
+    ([1, 2] : List Nat).countP (FunctionImplementation.cCacheExists merced splitL2 level)) =
+    FunctionSpec.cacheHierarchy splitL2 ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cCacheSummary s.gr splitL2) =
+    FunctionSpec.queryReturn s (FunctionSpec.cacheSummaryResult s.gr splitL2)
+"""
+
+[contract."sdm-pal:PAL_DEBUG_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) ,
+  s.gr 28 = 11 →
+  FunctionSpec.staticCallMode 11 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cDebugInfo s.gr) =
+    FunctionSpec.queryReturn s (FunctionSpec.debugInfoResult s.gr)
+"""
+
+[contract."route:tcg-pal-freq-ratio-fields"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (name : String) (profile : FunctionSpec.PalClockProfile),
+  (name, profile) ∈ FunctionImplementation.palClockProfiles →
+  s.gr 28 = 14 →
+  FunctionSpec.staticCallMode 14 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionSpec.validClockProfile profile ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cFreqRatios s.gr profile) =
+    FunctionSpec.queryReturn s (FunctionSpec.ratiosResult s.gr profile)
+"""
+
+[contract."sdm-pal:PAL_FIXED_ADDR"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (cpuIndex : BitVec 64),
+  cpuIndex < 65536 →
+  s.gr 28 = 12 →
+  FunctionSpec.staticCallMode 12 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cFixedAddress s.gr cpuIndex) =
+    FunctionSpec.queryReturn s (FunctionSpec.fixedAddressResult s.gr cpuIndex)
+"""
+
+[contract."sdm-pal:PAL_RSE_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8),
+  s.gr 28 = 19 →
+  FunctionSpec.staticCallMode 19 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cRseInfo s.gr) =
+    FunctionSpec.queryReturn s (FunctionSpec.rseInfoResult s.gr)
+"""
+
+[contract."sdm-pal:PAL_VERSION"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (release : BitVec 64),
+  release ∈ FunctionImplementation.palDeclaredVersions →
+  s.gr 28 = 20 →
+  FunctionSpec.staticCallMode 20 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cVersion s.gr release) =
+    FunctionSpec.queryReturn s (FunctionSpec.versionResult s.gr release)
+"""
+
+[contract."sdm-pal:PAL_PTCE_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (cache : List FunctionSpec.PtceEntry),
+  s.gr 28 = 6 →
+  FunctionSpec.staticCallMode 6 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  (FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+    FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+    FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+    FunctionImplementation.cPortalResumes 0 = false ∧
+    FunctionImplementation.cPortalExits 0 = false ∧
+    FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+    FunctionImplementation.cStaticService s (FunctionImplementation.cPtceInfo s.gr) =
+      FunctionSpec.queryReturn s (FunctionSpec.ptceInfoResult s.gr)) ∧
+  (FunctionImplementation.cPalArgsZero (s.gr 29) (s.gr 30) (s.gr 31) = true →
+    (FunctionImplementation.cPtceInfo s.gr) 8 = 0 ∧
+    FunctionSpec.ptceAddresses
+      ((FunctionImplementation.cPtceInfo s.gr) 9) ((FunctionImplementation.cPtceInfo s.gr) 10)
+      ((FunctionImplementation.cPtceInfo s.gr) 11) = [0] ∧
+    FunctionImplementation.cPtceLoop s.gr cache = cache.map FunctionSpec.ptceResultEntry)
+"""
+
+[contract."sdm-pal:PAL_COPY_INFO"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8),
+  s.gr 28 = 30 →
+  FunctionSpec.copyInfoPhysical s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cCopyInfo s.gr) =
+    FunctionSpec.queryReturn s (FunctionImplementation.cCopyInfo s.gr) ∧
+  FunctionSpec.CopyInfoResult s.gr (FunctionImplementation.cCopyInfo s.gr)
+    FunctionImplementation.copyPalMinimumSize FunctionImplementation.copyPalAlignment ∧
+  FunctionSpec.ValidCopyGeometry FunctionImplementation.copyPalMinimumSize.toNat
+    FunctionImplementation.copyPalAlignment.toNat FunctionImplementation.copyPalPayloadBytes
+"""
+
+[contract."route:tcg-pal-prefetch-visibility-models"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (firstGeneration : Bool),
+  s.gr 28 = 41 →
+  FunctionSpec.staticCallMode 41 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s
+    (FunctionImplementation.cPrefetchVisibility s.gr firstGeneration) =
+      FunctionSpec.queryReturn s (FunctionSpec.prefetchVisibilityResult s.gr firstGeneration) ∧
+  (∀ {Cpu : Type} (issued : Cpu → List FunctionImplementation.PrefetchIR) (cpu : Cpu),
+    (issued cpu).any FunctionImplementation.queuesPrefetch = false)
+"""
+
+[contract."sdm-pal:PAL_MC_CLEAR_LOG"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (log : FunctionSpec.McLog),
+  s.gr 28 = 21 →
+  FunctionSpec.staticCallMode 21 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cClearLog s.gr log).1 =
+    FunctionSpec.queryReturn s (FunctionSpec.clearLogResult s.gr log).1 ∧
+  (FunctionImplementation.cClearLog s.gr log).2 = (FunctionSpec.clearLogResult s.gr log).2 ∧
+  (FunctionImplementation.cClearLog s.gr log).2.machineCheckPending = log.machineCheckPending ∧
+  (FunctionImplementation.cClearLog s.gr log).2.initPending = log.initPending ∧
+  ((s.gr 29 ||| s.gr 30 ||| s.gr 31) = 0 →
+    FunctionImplementation.mayRecordNewLog (FunctionImplementation.cClearLog s.gr log).2 = true)
+"""
+
+[contract."sdm-pal:PAL_VM_PAGE_SIZE"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (firstGeneration : Bool),
+  s.gr 28 = 34 →
+  FunctionSpec.staticCallMode 34 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cVmPageSize s.gr firstGeneration) =
+    FunctionSpec.queryReturn s (FunctionSpec.vmPageSizeResult s.gr firstGeneration) ∧
+  (∀ shift : BitVec 6, FunctionImplementation.cInsertableShift firstGeneration shift =
+    ((((FunctionSpec.pageMask (FunctionSpec.advertisedInsertable firstGeneration)) >>>
+        shift.zeroExtend 64) &&& 1) != 0)) ∧
+  (∀ shift : BitVec 6,
+    ((FunctionImplementation.cPurgeableBits firstGeneration >>> shift.zeroExtend 64) &&& 1) ≠ 0 →
+    FunctionImplementation.cPurgeByteSize shift = (1 : BitVec 64) <<< shift.zeroExtend 64)
+"""
+
+[contract."route:tcg-i24-selected-slot-emission"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeRegisterEmission in
+(∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags),
+  (cI24BundleIR low high ip index flags).map (linear cI24SuppressionMask) =
+    (sdmI24BundleIR low high ip index flags).map (linear 0x28e000000000)) ∧
+(∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+  (host : IA64HelperEmitters.Host) (base env : BitVec 64)
+  (constant : BitVec 64 → BitVec 64) (after : List BodyIR),
+  cI24GenericBundleBody low high ip index flags host base env constant after =
+    specI24GenericBundleBody low high ip index flags base env constant after)
+"""
+
+[contract."route:tcg-generic-helper-exit-publication"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open IA64GenericTail in
+(∀ (host : IA64HelperEmitters.Host) (abi : Abi) (site : Nat) (h : Helper),
+  cEmitHelper host abi site h = emitHelper abi site h) ∧
+(∀ (host : IA64HelperEmitters.Host) (abi : Abi) (site : Nat) (o : ExitOptions),
+  cExit host abi site o = exit abi site o) ∧
+(∀ (abi : Abi) (o : ExitOptions) (tbRW splitWxDiff : BitVec 64) (slot : Fin 2),
+  cDirect abi o tbRW splitWxDiff slot = direct abi o tbRW splitWxDiff slot)
+"""
+
+# Selected native opcode IR before optimizer and plugin expansion.
+[contract."tcg:MOV_PR_ROT_IMM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+  (host : IA64HelperEmitters.Host) (options : GenericOptions),
+  let actual := ((cI24BundleIR low high ip index flags).map (linear cI24SuppressionMask)).bind
+    (publish (cLower host options) 0)
+  let expected := ((sdmI24BundleIR low high ip index flags).map (linear 0x28e000000000)).bind
+    (publish (lower options) 0)
+  actual = expected ∧ (NativePredicateRotate.sdmEncoding low high index → actual.isSome = true)
+"""
+
+[contract."tcg:MOV_GRBR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .toBranch low high ip index flags f host = expectedBundle .toBranch low high ip index flags f ∧
+    (Kind.encoding .toBranch low high index → (cBundle .toBranch low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_BRGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromBranch low high ip index flags f host = expectedBundle .fromBranch low high ip index flags f ∧
+    (Kind.encoding .fromBranch low high index → (cBundle .fromBranch low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_PRGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromPredicate low high ip index flags f host = expectedBundle .fromPredicate low high ip index flags f ∧
+    (Kind.encoding .fromPredicate low high index → (cBundle .fromPredicate low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_GRPR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .toPredicate low high ip index flags f host = expectedBundle .toPredicate low high ip index flags f ∧
+    (Kind.encoding .toPredicate low high index → (cBundle .toPredicate low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_CURRENT_IP"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromIp low high ip index flags f host = expectedBundle .fromIp low high ip index flags f ∧
+    (Kind.encoding .fromIp low high index → (cBundle .fromIp low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_UMGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromUserMask low high ip index flags f host = expectedBundle .fromUserMask low high ip index flags f ∧
+    (Kind.encoding .fromUserMask low high index → (cBundle .fromUserMask low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_PSRGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromPsr low high ip index flags f host = expectedBundle .fromPsr low high ip index flags f ∧
+    (Kind.encoding .fromPsr low high index → (cBundle .fromPsr low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_RRGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open NativeTransferEmission NativeRegisterEmission in
+∀ (low high ip : BitVec 64) (index : BitVec 2) (flags : Flags)
+    (f : Options) (host : IA64HelperEmitters.Host),
+  cBundle .fromRegion low high ip index flags f host = expectedBundle .fromRegion low high ip index flags f ∧
+    (Kind.encoding .fromRegion low high index → (cBundle .fromRegion low high ip index flags f host).isSome = true)
+"""
+
+[contract."tcg:MOV_CPUID_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .cpuid"
+
+[contract."tcg:MOV_PKRGR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .pkr"
+
+[contract."tcg:MOV_IBRGR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .ibr"
+
+[contract."tcg:MOV_DBRGR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .dbr"
+
+[contract."tcg:MOV_PMCGR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .pmc"
+
+[contract."tcg:MOV_PMDGR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterReadEmission.Contract .pmd"
+
+[contract."tcg:MOV_GRIBR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterWriteEmission.Contract .ibr"
+
+[contract."tcg:MOV_GRDBR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterWriteEmission.Contract .dbr"
+
+[contract."tcg:MOV_GRPMC_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterWriteEmission.Contract .pmc"
+
+[contract."tcg:MOV_GRPMD_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemRegisterWriteEmission.Contract .pmd"
+
+[contract."tcg:MOV_GRPKR_INDEXED"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open SystemRegisterWriteEmission in
+(∀ keyBits, Contract (.pkr keyBits)) ∧
+  (∀ previous flags qp, cPkrExitRequest previous flags qp = pkrExitRequest previous flags qp)
+"""
+
+[contract."tcg:MOV_GRUM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open UserMaskWriteEmission SystemRegisterWriteEmission in
+UserMaskWriteEmission.Contract ∧
+  (∀ previous flags qp, cPkrExitRequest previous flags qp = pkrExitRequest previous flags qp)
+"""
+
+[contract."tcg:SUM_UM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "UserMaskImmediateEmission.FullContract .set"
+
+[contract."tcg:RUM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "UserMaskImmediateEmission.FullContract .reset"
+
+[contract."tcg:VMSW"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "VirtualSwitchEmission.Contract"
+
+[contract."tcg:MOV_GRRR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = """
+open RegionWriteEmission SystemRegisterWriteEmission in
+RegionWriteEmission.Contract ∧
+  (∀ previous flags qp, cPkrExitRequest previous flags qp = pkrExitRequest previous flags qp)
+"""
+
+[contract."tcg:COVER"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "RseSystemEmission.Contract .cover"
+
+[contract."tcg:FLUSHRS"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "RseSystemEmission.Contract .flush"
+
+[contract."tcg:LOADRS"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "RseSystemEmission.Contract .load"
+
+[contract."tcg:ALLOC"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "AllocateEmission.Contract"
+
+[contract."tcg:MOV_CRGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "ControlRegisterReadEmission.Contract"
+
+[contract."tcg:MOV_ARGR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "ApplicationRegisterReadEmission.Contract"
+
+[contract."tcg:MOV_GRCR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "ControlRegisterWriteEmission.Contract"
+
+[contract."tcg:MOV_GRAR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "ApplicationRegisterWriteEmission.Contract .reg"
+
+[contract."tcg:MOV_IMMAR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "ApplicationRegisterWriteEmission.Contract .immediate"
+
+[contract."tcg:SSM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "StatusRegisterWriteEmission.Contract .setMask"
+
+[contract."tcg:RSM"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "StatusRegisterWriteEmission.Contract .resetMask"
+
+[contract."tcg:MOV_GRPSR"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "StatusRegisterWriteEmission.Contract .mov"
+
+[contract."sdm-native:mov-ip"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "NativeIpFamily.Family"
+
+[contract."tcg:BREAK"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "BreakSelectedEmission.Contract"
+
+[contract."sdm-native:mov-br"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "NativeBrFamily.Family"
+
+[contract."sdm-native:rum"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "UserMaskFamily.Family .reset"
+
+[contract."sdm-native:sum"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "UserMaskFamily.Family .set"
+
+[contract."sdm-native:ssm"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemMaskFamily.Family .setMask"
+
+[contract."sdm-native:rsm"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "SystemMaskFamily.Family .resetMask"
+
+[contract."sdm-native:mov-um"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "MoveUserMaskFamily.Family"
+
+[contract."sdm-native:mov-pr"]
+check = "native-register-bundle"
+module = "Functions.NativeRegisterBundle"
+statement = "MovePredicatesFamily.Family"
+
+[contract."route:tcg-pal-cache-info-fields"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8) (merced splitL2 : Bool) (d : FunctionSpec.CacheDescriptor),
+  s.gr 28 = 2 →
+  FunctionSpec.staticCallMode 2 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  (merced = true → splitL2 = false) →
+  d.memory_attribute ≤ 1 →
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  FunctionImplementation.cPalRoutesDefault (s.gr 28) = false ∧
+  FunctionImplementation.cPalPopsFrame (s.gr 28) = false ∧
+  FunctionImplementation.cPortalResumes 0 = false ∧
+  FunctionImplementation.cPortalExits 0 = false ∧
+  FunctionImplementation.cNormalReturnNoTrap s.psr true = true ∧
+  FunctionImplementation.cStaticService s (FunctionImplementation.cCacheInfo s.gr merced splitL2 d) =
+    FunctionSpec.queryReturn s (FunctionSpec.cacheInfoResult s.gr splitL2 d)
+"""
+
+[contract."route:tcg-pal-freq-ratios-merced-800"]
+check = "functions"
+module = "Functions.Implementation"
+statement = """
+∀ (s : FunctionSpec.PortalState) (entry : BitVec 64) (identity tlb : Option (BitVec 64))
+    (perm : BitVec 8),
+  s.gr 28 = 14 →
+  FunctionSpec.staticCallMode 14 s.psr →
+  FunctionSpec.staticCallPsr s.psr →
+  s.b0 &&& 15 = 0 →
+  FunctionImplementation.mapsPortal s entry identity tlb perm →
+  (s.gr 29 ||| s.gr 30 ||| s.gr 31) = 0 →
+  let profile := FunctionImplementation.cMerced800ClockProfile
+  let out := FunctionImplementation.cStaticService s (FunctionImplementation.cFreqRatios s.gr profile)
+  FunctionImplementation.cMatchesEntry s.psr s.ip entry identity tlb perm = true ∧
+  out.gr 8 = 0 ∧ out.gr 9 = 0x800000001 ∧ out.gr 10 = 0x400000003 ∧
+  out.gr 11 = 0x800000001 ∧ out.ip = s.b0 ∧
+  profile.referenceHz = 100000000 ∧
+  profile.referenceHz * FunctionSpec.palRatioNumerator (out.gr 9) =
+    FunctionSpec.mercedNominalCoreHz * FunctionSpec.palRatioDenominator (out.gr 9) ∧
+  FunctionSpec.mercedBusCoreCompatible 2 12 ∧ ¬ FunctionSpec.mercedBusCoreCompatible 2 11 ∧
+  FunctionSpec.palRatioNumerator (out.gr 10) * FunctionSpec.palRatioDenominator (out.gr 9) * 12 =
+    FunctionSpec.palRatioNumerator (out.gr 9) * FunctionSpec.palRatioDenominator (out.gr 10) * 2
+"""

@@ -33,3 +33,213 @@ IA64Branch.B1.B1Contract FullDecodeImplementation.bundleBR_COND IA64Branch.B1.cR
       psr := state.psr &&& ~~~IA64Branch.B1.suppressionMask, savedSuppression := 0 } ∧
   IA64Slot.SDM.ri returned.psr = instruction.slot.number)
 """
+
+[contract."tcg:BR_COND"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.shortPublication"
+
+[contract."tcg:BR_INDIRECT"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.indirectPublication"
+
+[contract."tcg:BRL_COND"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.longPublication"
+
+[contract."tcg:BR_CEXIT"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.countedPublication .cexit 6 FullDecodeImplementation.bundleBR_CEXIT"
+
+[contract."tcg:BR_WEXIT"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.countedPublication .wexit 2 FullDecodeImplementation.bundleBR_WEXIT"
+
+[contract."tcg:BR_WTOP"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.countedPublication .wtop 3 FullDecodeImplementation.bundleBR_WTOP"
+
+[contract."tcg:BR_CTOP"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.countedPublication .ctop 7 FullDecodeImplementation.bundleBR_CTOP"
+
+[contract."tcg:BR_CLOOP"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.cloopPublication"
+
+[contract."tcg:BR_IA"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.currentPublication .ia 32 1 FullDecodeImplementation.bundleBR_IA"
+
+[contract."tcg:BR_RET"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.currentPublication .ret 33 4 FullDecodeImplementation.bundleBR_RET"
+
+[contract."tcg:BR_CALL"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.callPublication true FullDecodeImplementation.bundleBR_CALL"
+
+[contract."tcg:BR_CALL_INDIRECT"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.callPublication false FullDecodeImplementation.bundleBR_CALL_INDIRECT"
+
+[contract."tcg:BRL_CALL"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.longCallPublication"
+
+[contract."tcg:CHK_A"]
+check = "branch"
+module = "Branch.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (x : IA64Branch.ChainEmission.SelectedInputs) (full : Bool)
+    (low high ip : BitVec 64) (index : BitVec 2),
+  IA64Branch.CheckAlatPublication.entry false low high index →
+  IA64Branch.CheckAlatPublication.selectedCheck host abi site x full false low high ip index =
+    some (IA64Branch.CheckAlatPublication.referenceCheck abi site x full false low high ip index)
+"""
+
+[contract."tcg:CHK_A_CLR"]
+check = "branch"
+module = "Branch.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (x : IA64Branch.ChainEmission.SelectedInputs) (full : Bool)
+    (low high ip : BitVec 64) (index : BitVec 2),
+  IA64Branch.CheckAlatPublication.entry true low high index →
+  IA64Branch.CheckAlatPublication.selectedCheck host abi site x full true low high ip index =
+    some (IA64Branch.CheckAlatPublication.referenceCheck abi site x full true low high ip index)
+"""
+
+[contract."tcg:BSW0"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract (.bank false)"
+
+[contract."tcg:BSW1"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract (.bank true)"
+
+[contract."tcg:CLRRRB"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract (.clear false)"
+
+[contract."tcg:CLRRRB_PR"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract (.clear true)"
+
+[contract."tcg:EPC"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract .epc"
+
+[contract."tcg:RFI"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.ChainEmission.SystemTerminal.Contract .rfi"
+
+[contract."tcg:CHK_S"]
+check = "branch"
+module = "Branch.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (x : IA64Branch.CheckSpecPublication.Options) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64Branch.CheckSpecPublication.legal low high index →
+  IA64Branch.CheckSpecPublication.cChkSlot host abi site x low high ip index =
+    some (IA64Branch.CheckSpecPublication.chkSlot abi site x low high ip index)
+"""
+
+[contract."tcg:FSETC"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpStatusPublication.Contract .setControls"
+
+[contract."tcg:FCLRF"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpStatusPublication.Contract .clearFlags"
+
+[contract."tcg:FCHKF"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpStatusPublication.Contract .checkFlags"
+
+[contract."tcg:PTC_L"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .cacheLocal"
+
+[contract."tcg:PTC_G"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .cacheGlobal"
+
+[contract."tcg:PTC_GA"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .cacheGlobalAlat"
+
+[contract."tcg:PTC_E"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .cacheEntry"
+
+[contract."tcg:PTR_D"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .regData"
+
+[contract."tcg:PTR_I"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbPurgePublication.Contract .regInstruction"
+
+[contract."tcg:ITC_D"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbInsertPublication.Contract (.cache false)"
+
+[contract."tcg:ITC_I"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbInsertPublication.Contract (.cache true)"
+
+[contract."tcg:ITR_D"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbInsertPublication.Contract (.reg false)"
+
+[contract."tcg:ITR_I"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.TlbInsertPublication.Contract (.reg true)"
+
+[contract."sdm-native:fsetc"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpsrEffects.Family .set"
+
+[contract."sdm-native:fclrf"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpsrEffects.Family .clear"
+
+[contract."sdm-native:fchkf"]
+check = "branch"
+module = "Branch.Implementation"
+statement = "IA64Branch.FpsrEffects.CheckFamily"

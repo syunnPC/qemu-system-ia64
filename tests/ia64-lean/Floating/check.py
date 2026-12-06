@@ -11,15 +11,24 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "Decode"))
 from check import ROOT, Expression, c_function, get_match, run_lean, uncomment
 from bitwise import LOGICAL, MIX, generate_bitwise
-from fclass import generate_fclass
-from merge import helper_merge, tcg_merge, validate_cache
+from fclass import disabled_fp, generate_fclass
+from fixed_extended import generate_fixed_extended
+from fixed_round import generate_fixed_round
+from finite_accumulator import generate_finite_accumulator
+from finite_rounding import OPERATIONS, generate_finite_rounding
+from fused_nan import generate as generate_fused_nan
+from merge import cache_formats, helper_merge, tcg_merge, validate_cache
 from rotation import generate_rotation
 from target_write import generate_target_write
 from xma import XMA, generate_xma
-from xma_bundle import lift_admission, lift_decoder
+from xma_bundle import function_body, lift_admission, lift_decoder
+
+sys.path.append(str(HERE.parent))
+from conversion_slot import generate_conversion_slot
 
 
 class FloatExpression(Expression):
@@ -199,7 +208,7 @@ THEOREMS = (
 )
 
 
-def generate(root):
+def generate(root, *, decoder_opcodes=(), selected_operations=None, include_decoder=True):
     target = root / "target/ia64"
     fpreg, header, translate, fpgen, cpu_header, fp, fp_helper, operands, decode = [
         uncomment((target / relative).read_text())
@@ -231,26 +240,27 @@ def generate(root):
                             for relative in ("target/ia64/helper.h", "tcg/tcg-op.c",
                                              "target/ia64/decode/opcode.inc")]
     admission = lift_admission(translate, cpu_header, helpers, operands, opcodes, body)
-    return (
+    register_operations = (
         (HERE / "Spec.lean").read_text(encoding="utf-8")
-        + lift_decoder(root)
+        + (lift_decoder(root, extra_opcodes=("FCVT_XF", "FCVT_FX", "FCVT_FXU", *decoder_opcodes))
+           if include_decoder else "")
         + "\nopen IA64.Floating\n" + "\n".join(definitions)
         + "\n".join(f"theorem {name} {args} : {goal} := by\n"
                     f"  simp only [{', '.join(unfolds)}] <;> bv_decide\n"
                     for name, args, goal in THEOREMS)
-        + tcg_merge(fpgen, body, word) + helper_merge(fp, fp_helper, header, body, macro, word)
+        + tcg_merge(fpgen, body, word) + helper_merge(fp, fp_helper, body, word)
+        + cache_formats(header, macro, word)
+        + (HERE / "CacheProof.lean.inc").read_text(encoding="utf-8")
         + (HERE / "MergeProof.lean.inc").read_text(encoding="utf-8")
         + generate_bitwise(translate, fpgen, fp, fp_helper, header, body, macro, word)
         + (HERE / "BitwiseProof.lean.inc").read_text(encoding="utf-8")
         + generate_target_write(header, translate, cpu_header, body, macro, word)
         + (HERE / "TargetProof.lean.inc").read_text(encoding="utf-8")
-        + generate_rotation(fp, translate, fp_helper, cpu_header, operands,
-                            [entry[0] for entry in (*LOGICAL, *MIX)], body, macro)
-        + (HERE / "RotationProof.lean.inc").read_text(encoding="utf-8")
-        + generate_fclass(translate, fpgen, fp, fp_helper, header, cpu_header, decode,
-                         operands, body, macro, word)
-        + (HERE / "ClassProof.lean.inc").read_text(encoding="utf-8")
-        + "\nnamespace IA64.Floating\n"
+    )
+    if selected_operations == "register":
+        return register_operations
+    xma_operations = (
+        "\nnamespace IA64.Floating\n"
         + (HERE / "XmaSpec.lean.inc").read_text(encoding="utf-8")
         + generate_xma(translate, fpgen, fp, fp_helper, helpers, operands, tcg, body)
         + (HERE / "XmaProof.lean.inc").read_text(encoding="utf-8")
@@ -259,6 +269,71 @@ def generate(root):
         + admission
         + (HERE / "XmaBundle.lean.inc").read_text(encoding="utf-8")
         + "\nend IA64.Floating\n"
+    )
+    if selected_operations == "xma":
+        return register_operations + disabled_fp(translate, cpu_header, body, macro, word) + xma_operations
+    class_operations = (
+        generate_fclass(translate, fpgen, fp, fp_helper, header, cpu_header, decode,
+                        operands, body, macro, word)
+        + (HERE / "ClassProof.lean.inc").read_text(encoding="utf-8")
+    )
+    conversion_operations = (
+        generate_fixed_extended(fp, fpgen, fp_helper, header,
+            uncomment((root / "include/qemu/host-utils.h").read_text(encoding="utf-8")),
+            helpers, translate, opcodes, body, macro, get_match)
+        + (HERE / "FixedExtended.lean.inc").read_text(encoding="utf-8")
+        + generate_fixed_round(fp, fpgen, fp_helper, header, cpu_header, helpers, opcodes, translate,
+                               lambda source, name: function_body(source, name, body), macro, get_match)
+        + (HERE / "FixedRound.lean.inc").read_text(encoding="utf-8")
+        + (HERE / "FixedCommit.lean.inc").read_text(encoding="utf-8")
+        + (HERE / "FixedFinalize.lean.inc").read_text(encoding="utf-8")
+    )
+    if selected_operations == "conversion":
+        return (register_operations + class_operations
+                + xma_operations + generate_finite_rounding(fp, fpgen, fp_helper, body)
+                + conversion_operations
+                + (HERE / "FixedSlot.lean.inc").read_text(encoding="utf-8"))
+    return (
+        register_operations
+        + generate_rotation(fp, translate, fp_helper, cpu_header, operands,
+                            [entry[0] for entry in (*LOGICAL, *MIX)], body, macro)
+        + (HERE / "RotationProof.lean.inc").read_text(encoding="utf-8")
+        + class_operations
+        + generate_finite_rounding(fp, fpgen, fp_helper, body)
+        + generate_finite_accumulator(fp, body)
+        + xma_operations
+        + conversion_operations
+        + generate_conversion_slot(translate, cpu_header)
+        + (HERE / "FixedSlot.lean.inc").read_text(encoding="utf-8")
+    )
+
+
+
+def generate_spill_write(root):
+    target = root / "target/ia64"
+    fpreg, header, translate, fp, cpu = [
+        uncomment((target / relative).read_text(encoding="utf-8"))
+        for relative in ("fpreg.c", "fpreg.h", "translate/translate.c", "arch/fp.c", "cpu.h")
+    ]
+    validate_cache(fpreg, header, translate, fp, body, cpu)
+    macros = {name: word(macro(fpreg, name), {}) for name in (
+        "IA64_FP_DOUBLE_EXP_BASE", "IA64_FP_DOUBLE_MAX_EXP",
+        "IA64_FP_DOUBLE_FRAC_MASK", "IA64_FP_DOUBLE_LOW_MASK",
+    )}
+    macros.update({name: word(macro(header, name), {}) for name in (
+        "IA64_FP_REG_SPECIAL_EXP", "IA64_FP_SIGNIFICAND_INTEGER_BIT", "IA64_FP_SPILL_EXP_SIGN_MASK",
+    )})
+    definitions = c_compact(fpreg, macros) + c_spill(fpreg, macros)
+    unfolds = "cSpill, cFill, cCompact, sign, exponent, significand, spill, fill, compact, store64, store"
+    proofs = [
+        f"theorem {name} {args} : {goal} := by\n  simp only [{unfolds}] <;> bv_decide\n"
+        for name, args, goal in THEOREMS if name in ("fillBits", "compactBits")
+    ]
+    return (
+        (HERE / "Spec.lean").read_text(encoding="utf-8")
+        + "\nopen IA64.Floating\n" + definitions + "\n".join(proofs)
+        + cache_formats(header, macro, word)
+        + (HERE / "CacheProof.lean.inc").read_text(encoding="utf-8")
     )
 
 
@@ -286,6 +361,19 @@ def main():
         }
         for opcode, *_ in (*LOGICAL, *MIX):
             coverage[f"tcg:{opcode}"] = f"F9 logical/mix {bits}, assuming {inputs}"
+        for opcode in OPERATIONS:
+            coverage[f"tcg:{opcode}"] = (
+                "Shared register-arithmetic rounding and in-range delivery of a normalized "
+                "raw result at 24, 53 and 64 bits, including exponent carry, inexact and FPA"
+            )
+        for opcode in ("FMA", "FMS", "FNMA"):
+            coverage[f"tcg:{opcode}"] += (
+                ", plus exact significand product, normalized 256-bit placement, "
+                "alignment with sticky, and local carry, borrow and extraction steps, "
+                "plus normalized zero-addend composition through in-range delivery and "
+                "signed zero on exact opposite-magnitude cancellation in the register path, "
+                "and register-path priority, payload and SoftFloat Invalid for supported NaNs"
+            )
         for opcode, _ in XMA:
             coverage[f"tcg:{opcode}"] = (
                 "F2 bundle decode through native admission and first fault request or "
@@ -301,8 +389,11 @@ def main():
         work = Path(tmp)
         proof = work / "FloatingSource.lean"
         proof.write_text(text, encoding="utf-8")
+        nan = work / "FusedNaN.lean"
+        nan.write_text(generate_fused_nan(args.source_root.resolve()), encoding="utf-8")
+        run_lean(work, nan, "-DwarningAsError=true")
         run_lean(work, proof, "-DwarningAsError=true")
-    print("IA-64 floating register conversions, F2, FCLASS, scalar merge and F9 paths verified")
+    print("IA-64 floating register conversions, F2, FCLASS, finite accumulator and rounding, scalar merge and F9 paths verified")
 
 
 if __name__ == "__main__":

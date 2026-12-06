@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Coverage identifiers and locations from Intel SDM revision 2.3 and 248699-014.
 sdm-form:add:add:A1:1	v3 p.3:14
 sdm-form:add:add:A1:2	v3 p.3:14
 sdm-form:add:add:pseudo-op:3	v3 p.3:14
@@ -12,22 +11,22 @@ sdm-form:and:and:A1:1	v3 p.3:18
 sdm-form:and:and:A3:2	v3 p.3:18
 sdm-form:andcm:andcm:A1:1	v3 p.3:19
 sdm-form:andcm:andcm:A3:2	v3 p.3:19
-sdm-form:br:br.btype.bwh.ph.dh:B1:1	v3 p.3:20
-sdm-form:br:br.btype.bwh.ph.dh:B2:3	v3 p.3:20
-sdm-form:br:br.btype.bwh.ph.dh:B3:2	v3 p.3:20
-sdm-form:br:br.btype.bwh.ph.dh:B4:5	v3 p.3:20
-sdm-form:br:br.btype.bwh.ph.dh:B5:6	v3 p.3:20
-sdm-form:br:br.ph.dh:pseudo-op:4	v3 p.3:20
-sdm-form:br:br.ph.dh:pseudo-op:7	v3 p.3:20
+sdm-form:br:br.btype.bwh.ph.dh:B1:1	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.btype.bwh.ph.dh:B2:3	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.btype.bwh.ph.dh:B3:2	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.btype.bwh.ph.dh:B4:5	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.btype.bwh.ph.dh:B5:6	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.ph.dh:pseudo-op:4	v3 p.3:20 | 248699-014 V3-A p.131
+sdm-form:br:br.ph.dh:pseudo-op:7	v3 p.3:20 | 248699-014 V3-A p.131
 sdm-form:break:break.b:B9:3	v3 p.3:29
 sdm-form:break:break.f:F15:5	v3 p.3:29
 sdm-form:break:break.i:I19:2	v3 p.3:29
 sdm-form:break:break.m:M37:4	v3 p.3:29
 sdm-form:break:break.x:X1:6	v3 p.3:29
 sdm-form:break:break:pseudo-op:1	v3 p.3:29
-sdm-form:brl:brl.btype.bwh.ph.dh:X3:1	v3 p.3:30
-sdm-form:brl:brl.btype.bwh.ph.dh:X4:2	v3 p.3:30
-sdm-form:brl:brl.ph.dh:pseudo-op:3	v3 p.3:30
+sdm-form:brl:brl.btype.bwh.ph.dh:X3:1	v3 p.3:30 | 248699-014 V3-B p.141
+sdm-form:brl:brl.btype.bwh.ph.dh:X4:2	v3 p.3:30 | 248699-014 V3-B p.141
+sdm-form:brl:brl.ph.dh:pseudo-op:3	v3 p.3:30 | 248699-014 V3-B p.141
 sdm-form:brp:brp.indwh.ih:B7:2	v3 p.3:32
 sdm-form:brp:brp.ipwh.ih:B6:1	v3 p.3:32
 sdm-form:brp:brp.ret.indwh.ih:B7:3	v3 p.3:32
@@ -141,31 +140,31 @@ sdm-form:getf:getf.d:M19:2	v3 p.3:143
 sdm-form:getf:getf.exp:M19:3	v3 p.3:143
 sdm-form:getf:getf.s:M19:1	v3 p.3:143
 sdm-form:getf:getf.sig:M19:4	v3 p.3:143
-sdm-form:hint:hint.b:B9:3	v3 p.3:145
-sdm-form:hint:hint.f:F16:5	v3 p.3:145
-sdm-form:hint:hint.i:I18:2	v3 p.3:145
+sdm-form:hint:hint.b:B9:3	v3 p.3:145 | 248699-014 V3-D p.147
+sdm-form:hint:hint.f:F16:5	v3 p.3:145 | 248699-014 V3-D p.147
+sdm-form:hint:hint.i:I18:2	v3 p.3:145 | 248699-014 V3-D p.147
 sdm-form:hint:hint.m:M48:4	v3 p.3:145
 sdm-form:hint:hint.m:M49:4	248699-014 p.147
-sdm-form:hint:hint.x:X5:6	v3 p.3:145
-sdm-form:hint:hint:pseudo-op:1	v3 p.3:145
+sdm-form:hint:hint.x:X5:6	v3 p.3:145 | 248699-014 V3-D p.147
+sdm-form:hint:hint:pseudo-op:1	v3 p.3:145 | 248699-014 V3-D p.147
 sdm-form:invala:invala.e:M26:2	v3 p.3:146
 sdm-form:invala:invala.e:M27:3	v3 p.3:146
 sdm-form:invala:invala:M24:1	v3 p.3:146
-sdm-form:itc:itc.d:M41:2	v3 p.3:147
-sdm-form:itc:itc.i:M41:1	v3 p.3:147
-sdm-form:itr:itr.d:M42:2	v3 p.3:149
-sdm-form:itr:itr.i:M42:1	v3 p.3:149
+sdm-form:itc:itc.d:M41:2	v3 p.3:147 | 248699-014 V3-E p.149
+sdm-form:itc:itc.i:M41:1	v3 p.3:147 | 248699-014 V3-E p.149
+sdm-form:itr:itr.d:M42:2	v3 p.3:149 | 248699-014 V3-F p.151
+sdm-form:itr:itr.i:M42:1	v3 p.3:149 | 248699-014 V3-F p.151
 sdm-form:ld:ld16.acq.ldhint:M2:5	v3 p.3:151
 sdm-form:ld:ld16.acq.ldhintx:M1:5	248699-014 p.153
 sdm-form:ld:ld16.ldhint:M2:4	v3 p.3:151
 sdm-form:ld:ld16.ldhintx:M1:4	248699-014 p.153
 sdm-form:ld:ld8.fill.ldhint:M2:6	v3 p.3:151
-sdm-form:ld:ld8.fill.ldhint:M2:7	v3 p.3:151
-sdm-form:ld:ld8.fill.ldhint:M3:8	v3 p.3:151
+sdm-form:ld:ld8.fill.ldhint:M2:7	v3 p.3:151 | 248699-014 V3-G p.153
+sdm-form:ld:ld8.fill.ldhint:M3:8	v3 p.3:151 | 248699-014 V3-G p.153
 sdm-form:ld:ld8.fill.ldhintx:M1:6	248699-014 p.153
 sdm-form:ld:ldsz.ldtype.ldhint:M2:1	v3 p.3:151
-sdm-form:ld:ldsz.ldtype.ldhint:M2:2	v3 p.3:151
-sdm-form:ld:ldsz.ldtype.ldhint:M3:3	v3 p.3:151
+sdm-form:ld:ldsz.ldtype.ldhint:M2:2	v3 p.3:151 | 248699-014 V3-G p.153
+sdm-form:ld:ldsz.ldtype.ldhint:M3:3	v3 p.3:151 | 248699-014 V3-G p.153
 sdm-form:ld:ldsz.ldtype.ldhintx:M1:1	248699-014 p.153
 sdm-form:ldf:ldf.fill.ldhint:M7:8	v3 p.3:157
 sdm-form:ldf:ldf.fill.ldhint:M8:9	v3 p.3:157
@@ -224,8 +223,8 @@ sdm-form:mov-dahr:mov:M50:1	248699-014 p.145
 sdm-form:mov-fr:mov:pseudo-op:1	v3 p.3:177
 sdm-form:mov-gr:mov:pseudo-op:1	v3 p.3:178
 sdm-form:mov-imm:mov:pseudo-op:1	v3 p.3:179
-sdm-form:mov-indirect:mov:M42:2	v3 p.3:180
-sdm-form:mov-indirect:mov:M43:1	v3 p.3:180
+sdm-form:mov-indirect:mov:M42:2	v3 p.3:180 | 248699-014 V3-I p.163
+sdm-form:mov-indirect:mov:M43:1	v3 p.3:180 | 248699-014 V3-I p.163
 sdm-form:mov-ip:mov:I25:1	v3 p.3:183
 sdm-form:mov-pr:mov:I23:2	v3 p.3:184
 sdm-form:mov-pr:mov:I24:3	v3 p.3:184
@@ -335,10 +334,10 @@ sdm-form:srlz:srlz.i:M24:1	v3 p.3:249
 sdm-form:ssm:ssm:M44:1	v3 p.3:250
 sdm-form:st:st16.sttype.sthint:M6:3	v3 p.3:251
 sdm-form:st:st16.sttype.sthintx:M4:3	248699-014 p.167
-sdm-form:st:st8.spill.sthint:M5:5	v3 p.3:251
+sdm-form:st:st8.spill.sthint:M5:5	v3 p.3:251 | 248699-014 V3-J p.167
 sdm-form:st:st8.spill.sthint:M6:4	v3 p.3:251
 sdm-form:st:st8.spill.sthintx:M4:4	248699-014 p.167
-sdm-form:st:stsz.sttype.sthint:M5:2	v3 p.3:251
+sdm-form:st:stsz.sttype.sthint:M5:2	v3 p.3:251 | 248699-014 V3-J p.167
 sdm-form:st:stsz.sttype.sthint:M6:1	v3 p.3:251
 sdm-form:st:stsz.sttype.sthintx:M4:1	248699-014 p.167
 sdm-form:stf:stf.spill.sthint:M10:6	v3 p.3:254
@@ -419,7 +418,7 @@ sdm-ia32:CMPSW	v4 4:71, 4:72, 4:73
 sdm-ia32:CMPXCHG	v4 4:74, 4:75
 sdm-ia32:CMPXCHG8B	v4 4:76, 4:77
 sdm-ia32:COMISS	v4 4:496, 4:497
-sdm-ia32:CPUID	v4 4:78, 4:80, 4:83, 4:84
+sdm-ia32:CPUID	v4 4:78, 4:80, 4:83, 4:84 | 248699-014 V4-A pp.289–295 [PDF pp.291–297]
 sdm-ia32:CVTPI2PS	v4 4:498, 4:499
 sdm-ia32:CVTPS2PI	v4 4:500, 4:501
 sdm-ia32:CVTSI2SS	v4 4:502
@@ -741,9 +740,9 @@ sdm-native:addp4	v3 p.3:15
 sdm-native:alloc	v3 p.3:16
 sdm-native:and	v3 p.3:18
 sdm-native:andcm	v3 p.3:19
-sdm-native:br	v3 p.3:20
+sdm-native:br	v3 p.3:20 | 248699-014 V3-A pp.131–139
 sdm-native:break	v3 p.3:29
-sdm-native:brl	v3 p.3:30
+sdm-native:brl	v3 p.3:30 | 248699-014 V3-B pp.141–143
 sdm-native:brp	v3 p.3:32
 sdm-native:bsw	v3 p.3:34
 sdm-native:chk	v3 p.3:35
@@ -814,14 +813,14 @@ sdm-native:fsxt	v3 p.3:139
 sdm-native:fwb	v3 p.3:141
 sdm-native:fxor	v3 p.3:142
 sdm-native:getf	v3 p.3:143
-sdm-native:hint	v3 p.3:145
+sdm-native:hint	v3 p.3:145 | 248699-014 V3-D pp.147–148
 sdm-native:invala	v3 p.3:146
-sdm-native:itc	v3 p.3:147
-sdm-native:itr	v3 p.3:149
-sdm-native:ld	v3 p.3:151
+sdm-native:itc	v3 p.3:147 | 248699-014 V3-E pp.149–150
+sdm-native:itr	v3 p.3:149 | 248699-014 V3-F pp.151–152
+sdm-native:ld	v3 p.3:151 | 248699-014 V3-G pp.153–158
 sdm-native:ldf	v3 p.3:157
 sdm-native:ldfp	v3 p.3:161
-sdm-native:lfetch	v3 p.3:164
+sdm-native:lfetch	v3 p.3:164 | 248699-014 V3-H pp.159–161
 sdm-native:loadrs	v3 p.3:167
 sdm-native:mf	v3 p.3:168
 sdm-native:mix	v3 p.3:169
@@ -832,7 +831,7 @@ sdm-native:mov-dahr	248699-014 p.145
 sdm-native:mov-fr	v3 p.3:177
 sdm-native:mov-gr	v3 p.3:178
 sdm-native:mov-imm	v3 p.3:179
-sdm-native:mov-indirect	v3 p.3:180
+sdm-native:mov-indirect	v3 p.3:180 | 248699-014 V3-I pp.163–165
 sdm-native:mov-ip	v3 p.3:183
 sdm-native:mov-pr	v3 p.3:184
 sdm-native:mov-psr	v3 p.3:185
@@ -875,7 +874,7 @@ sdm-native:shr	v3 p.3:247
 sdm-native:shrp	v3 p.3:248
 sdm-native:srlz	v3 p.3:249
 sdm-native:ssm	v3 p.3:250
-sdm-native:st	v3 p.3:251
+sdm-native:st	v3 p.3:251 | 248699-014 V3-J pp.167–169
 sdm-native:stf	v3 p.3:254
 sdm-native:sub	v3 p.3:256
 sdm-native:sum	v3 p.3:257
@@ -895,7 +894,7 @@ sdm-native:xma	v3 p.3:276
 sdm-native:xmpy	v3 p.3:278
 sdm-native:xor	v3 p.3:279
 sdm-native:zxt	v3 p.3:280
-sdm-pal:PAL_BRAND_INFO	v2 Table 11-50, index 274
+sdm-pal:PAL_BRAND_INFO	v2 Table 11-50, index 274 | 248699-014 V2-N pp.65–66
 sdm-pal:PAL_BUS_GET_FEATURES	v2 Table 11-50, index 9
 sdm-pal:PAL_BUS_SET_FEATURES	v2 Table 11-50, index 10
 sdm-pal:PAL_CACHE_FLUSH	v2 Table 11-49, index 1
@@ -913,52 +912,52 @@ sdm-pal:PAL_DEBUG_INFO	v2 Table 11-50, index 11
 sdm-pal:PAL_FIXED_ADDR	v2 Table 11-50, index 12
 sdm-pal:PAL_FREQ_BASE	v2 Table 11-50, index 13
 sdm-pal:PAL_FREQ_RATIOS	v2 Table 11-50, index 14
-sdm-pal:PAL_GET_HW_POLICY	v2 Table 11-50, index 48
+sdm-pal:PAL_GET_HW_POLICY	v2 Table 11-50, index 48 | 248699-014 V2-W pp.103–106
 sdm-pal:PAL_GET_PSTATE	v2 Table 11-52, index 262
 sdm-pal:PAL_HALT	v2 Table 11-52, index 28
-sdm-pal:PAL_HALT_INFO	v2 Table 11-52, index 257
+sdm-pal:PAL_HALT_INFO	v2 Table 11-52, index 257 | 248699-014 V2-O pp.67–68
 sdm-pal:PAL_HALT_LIGHT	v2 Table 11-52, index 29
 sdm-pal:PAL_LOGICAL_TO_PHYSICAL	v2 Table 11-50, index 42
 sdm-pal:PAL_MC_CLEAR_LOG	v2 Table 11-51, index 21
 sdm-pal:PAL_MC_DRAIN	v2 Table 11-51, index 22
-sdm-pal:PAL_MC_DYNAMIC_STATE	v2 Table 11-51, index 24
-sdm-pal:PAL_MC_ERROR_INFO	v2 Table 11-51, index 25
-sdm-pal:PAL_MC_ERROR_INJECT	v2 Table 11-51, index 276
+sdm-pal:PAL_MC_DYNAMIC_STATE	v2 Table 11-51, index 24 | 248699-014 V2-P p.69
+sdm-pal:PAL_MC_ERROR_INFO	v2 Table 11-51, index 25 | 248699-014 V2-Q pp.71–92
+sdm-pal:PAL_MC_ERROR_INJECT	v2 Table 11-51, index 276 | 248699-014 V2-Q pp.71–92
 sdm-pal:PAL_MC_EXPECTED	v2 Table 11-51, index 23
 sdm-pal:PAL_MC_HW_TRACKING	v2 Table 11-51, index 51
 sdm-pal:PAL_MC_REGISTER_MEM	v2 Table 11-51, index 27
 sdm-pal:PAL_MC_RESUME	v2 Table 11-51, index 26
 sdm-pal:PAL_MEMORY_BUFFER	v2 Table 11-54, index 277
 sdm-pal:PAL_MEM_ATTRIB	v2 Table 11-49, index 5
-sdm-pal:PAL_PERF_MON_INFO	v2 Table 11-50, index 15
-sdm-pal:PAL_PLATFORM_ADDR	v2 Table 11-50, index 16
+sdm-pal:PAL_PERF_MON_INFO	v2 Table 11-50, index 15 | 248699-014 V2-R pp.93–94
+sdm-pal:PAL_PLATFORM_ADDR	v2 Table 11-50, index 16 | 248699-014 V2-U pp.99–100
 sdm-pal:PAL_PMI_ENTRYPOINT	v2 Table 11-54, index 32
 sdm-pal:PAL_PREFETCH_VISIBILITY	v2 Table 11-49, index 41
-sdm-pal:PAL_PROC_GET_FEATURES	v2 Table 11-50, index 17
-sdm-pal:PAL_PROC_SET_FEATURES	v2 Table 11-50, index 18
-sdm-pal:PAL_PSTATE_INFO	v2 Table 11-52, index 44
+sdm-pal:PAL_PROC_GET_FEATURES	v2 Table 11-50, index 17 | 248699-014 V2-CC pp.121–125
+sdm-pal:PAL_PROC_SET_FEATURES	v2 Table 11-50, index 18 | 248699-014 V2-CC pp.121–125
+sdm-pal:PAL_PSTATE_INFO	v2 Table 11-52, index 44 | 248699-014 V2-V pp.101–102
 sdm-pal:PAL_PTCE_INFO	v2 Table 11-49, index 6
 sdm-pal:PAL_REGISTER_INFO	v2 Table 11-50, index 39
 sdm-pal:PAL_RSE_INFO	v2 Table 11-50, index 19
-sdm-pal:PAL_SET_HW_POLICY	v2 Table 11-50, index 49
+sdm-pal:PAL_SET_HW_POLICY	v2 Table 11-50, index 49 | 248699-014 V2-W pp.103–106
 sdm-pal:PAL_SET_PSTATE	v2 Table 11-52, index 263
 sdm-pal:PAL_SHUTDOWN	v2 Table 11-52, index 45
 sdm-pal:PAL_TEST_INFO	v2 Table 11-53, index 37
-sdm-pal:PAL_TEST_PROC	v2 Table 11-53, index 258
+sdm-pal:PAL_TEST_PROC	v2 Table 11-53, index 258 | 248699-014 V2-X pp.107–109
 sdm-pal:PAL_VERSION	v2 Table 11-50, index 20
 sdm-pal:PAL_VM_INFO	v2 Table 11-49, index 7
 sdm-pal:PAL_VM_PAGE_SIZE	v2 Table 11-49, index 34
 sdm-pal:PAL_VM_SUMMARY	v2 Table 11-49, index 8
-sdm-pal:PAL_VM_TR_READ	v2 Table 11-49, index 261
+sdm-pal:PAL_VM_TR_READ	v2 Table 11-49, index 261 | 248699-014 V2-Y pp.111–112
 sdm-pal:PAL_VP_CREATE	v2 Table 11-55, index 265
 sdm-pal:PAL_VP_ENV_INFO	v2 Table 11-55, index 266
 sdm-pal:PAL_VP_EXIT_ENV	v2 Table 11-55, index 267
-sdm-pal:PAL_VP_INFO	v2 Table 11-55, index 50
-sdm-pal:PAL_VP_INIT_ENV	v2 Table 11-55, index 268
-sdm-pal:PAL_VP_REGISTER	v2 Table 11-55, index 269
-sdm-pal:PAL_VP_RESTORE	v2 Table 11-55, index 270
-sdm-pal:PAL_VP_SAVE	v2 Table 11-55, index 271
-sdm-pal:PAL_VP_TERMINATE	v2 Table 11-55, index 272
+sdm-pal:PAL_VP_INFO	v2 Table 11-55, index 50 | 248699-014 V2-S pp.95–96
+sdm-pal:PAL_VP_INIT_ENV	v2 Table 11-55, index 268 | 248699-014 V2-Z pp.113–115
+sdm-pal:PAL_VP_REGISTER	v2 Table 11-55, index 269 | 248699-014 V2-T pp.97–98
+sdm-pal:PAL_VP_RESTORE	v2 Table 11-55, index 270 | 248699-014 V2-AA p.117
+sdm-pal:PAL_VP_SAVE	v2 Table 11-55, index 271 | 248699-014 V2-BB pp.119–120
+sdm-pal:PAL_VP_TERMINATE	v2 Table 11-55, index 272 | 248699-014 V2-BB pp.119–120
 sdm-section:v1:2	v1 p.1:13
 sdm-section:v1:2.1	v1 p.1:13
 sdm-section:v1:2.10	v1 p.1:19
@@ -992,6 +991,20 @@ sdm-section:v1:3.1.5	v1 p.1:26
 sdm-section:v1:3.1.6	v1 p.1:27
 sdm-section:v1:3.1.7	v1 p.1:27
 sdm-section:v1:3.1.8	v1 p.1:28
+sdm-section:v1:3.1.8.1	v1 p.1:29
+sdm-section:v1:3.1.8.10	v1 p.1:31
+sdm-section:v1:3.1.8.11	v1 p.1:31 | 248699-014 V1-A p.13
+sdm-section:v1:3.1.8.12	v1 p.1:32
+sdm-section:v1:3.1.8.13	v1 p.1:33
+sdm-section:v1:3.1.8.14	v1 p.1:33
+sdm-section:v1:3.1.8.2	v1 p.1:29
+sdm-section:v1:3.1.8.3	v1 p.1:29
+sdm-section:v1:3.1.8.4	v1 p.1:30
+sdm-section:v1:3.1.8.5	v1 p.1:30
+sdm-section:v1:3.1.8.6	v1 p.1:30
+sdm-section:v1:3.1.8.7	v1 p.1:30
+sdm-section:v1:3.1.8.8	v1 p.1:31
+sdm-section:v1:3.1.8.9	v1 p.1:31
 sdm-section:v1:3.1.9	v1 p.1:33
 sdm-section:v1:3.2	v1 p.1:36
 sdm-section:v1:3.2.1	v1 p.1:36
@@ -1024,8 +1037,24 @@ sdm-section:v1:4.4.1	v1 p.1:58
 sdm-section:v1:4.4.2	v1 p.1:59
 sdm-section:v1:4.4.3	v1 p.1:59
 sdm-section:v1:4.4.4	v1 p.1:60
+sdm-section:v1:4.4.4.1	v1 p.1:60
+sdm-section:v1:4.4.4.2	v1 p.1:61
+sdm-section:v1:4.4.4.3	v1 p.1:61
+sdm-section:v1:4.4.4.4	v1 p.1:62
+sdm-section:v1:4.4.4.5	v1 p.1:62
+sdm-section:v1:4.4.4.6	v1 p.1:62
 sdm-section:v1:4.4.5	v1 p.1:63
+sdm-section:v1:4.4.5.1	v1 p.1:64
+sdm-section:v1:4.4.5.2	v1 p.1:64
+sdm-section:v1:4.4.5.3	v1 p.1:65
+sdm-section:v1:4.4.5.3.1	v1 p.1:65
+sdm-section:v1:4.4.5.3.2	v1 p.1:67
+sdm-section:v1:4.4.5.4	v1 p.1:68
+sdm-section:v1:4.4.5.5	v1 p.1:68
 sdm-section:v1:4.4.6	v1 p.1:69
+sdm-section:v1:4.4.6.1	v1 p.1:69 | 248699-014 V1-B p.15
+sdm-section:v1:4.4.6.2	v1 p.1:72 | 248699-014 V1-B p.18
+sdm-section:v1:4.4.6.3	248699-014 V1-B p.20
 sdm-section:v1:4.4.7	v1 p.1:73
 sdm-section:v1:4.5	v1 p.1:74
 sdm-section:v1:4.5.1	v1 p.1:75
@@ -1035,7 +1064,7 @@ sdm-section:v1:4.6	v1 p.1:79
 sdm-section:v1:4.6.1	v1 p.1:79
 sdm-section:v1:4.6.2	v1 p.1:81
 sdm-section:v1:4.6.3	v1 p.1:81
-sdm-section:v1:4.7	v1 p.1:82
+sdm-section:v1:4.7	v1 p.1:82 | 248699-014 V1-C p.25
 sdm-section:v1:4.8	v1 p.1:83
 sdm-section:v1:4.8.1	v1 p.1:83
 sdm-section:v1:4.8.2	v1 p.1:84
@@ -1055,6 +1084,9 @@ sdm-section:v1:5.3.5	v1 p.1:100
 sdm-section:v1:5.3.6	v1 p.1:101
 sdm-section:v1:5.4	v1 p.1:101
 sdm-section:v1:5.4.1	v1 p.1:101
+sdm-section:v1:5.4.1.1	v1 p.1:102
+sdm-section:v1:5.4.1.2	v1 p.1:102
+sdm-section:v1:5.4.1.3	v1 p.1:104
 sdm-section:v1:5.4.2	v1 p.1:105
 sdm-section:v1:5.4.3	v1 p.1:106
 sdm-section:v1:5.4.4	v1 p.1:107
@@ -1066,9 +1098,39 @@ sdm-section:v1:6	v1 p.1:109
 sdm-section:v1:6.1	v1 p.1:109
 sdm-section:v1:6.2	v1 p.1:109
 sdm-section:v1:6.2.1	v1 p.1:110
+sdm-section:v1:6.2.1.1	v1 p.1:110
+sdm-section:v1:6.2.1.2	v1 p.1:111
+sdm-section:v1:6.2.1.3	v1 p.1:111
+sdm-section:v1:6.2.1.3.1	v1 p.1:111
+sdm-section:v1:6.2.1.3.2	v1 p.1:112
+sdm-section:v1:6.2.1.4	v1 p.1:112
 sdm-section:v1:6.2.2	v1 p.1:113
+sdm-section:v1:6.2.2.1	v1 p.1:117
+sdm-section:v1:6.2.2.2	v1 p.1:117
+sdm-section:v1:6.2.2.3	v1 p.1:118
+sdm-section:v1:6.2.2.3.1	v1 p.1:119
+sdm-section:v1:6.2.2.3.2	v1 p.1:119
+sdm-section:v1:6.2.2.3.2.1	v1 p.1:121
+sdm-section:v1:6.2.2.3.2.2	v1 p.1:121
+sdm-section:v1:6.2.2.3.2.3	v1 p.1:121
+sdm-section:v1:6.2.2.3.3	v1 p.1:122
+sdm-section:v1:6.2.2.4	v1 p.1:123
+sdm-section:v1:6.2.2.5	v1 p.1:124
+sdm-section:v1:6.2.2.5.1	v1 p.1:125
+sdm-section:v1:6.2.2.5.2	v1 p.1:125
+sdm-section:v1:6.2.2.5.3	v1 p.1:126
+sdm-section:v1:6.2.2.5.4	v1 p.1:128
+sdm-section:v1:6.2.2.6	v1 p.1:129
+sdm-section:v1:6.2.2.7	v1 p.1:130
 sdm-section:v1:6.2.3	v1 p.1:130
+sdm-section:v1:6.2.3.1	v1 p.1:131
+sdm-section:v1:6.2.3.2	v1 p.1:131
+sdm-section:v1:6.2.3.3	v1 p.1:132
+sdm-section:v1:6.2.3.4	v1 p.1:132
 sdm-section:v1:6.2.4	v1 p.1:133
+sdm-section:v1:6.2.4.1	v1 p.1:133
+sdm-section:v1:6.2.4.2	v1 p.1:133
+sdm-section:v1:6.2.4.3	v1 p.1:134
 sdm-section:v2-p2:10	v2 Part II p.2:603
 sdm-section:v2-p2:10.1	v2 Part II p.2:603
 sdm-section:v2-p2:10.2	v2 Part II p.2:604
@@ -1100,23 +1162,44 @@ sdm-section:v2-p2:13.1.1	v2 Part II p.2:623
 sdm-section:v2-p2:13.1.2	v2 Part II p.2:625
 sdm-section:v2-p2:13.2	v2 Part II p.2:628
 sdm-section:v2-p2:13.2.1	v2 Part II p.2:628
+sdm-section:v2-p2:13.2.1.1	v2 Part II p.2:628
+sdm-section:v2-p2:13.2.1.2	v2 Part II p.2:629
+sdm-section:v2-p2:13.2.1.3	v2 Part II p.2:630
 sdm-section:v2-p2:13.2.2	v2 Part II p.2:630
 sdm-section:v2-p2:13.2.3	v2 Part II p.2:630
 sdm-section:v2-p2:13.2.4	v2 Part II p.2:631
 sdm-section:v2-p2:13.2.5	v2 Part II p.2:631
+sdm-section:v2-p2:13.2.5.1	v2 Part II p.2:631
 sdm-section:v2-p2:13.3	v2 Part II p.2:632
 sdm-section:v2-p2:13.3.1	v2 Part II p.2:632
+sdm-section:v2-p2:13.3.1.1	v2 Part II p.2:633
+sdm-section:v2-p2:13.3.1.2	v2 Part II p.2:634
+sdm-section:v2-p2:13.3.1.3	v2 Part II p.2:634
 sdm-section:v2-p2:13.3.2	v2 Part II p.2:635
-sdm-section:v2-p2:13.3.3	v2 Part II p.2:637
-sdm-section:v2-p2:13.3.4	v2 Part II p.2:637
+sdm-section:v2-p2:13.3.3	v2 Part II p.2:637 | 248699-014 V2-EE p.129
+sdm-section:v2-p2:13.3.4	v2 Part II p.2:637 | 248699-014 V2-DD p.127
 sdm-section:v2-p2:2	v2 Part II p.2:507
 sdm-section:v2-p2:2.1	v2 Part II p.2:507
 sdm-section:v2-p2:2.1.1	v2 Part II p.2:507
 sdm-section:v2-p2:2.1.2	v2 Part II p.2:508
 sdm-section:v2-p2:2.1.3	v2 Part II p.2:508
+sdm-section:v2-p2:2.1.3.1	v2 Part II p.2:509
+sdm-section:v2-p2:2.1.3.2	v2 Part II p.2:509
 sdm-section:v2-p2:2.1.4	v2 Part II p.2:510
 sdm-section:v2-p2:2.2	v2 Part II p.2:510
 sdm-section:v2-p2:2.2.1	v2 Part II p.2:511
+sdm-section:v2-p2:2.2.1.1	v2 Part II p.2:512
+sdm-section:v2-p2:2.2.1.10	v2 Part II p.2:520
+sdm-section:v2-p2:2.2.1.11	v2 Part II p.2:522
+sdm-section:v2-p2:2.2.1.12	v2 Part II p.2:523
+sdm-section:v2-p2:2.2.1.2	v2 Part II p.2:512
+sdm-section:v2-p2:2.2.1.3	v2 Part II p.2:513
+sdm-section:v2-p2:2.2.1.4	v2 Part II p.2:513
+sdm-section:v2-p2:2.2.1.5	v2 Part II p.2:514
+sdm-section:v2-p2:2.2.1.6	v2 Part II p.2:515
+sdm-section:v2-p2:2.2.1.7	v2 Part II p.2:516
+sdm-section:v2-p2:2.2.1.8	v2 Part II p.2:518
+sdm-section:v2-p2:2.2.1.9	v2 Part II p.2:519
 sdm-section:v2-p2:2.2.2	v2 Part II p.2:524
 sdm-section:v2-p2:2.2.3	v2 Part II p.2:525
 sdm-section:v2-p2:2.3	v2 Part II p.2:526
@@ -1157,14 +1240,29 @@ sdm-section:v2-p2:4.4.2	v2 Part II p.2:556
 sdm-section:v2-p2:4.4.3	v2 Part II p.2:556
 sdm-section:v2-p2:4.5	v2 Part II p.2:557
 sdm-section:v2-p2:4.5.1	v2 Part II p.2:557
+sdm-section:v2-p2:4.5.1.1	v2 Part II p.2:557
+sdm-section:v2-p2:4.5.1.2	v2 Part II p.2:558
 sdm-section:v2-p2:4.5.2	v2 Part II p.2:558
+sdm-section:v2-p2:4.5.2.1	v2 Part II p.2:558
+sdm-section:v2-p2:4.5.2.2	v2 Part II p.2:558
 sdm-section:v2-p2:5	v2 Part II p.2:561
 sdm-section:v2-p2:5.1	v2 Part II p.2:561
 sdm-section:v2-p2:5.1.1	v2 Part II p.2:561
+sdm-section:v2-p2:5.1.1.1	v2 Part II p.2:562
+sdm-section:v2-p2:5.1.1.2	v2 Part II p.2:562
+sdm-section:v2-p2:5.1.1.3	v2 Part II p.2:563
 sdm-section:v2-p2:5.1.2	v2 Part II p.2:564
+sdm-section:v2-p2:5.1.2.1	v2 Part II p.2:565
 sdm-section:v2-p2:5.2	v2 Part II p.2:565
 sdm-section:v2-p2:5.2.1	v2 Part II p.2:566
+sdm-section:v2-p2:5.2.1.1	v2 Part II p.2:566 | 248699-014 V2-B p.29
+sdm-section:v2-p2:5.2.1.2	v2 Part II p.2:567
 sdm-section:v2-p2:5.2.2	v2 Part II p.2:567
+sdm-section:v2-p2:5.2.2.1	v2 Part II p.2:568 | 248699-014 V2-B p.29
+sdm-section:v2-p2:5.2.2.2	v2 Part II p.2:568
+sdm-section:v2-p2:5.2.2.2.1	v2 Part II p.2:568
+sdm-section:v2-p2:5.2.2.2.2	v2 Part II p.2:569
+sdm-section:v2-p2:5.2.2.2.3	v2 Part II p.2:570
 sdm-section:v2-p2:5.3	v2 Part II p.2:571
 sdm-section:v2-p2:5.3.1	v2 Part II p.2:572
 sdm-section:v2-p2:5.3.2	v2 Part II p.2:573
@@ -1195,7 +1293,16 @@ sdm-section:v2-p2:7.4	v2 Part II p.2:585
 sdm-section:v2-p2:8	v2 Part II p.2:587
 sdm-section:v2-p2:8.1	v2 Part II p.2:587
 sdm-section:v2-p2:8.1.1	v2 Part II p.2:587
+sdm-section:v2-p2:8.1.1.1	v2 Part II p.2:588
+sdm-section:v2-p2:8.1.1.2	v2 Part II p.2:588
+sdm-section:v2-p2:8.1.1.3	v2 Part II p.2:590
 sdm-section:v2-p2:8.1.2	v2 Part II p.2:590
+sdm-section:v2-p2:8.1.2.1	v2 Part II p.2:591
+sdm-section:v2-p2:8.1.2.2	v2 Part II p.2:591
+sdm-section:v2-p2:8.1.2.3	v2 Part II p.2:592
+sdm-section:v2-p2:8.1.2.4	v2 Part II p.2:592
+sdm-section:v2-p2:8.1.2.5	v2 Part II p.2:592
+sdm-section:v2-p2:8.1.2.6	v2 Part II p.2:593
 sdm-section:v2-p2:8.2	v2 Part II p.2:593
 sdm-section:v2-p2:9	v2 Part II p.2:595
 sdm-section:v2-p2:9.1	v2 Part II p.2:596
@@ -1203,12 +1310,15 @@ sdm-section:v2-p2:9.1.1	v2 Part II p.2:596
 sdm-section:v2-p2:9.1.2	v2 Part II p.2:596
 sdm-section:v2-p2:9.1.3	v2 Part II p.2:597
 sdm-section:v2-p2:9.1.4	v2 Part II p.2:597
+sdm-section:v2-p2:9.1.4.1	v2 Part II p.2:597
+sdm-section:v2-p2:9.1.4.2	v2 Part II p.2:598
 sdm-section:v2-p2:9.2	v2 Part II p.2:599
 sdm-section:v2-p2:9.3	v2 Part II p.2:600
 sdm-section:v2-p2:9.3.1	v2 Part II p.2:600
 sdm-section:v2-p2:9.3.2	v2 Part II p.2:600
 sdm-section:v2-p2:9.3.3	v2 Part II p.2:601
 sdm-section:v2-p2:9.3.4	v2 Part II p.2:601
+sdm-section:v2:10	v2 p.2:239
 sdm-section:v2:10.1	v2 p.2:239
 sdm-section:v2:10.10	v2 p.2:277
 sdm-section:v2:10.10.1	v2 p.2:278
@@ -1216,7 +1326,14 @@ sdm-section:v2:10.2	v2 p.2:239
 sdm-section:v2:10.3	v2 p.2:241
 sdm-section:v2:10.3.1	v2 p.2:243
 sdm-section:v2:10.3.2	v2 p.2:243
+sdm-section:v2:10.3.2.1	v2 p.2:243
 sdm-section:v2:10.3.3	v2 p.2:246
+sdm-section:v2:10.3.3.1	v2 p.2:246
+sdm-section:v2:10.3.3.2	v2 p.2:251
+sdm-section:v2:10.3.3.3	v2 p.2:252
+sdm-section:v2:10.3.3.4	v2 p.2:252
+sdm-section:v2:10.3.3.5	v2 p.2:252
+sdm-section:v2:10.3.3.6	v2 p.2:252
 sdm-section:v2:10.4	v2 p.2:252
 sdm-section:v2:10.4.1	v2 p.2:253
 sdm-section:v2:10.4.2	v2 p.2:253
@@ -1224,6 +1341,9 @@ sdm-section:v2:10.5	v2 p.2:253
 sdm-section:v2:10.6	v2 p.2:259
 sdm-section:v2:10.6.1	v2 p.2:260
 sdm-section:v2:10.6.10	v2 p.2:265
+sdm-section:v2:10.6.10.1	v2 p.2:267
+sdm-section:v2:10.6.10.1.1	v2 p.2:267
+sdm-section:v2:10.6.10.1.2	v2 p.2:267
 sdm-section:v2:10.6.2	v2 p.2:261
 sdm-section:v2:10.6.3	v2 p.2:261
 sdm-section:v2:10.6.4	v2 p.2:262
@@ -1235,6 +1355,7 @@ sdm-section:v2:10.6.9	v2 p.2:264
 sdm-section:v2:10.7	v2 p.2:267
 sdm-section:v2:10.7.1	v2 p.2:268
 sdm-section:v2:10.7.2	v2 p.2:270
+sdm-section:v2:10.7.2.1	v2 p.2:271
 sdm-section:v2:10.7.3	v2 p.2:271
 sdm-section:v2:10.7.4	v2 p.2:272
 sdm-section:v2:10.8	v2 p.2:273
@@ -1251,9 +1372,25 @@ sdm-section:v2:11.1.3	v2 p.2:282
 sdm-section:v2:11.1.4	v2 p.2:282
 sdm-section:v2:11.1.5	v2 p.2:283
 sdm-section:v2:11.1.6	v2 p.2:283
-sdm-section:v2:11.10	v2 p.2:353
-sdm-section:v2:11.10.1	v2 p.2:354
+sdm-section:v2:11.10	v2 p.2:353 | 248699-014 V2-M p.61
+sdm-section:v2:11.10.1	v2 p.2:354 | 248699-014 V2-U pp.99–100
 sdm-section:v2:11.10.2	v2 p.2:358
+sdm-section:v2:11.10.2.1	v2 p.2:358
+sdm-section:v2:11.10.2.1.1	v2 p.2:358 | 248699-014 V2-M p.62
+sdm-section:v2:11.10.2.1.2	v2 p.2:358
+sdm-section:v2:11.10.2.1.3	v2 p.2:359
+sdm-section:v2:11.10.2.1.4	v2 p.2:359
+sdm-section:v2:11.10.2.2	v2 p.2:359
+sdm-section:v2:11.10.2.2.1	v2 p.2:360
+sdm-section:v2:11.10.2.2.2	v2 p.2:361
+sdm-section:v2:11.10.2.2.3	v2 p.2:362
+sdm-section:v2:11.10.2.2.4	v2 p.2:363
+sdm-section:v2:11.10.2.2.5	v2 p.2:363
+sdm-section:v2:11.10.2.2.6	v2 p.2:363 | 248699-014 V2-M p.62
+sdm-section:v2:11.10.2.2.7	v2 p.2:363
+sdm-section:v2:11.10.2.3	v2 p.2:364 | 248699-014 V2-M p.62
+sdm-section:v2:11.10.2.4	v2 p.2:364 | 248699-014 V2-M p.62
+sdm-section:v2:11.10.2.5	248699-014 V2-M p.62
 sdm-section:v2:11.10.3	v2 p.2:365
 sdm-section:v2:11.11	v2 p.2:486
 sdm-section:v2:11.11.1	v2 p.2:486
@@ -1261,25 +1398,70 @@ sdm-section:v2:11.11.2	v2 p.2:488
 sdm-section:v2:11.2	v2 p.2:289
 sdm-section:v2:11.2.1	v2 p.2:289
 sdm-section:v2:11.2.2	v2 p.2:289
+sdm-section:v2:11.2.2.1	v2 p.2:291
+sdm-section:v2:11.2.2.2	v2 p.2:293
+sdm-section:v2:11.2.2.3	v2 p.2:293
 sdm-section:v2:11.2.3	v2 p.2:295
 sdm-section:v2:11.3	v2 p.2:296
 sdm-section:v2:11.3.1	v2 p.2:296
+sdm-section:v2:11.3.1.1	v2 p.2:297
 sdm-section:v2:11.3.2	v2 p.2:297
+sdm-section:v2:11.3.2.1	v2 p.2:299 | 248699-014 V2-K pp.53–57
+sdm-section:v2:11.3.2.1.1	v2 p.2:301
+sdm-section:v2:11.3.2.2	v2 p.2:301
+sdm-section:v2:11.3.2.3	v2 p.2:302
+sdm-section:v2:11.3.2.4	v2 p.2:302
+sdm-section:v2:11.3.2.5	v2 p.2:305
 sdm-section:v2:11.3.3	v2 p.2:305
 sdm-section:v2:11.4	v2 p.2:306
 sdm-section:v2:11.4.1	v2 p.2:306
 sdm-section:v2:11.4.2	v2 p.2:306
+sdm-section:v2:11.4.2.1	v2 p.2:308 | 248699-014 V2-H pp.45–46 | 248699-014 V2-K pp.53–57
+sdm-section:v2:11.4.2.2	v2 p.2:310
 sdm-section:v2:11.5	v2 p.2:310
 sdm-section:v2:11.5.1	v2 p.2:310
-sdm-section:v2:11.5.2	v2 p.2:312
+sdm-section:v2:11.5.2	v2 p.2:312 | 248699-014 V2-H p.45
 sdm-section:v2:11.5.3	v2 p.2:313
 sdm-section:v2:11.6	v2 p.2:313
 sdm-section:v2:11.6.1	v2 p.2:315
+sdm-section:v2:11.6.1.1	v2 p.2:317
+sdm-section:v2:11.6.1.2	v2 p.2:319
+sdm-section:v2:11.6.1.3	v2 p.2:319 | 248699-014 V2-I p.47
+sdm-section:v2:11.6.1.4	v2 p.2:322
+sdm-section:v2:11.6.1.5	v2 p.2:323 | 248699-014 V2-J p.51
 sdm-section:v2:11.7	v2 p.2:324
-sdm-section:v2:11.7.1	v2 p.2:325
+sdm-section:v2:11.7.1	v2 p.2:325 | 248699-014 V2-K pp.53–57
+sdm-section:v2:11.7.1.1	v2 p.2:329
 sdm-section:v2:11.7.2	v2 p.2:331
 sdm-section:v2:11.7.3	v2 p.2:332
+sdm-section:v2:11.7.3.1	v2 p.2:333
 sdm-section:v2:11.7.4	v2 p.2:335
+sdm-section:v2:11.7.4.1	v2 p.2:336
+sdm-section:v2:11.7.4.1.1	v2 p.2:336
+sdm-section:v2:11.7.4.1.2	v2 p.2:337
+sdm-section:v2:11.7.4.1.3	v2 p.2:337 | 248699-014 V2-L p.59
+sdm-section:v2:11.7.4.2	v2 p.2:337
+sdm-section:v2:11.7.4.2.1	v2 p.2:338
+sdm-section:v2:11.7.4.2.10	v2 p.2:345
+sdm-section:v2:11.7.4.2.2	v2 p.2:340
+sdm-section:v2:11.7.4.2.3	v2 p.2:341
+sdm-section:v2:11.7.4.2.4	v2 p.2:341
+sdm-section:v2:11.7.4.2.5	v2 p.2:342
+sdm-section:v2:11.7.4.2.6	v2 p.2:343
+sdm-section:v2:11.7.4.2.7	v2 p.2:343
+sdm-section:v2:11.7.4.2.8	v2 p.2:344
+sdm-section:v2:11.7.4.2.9	v2 p.2:345
+sdm-section:v2:11.7.4.3	v2 p.2:346
+sdm-section:v2:11.7.4.3.1	v2 p.2:347
+sdm-section:v2:11.7.4.3.2	v2 p.2:347
+sdm-section:v2:11.7.4.3.3	v2 p.2:347
+sdm-section:v2:11.7.4.3.4	v2 p.2:348
+sdm-section:v2:11.7.4.3.5	v2 p.2:348 | 248699-014 V2-L p.59
+sdm-section:v2:11.7.4.3.6	v2 p.2:348
+sdm-section:v2:11.7.4.3.7	v2 p.2:348
+sdm-section:v2:11.7.4.4	v2 p.2:349
+sdm-section:v2:11.7.4.4.1	v2 p.2:349
+sdm-section:v2:11.7.4.5	v2 p.2:349
 sdm-section:v2:11.8	v2 p.2:350
 sdm-section:v2:11.9	v2 p.2:352
 sdm-section:v2:2	v2 p.2:13
@@ -1296,19 +1478,48 @@ sdm-section:v2:3.3.1	v2 p.2:20
 sdm-section:v2:3.3.2	v2 p.2:23
 sdm-section:v2:3.3.3	v2 p.2:29
 sdm-section:v2:3.3.4	v2 p.2:31
+sdm-section:v2:3.3.4.1	v2 p.2:31
+sdm-section:v2:3.3.4.2	v2 p.2:32
+sdm-section:v2:3.3.4.3	v2 p.2:33
+sdm-section:v2:3.3.4.4	v2 p.2:34
+sdm-section:v2:3.3.4.5	v2 p.2:35
+sdm-section:v2:3.3.4.6	v2 p.2:35
 sdm-section:v2:3.3.5	v2 p.2:36
+sdm-section:v2:3.3.5.1	v2 p.2:36
+sdm-section:v2:3.3.5.10	v2 p.2:42
+sdm-section:v2:3.3.5.2	v2 p.2:36
+sdm-section:v2:3.3.5.3	v2 p.2:37
+sdm-section:v2:3.3.5.4	v2 p.2:38
+sdm-section:v2:3.3.5.5	v2 p.2:39
+sdm-section:v2:3.3.5.6	v2 p.2:40
+sdm-section:v2:3.3.5.7	v2 p.2:41
+sdm-section:v2:3.3.5.8	v2 p.2:41
+sdm-section:v2:3.3.5.9	v2 p.2:41
 sdm-section:v2:3.3.6	v2 p.2:42
 sdm-section:v2:3.3.7	v2 p.2:42
 sdm-section:v2:3.4	v2 p.2:44
 sdm-section:v2:4	v2 p.2:45
 sdm-section:v2:4.1	v2 p.2:45
 sdm-section:v2:4.1.1	v2 p.2:47
+sdm-section:v2:4.1.1.1	v2 p.2:48
+sdm-section:v2:4.1.1.2	v2 p.2:49 | 248699-014 V2-A p.27
+sdm-section:v2:4.1.1.3	v2 p.2:50
+sdm-section:v2:4.1.1.4	v2 p.2:51 | 248699-014 V2-C p.31
+sdm-section:v2:4.1.1.5	v2 p.2:53 | 248699-014 V2-D p.33
+sdm-section:v2:4.1.1.6	v2 p.2:56
+sdm-section:v2:4.1.1.7	v2 p.2:57
 sdm-section:v2:4.1.10	v2 p.2:72
 sdm-section:v2:4.1.2	v2 p.2:58
 sdm-section:v2:4.1.3	v2 p.2:59
 sdm-section:v2:4.1.4	v2 p.2:60
 sdm-section:v2:4.1.5	v2 p.2:61
+sdm-section:v2:4.1.5.1	v2 p.2:62
+sdm-section:v2:4.1.5.2	v2 p.2:62
+sdm-section:v2:4.1.5.3	v2 p.2:63
+sdm-section:v2:4.1.5.4	v2 p.2:64
 sdm-section:v2:4.1.6	v2 p.2:65
+sdm-section:v2:4.1.6.1	v2 p.2:65
+sdm-section:v2:4.1.6.2	v2 p.2:66
 sdm-section:v2:4.1.7	v2 p.2:67
 sdm-section:v2:4.1.8	v2 p.2:69
 sdm-section:v2:4.1.9	v2 p.2:71
@@ -1321,11 +1532,15 @@ sdm-section:v2:4.4	v2 p.2:75
 sdm-section:v2:4.4.1	v2 p.2:75
 sdm-section:v2:4.4.10	v2 p.2:87
 sdm-section:v2:4.4.11	v2 p.2:88
+sdm-section:v2:4.4.11.1	v2 p.2:88
+sdm-section:v2:4.4.11.2	v2 p.2:90
+sdm-section:v2:4.4.11.3	v2 p.2:91
 sdm-section:v2:4.4.2	v2 p.2:76
 sdm-section:v2:4.4.3	v2 p.2:77
 sdm-section:v2:4.4.4	v2 p.2:78
 sdm-section:v2:4.4.5	v2 p.2:78
 sdm-section:v2:4.4.6	v2 p.2:79
+sdm-section:v2:4.4.6.1	v2 p.2:81
 sdm-section:v2:4.4.7	v2 p.2:82
 sdm-section:v2:4.4.8	v2 p.2:86
 sdm-section:v2:4.4.9	v2 p.2:86
@@ -1347,8 +1562,24 @@ sdm-section:v2:5.7	v2 p.2:113
 sdm-section:v2:5.8	v2 p.2:114
 sdm-section:v2:5.8.1	v2 p.2:118
 sdm-section:v2:5.8.2	v2 p.2:119
+sdm-section:v2:5.8.2.1	v2 p.2:120
+sdm-section:v2:5.8.2.2	v2 p.2:120
+sdm-section:v2:5.8.2.3	v2 p.2:121
 sdm-section:v2:5.8.3	v2 p.2:121
+sdm-section:v2:5.8.3.1	v2 p.2:122
+sdm-section:v2:5.8.3.2	v2 p.2:123
+sdm-section:v2:5.8.3.3	v2 p.2:123
+sdm-section:v2:5.8.3.4	v2 p.2:124
+sdm-section:v2:5.8.3.5	v2 p.2:125
+sdm-section:v2:5.8.3.6	v2 p.2:125
+sdm-section:v2:5.8.3.7	v2 p.2:126
+sdm-section:v2:5.8.3.8	v2 p.2:126
+sdm-section:v2:5.8.3.9	v2 p.2:126 | 248699-014 V2-E p.37
 sdm-section:v2:5.8.4	v2 p.2:127
+sdm-section:v2:5.8.4.1	v2 p.2:128
+sdm-section:v2:5.8.4.2	v2 p.2:130
+sdm-section:v2:5.8.4.3	v2 p.2:130
+sdm-section:v2:5.8.4.4	v2 p.2:130
 sdm-section:v2:5.8.5	v2 p.2:131
 sdm-section:v2:6	v2 p.2:133
 sdm-section:v2:6.1	v2 p.2:133
@@ -1375,11 +1606,13 @@ sdm-section:v2:7	v2 p.2:151
 sdm-section:v2:7.1	v2 p.2:151
 sdm-section:v2:7.1.1	v2 p.2:152
 sdm-section:v2:7.1.2	v2 p.2:154
-sdm-section:v2:7.2	v2 p.2:155
-sdm-section:v2:7.2.1	v2 p.2:156
+sdm-section:v2:7.2	v2 p.2:155 | 248699-014 V2-F p.39
+sdm-section:v2:7.2.1	v2 p.2:156 | 248699-014 V2-G p.41
 sdm-section:v2:7.2.2	v2 p.2:160
-sdm-section:v2:7.2.3	v2 p.2:162
+sdm-section:v2:7.2.3	v2 p.2:162 | 248699-014 V2-G p.44
 sdm-section:v2:7.2.4	v2 p.2:162
+sdm-section:v2:7.2.4.1	v2 p.2:162
+sdm-section:v2:7.2.4.2	v2 p.2:163
 sdm-section:v2:8	v2 p.2:165
 sdm-section:v2:8.1	v2 p.2:165
 sdm-section:v2:8.2	v2 p.2:165
@@ -1387,49 +1620,257 @@ sdm-section:v2:8.3	v2 p.2:166
 sdm-section:v2:9	v2 p.2:213
 sdm-section:v2:9.1	v2 p.2:213
 sdm-section:v2:9.2	v2 p.2:213
-sdm-section:v3:4.1	v3 p.3:294
-sdm-section:v3:4.2	v3 p.3:300
-sdm-section:v3:4.2.1	v3 p.3:300
-sdm-section:v3:4.2.2	v3 p.3:302
-sdm-section:v3:4.2.3	v3 p.3:306
-sdm-section:v3:4.3	v3 p.3:310
-sdm-section:v3:4.3.1	v3 p.3:310
-sdm-section:v3:4.3.2	v3 p.3:315
-sdm-section:v3:4.3.3	v3 p.3:316
-sdm-section:v3:4.3.4	v3 p.3:318
-sdm-section:v3:4.3.5	v3 p.3:320
-sdm-section:v3:4.3.6	v3 p.3:321
-sdm-section:v3:4.3.7	v3 p.3:321
-sdm-section:v3:4.3.8	v3 p.3:322
-sdm-section:v3:4.3.9	v3 p.3:323
-sdm-section:v3:4.4	v3 p.3:323
-sdm-section:v3:4.4.1	v3 p.3:323
-sdm-section:v3:4.4.10	v3 p.3:345
-sdm-section:v3:4.4.11	v3 p.3:349
-sdm-section:v3:4.4.2	v3 p.3:337
-sdm-section:v3:4.4.3	v3 p.3:338
-sdm-section:v3:4.4.4	v3 p.3:339
-sdm-section:v3:4.4.5	v3 p.3:340
-sdm-section:v3:4.4.6	v3 p.3:341
-sdm-section:v3:4.4.7	v3 p.3:342
-sdm-section:v3:4.4.8	v3 p.3:343
-sdm-section:v3:4.4.9	v3 p.3:344
-sdm-section:v3:4.5	v3 p.3:349
-sdm-section:v3:4.5.1	v3 p.3:350
-sdm-section:v3:4.5.2	v3 p.3:353
-sdm-section:v3:4.5.3	v3 p.3:355
-sdm-section:v3:4.6	v3 p.3:356
-sdm-section:v3:4.6.1	v3 p.3:358
-sdm-section:v3:4.6.3	v3 p.3:359
-sdm-section:v3:4.6.4	v3 p.3:361
-sdm-section:v3:4.6.5	v3 p.3:362
-sdm-section:v3:4.6.6	v3 p.3:363
-sdm-section:v3:4.6.7	v3 p.3:363
-sdm-section:v3:4.6.8	v3 p.3:364
-sdm-section:v3:4.6.9	v3 p.3:365
-sdm-section:v3:4.7	v3 p.3:365
-sdm-section:v3:4.7.1	v3 p.3:365
-sdm-section:v3:4.7.2	v3 p.3:366
-sdm-section:v3:4.7.3	v3 p.3:367
-sdm-section:v3:4.7.4	v3 p.3:368
-sdm-section:v3:4.8	v3 p.3:368
+sdm-section:v3:2	v3 p.3:11
+sdm-section:v3:2.1	v3 p.3:11
+sdm-section:v3:2.2	v3 p.3:13
+sdm-section:v3:3	v3 p.3:281 | 248699-014 V3-K pp.171–181
+sdm-section:v3:4	v3 p.3:293 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.1	v3 p.3:294 | 248699-014 V3-L p.182 [PDF p.184]
+sdm-section:v3:4.2	v3 p.3:300 | 248699-014 V3-L p.188 [PDF p.190]
+sdm-section:v3:4.2.1	v3 p.3:300 | 248699-014 V3-L p.188 [PDF p.190]
+sdm-section:v3:4.2.1.1	v3 p.3:301 | 248699-014 V3-L p.189 [PDF p.191]
+sdm-section:v3:4.2.1.2	v3 p.3:301 | 248699-014 V3-L p.190 [PDF p.192]
+sdm-section:v3:4.2.1.3	v3 p.3:302 | 248699-014 V3-L p.190 [PDF p.192]
+sdm-section:v3:4.2.1.4	v3 p.3:302 | 248699-014 V3-L p.190 [PDF p.192]
+sdm-section:v3:4.2.1.5	v3 p.3:302 | 248699-014 V3-L p.190 [PDF p.192]
+sdm-section:v3:4.2.2	v3 p.3:302 | 248699-014 V3-L p.190 [PDF p.192]
+sdm-section:v3:4.2.2.1	v3 p.3:304 | 248699-014 V3-L p.192 [PDF p.194]
+sdm-section:v3:4.2.2.2	v3 p.3:305 | 248699-014 V3-L p.193 [PDF p.195]
+sdm-section:v3:4.2.2.3	v3 p.3:306 | 248699-014 V3-L p.194 [PDF p.196]
+sdm-section:v3:4.2.3	v3 p.3:306 | 248699-014 V3-L p.194 [PDF p.196]
+sdm-section:v3:4.2.3.1	v3 p.3:309 | 248699-014 V3-L p.197 [PDF p.199]
+sdm-section:v3:4.2.3.2	v3 p.3:309 | 248699-014 V3-L p.197 [PDF p.199]
+sdm-section:v3:4.3	v3 p.3:310 | 248699-014 V3-L p.198 [PDF p.200]
+sdm-section:v3:4.3.1	v3 p.3:310 | 248699-014 V3-L p.198 [PDF p.200]
+sdm-section:v3:4.3.1.1	v3 p.3:312 | 248699-014 V3-L p.200 [PDF p.202]
+sdm-section:v3:4.3.1.2	v3 p.3:313 | 248699-014 V3-L p.201 [PDF p.203]
+sdm-section:v3:4.3.1.3	v3 p.3:313 | 248699-014 V3-L p.201 [PDF p.203]
+sdm-section:v3:4.3.1.4	v3 p.3:313 | 248699-014 V3-L p.201 [PDF p.203]
+sdm-section:v3:4.3.1.5	v3 p.3:314 | 248699-014 V3-L p.202 [PDF p.204]
+sdm-section:v3:4.3.1.6	v3 p.3:314 | 248699-014 V3-L p.202 [PDF p.204]
+sdm-section:v3:4.3.1.7	v3 p.3:314 | 248699-014 V3-L p.202 [PDF p.204]
+sdm-section:v3:4.3.1.8	v3 p.3:314 | 248699-014 V3-L p.202 [PDF p.204]
+sdm-section:v3:4.3.1.9	v3 p.3:315 | 248699-014 V3-L p.203 [PDF p.205]
+sdm-section:v3:4.3.2	v3 p.3:315 | 248699-014 V3-L p.203 [PDF p.205]
+sdm-section:v3:4.3.2.1	v3 p.3:315 | 248699-014 V3-L p.203 [PDF p.205]
+sdm-section:v3:4.3.2.2	v3 p.3:316 | 248699-014 V3-L p.203 [PDF p.205]
+sdm-section:v3:4.3.2.3	v3 p.3:316 | 248699-014 V3-L p.204 [PDF p.206]
+sdm-section:v3:4.3.2.4	v3 p.3:316 | 248699-014 V3-L p.204 [PDF p.206]
+sdm-section:v3:4.3.2.5	v3 p.3:316 | 248699-014 V3-L p.204 [PDF p.206]
+sdm-section:v3:4.3.2.6	v3 p.3:316 | 248699-014 V3-L p.204 [PDF p.206]
+sdm-section:v3:4.3.3	v3 p.3:316 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.3.3.1	v3 p.3:317 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.3.3.2	v3 p.3:318 | 248699-014 V3-L p.206 [PDF p.208]
+sdm-section:v3:4.3.4	v3 p.3:318 | 248699-014 V3-L p.206 [PDF p.208]
+sdm-section:v3:4.3.4.1	v3 p.3:319 | 248699-014 V3-L p.207 [PDF p.209]
+sdm-section:v3:4.3.4.2	v3 p.3:320 | 248699-014 V3-L p.208 [PDF p.210]
+sdm-section:v3:4.3.4.3	v3 p.3:320 | 248699-014 V3-L p.208 [PDF p.210]
+sdm-section:v3:4.3.5	v3 p.3:320 | 248699-014 V3-L p.208 [PDF p.210]
+sdm-section:v3:4.3.5.1	v3 p.3:320 | 248699-014 V3-L p.208 [PDF p.210]
+sdm-section:v3:4.3.5.2	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.6	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.6.1	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.6.2	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.6.3	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.7	v3 p.3:321 | 248699-014 V3-L p.209 [PDF p.211]
+sdm-section:v3:4.3.7.1	v3 p.3:322 | 248699-014 V3-L p.210 [PDF p.212]
+sdm-section:v3:4.3.7.2	v3 p.3:322 | 248699-014 V3-L p.210 [PDF p.212]
+sdm-section:v3:4.3.7.3	v3 p.3:322 | 248699-014 V3-L p.210 [PDF p.212]
+sdm-section:v3:4.3.8	v3 p.3:322 | 248699-014 V3-L p.210 [PDF p.212]
+sdm-section:v3:4.3.9	v3 p.3:323 | 248699-014 V3-L p.211 [PDF p.213]
+sdm-section:v3:4.4	v3 p.3:323 | 248699-014 V3-L p.211 [PDF p.213]
+sdm-section:v3:4.4.1	v3 p.3:323 | 248699-014 V3-L p.211 [PDF p.213]
+sdm-section:v3:4.4.1.1	v3 p.3:329 | 248699-014 V3-L p.218 [PDF p.220]
+sdm-section:v3:4.4.1.10	v3 p.3:336 | 248699-014 V3-L p.225 [PDF p.227]
+sdm-section:v3:4.4.1.11	v3 p.3:336 | 248699-014 V3-L p.225 [PDF p.227]
+sdm-section:v3:4.4.1.12	v3 p.3:337 | 248699-014 V3-L p.226 [PDF p.228]
+sdm-section:v3:4.4.1.2	v3 p.3:330 | 248699-014 V3-L p.219 [PDF p.221]
+sdm-section:v3:4.4.1.3	v3 p.3:331 | 248699-014 V3-L p.220 [PDF p.222]
+sdm-section:v3:4.4.1.4	v3 p.3:332 | 248699-014 V3-L p.221 [PDF p.223]
+sdm-section:v3:4.4.1.5	v3 p.3:332 | 248699-014 V3-L p.221 [PDF p.223]
+sdm-section:v3:4.4.1.6	v3 p.3:333 | 248699-014 V3-L p.222 [PDF p.224]
+sdm-section:v3:4.4.1.7	v3 p.3:334 | 248699-014 V3-L p.223 [PDF p.225]
+sdm-section:v3:4.4.1.8	v3 p.3:335 | 248699-014 V3-L p.224 [PDF p.226]
+sdm-section:v3:4.4.1.9	v3 p.3:335 | 248699-014 V3-L p.224 [PDF p.226]
+sdm-section:v3:4.4.10	v3 p.3:345 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.10.1	v3 p.3:346 | 248699-014 V3-L p.236 [PDF p.238]
+sdm-section:v3:4.4.10.10	v3 p.3:349 | 248699-014 V3-L p.239 [PDF p.241]
+sdm-section:v3:4.4.10.2	v3 p.3:347 | 248699-014 V3-L p.236 [PDF p.238]
+sdm-section:v3:4.4.10.3	v3 p.3:347 | 248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.10.4	v3 p.3:347 | 248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.10.5	v3 p.3:347 | 248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.10.6	v3 p.3:348 | 248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.10.7	v3 p.3:348 | 248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.10.8	v3 p.3:348 | 248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.10.9	v3 p.3:349 | 248699-014 V3-L p.239 [PDF p.241]
+sdm-section:v3:4.4.11	v3 p.3:349 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.2	v3 p.3:337 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.2.1	v3 p.3:338 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.2.2	v3 p.3:338 | 248699-014 V3-L p.227 [PDF p.229]
+sdm-section:v3:4.4.2.3	v3 p.3:338 | 248699-014 V3-L p.228 [PDF p.230]
+sdm-section:v3:4.4.2.4	248699-014 V3-L p.227 [PDF p.229]
+sdm-section:v3:4.4.2.5	248699-014 V3-L p.228 [PDF p.230]
+sdm-section:v3:4.4.3	v3 p.3:338 | 248699-014 V3-L p.228 [PDF p.230]
+sdm-section:v3:4.4.3.1	v3 p.3:339 | 248699-014 V3-L p.228 [PDF p.230]
+sdm-section:v3:4.4.3.2	v3 p.3:339 | 248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.3.3	248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.3.4	248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.4	v3 p.3:339 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.4.1	v3 p.3:340 | 248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.4.2	v3 p.3:340 | 248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.4.3	248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.4.4	248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.5	v3 p.3:340 | 248699-014 V3-L p.229 [PDF p.231]
+sdm-section:v3:4.4.5.1	v3 p.3:340 | 248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.5.2	v3 p.3:340 | 248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.5.3	v3 p.3:341 | 248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.5.4	v3 p.3:341 | 248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.5.5	248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.5.6	248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.5.7	248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.5.8	248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.6	v3 p.3:341 | 248699-014 V3-L p.230 [PDF p.232]
+sdm-section:v3:4.4.6.1	v3 p.3:341 | 248699-014 V3-L p.231 [PDF p.233]
+sdm-section:v3:4.4.6.2	v3 p.3:342 | 248699-014 V3-L p.231 [PDF p.233]
+sdm-section:v3:4.4.6.3	v3 p.3:342 | 248699-014 V3-L p.231 [PDF p.233]
+sdm-section:v3:4.4.6.4	v3 p.3:342 | 248699-014 V3-L p.231 [PDF p.233]
+sdm-section:v3:4.4.6.5	v3 p.3:342 | 248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.7	v3 p.3:342 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.4.7.1	v3 p.3:343 | 248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.7.10	248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.7.11	248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.7.12	248699-014 V3-L p.238 [PDF p.240]
+sdm-section:v3:4.4.7.13	248699-014 V3-L p.239 [PDF p.241]
+sdm-section:v3:4.4.7.14	248699-014 V3-L p.239 [PDF p.241]
+sdm-section:v3:4.4.7.2	v3 p.3:343 | 248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.7.3	v3 p.3:343 | 248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.7.4	248699-014 V3-L p.234 [PDF p.236]
+sdm-section:v3:4.4.7.5	248699-014 V3-L p.236 [PDF p.238]
+sdm-section:v3:4.4.7.6	248699-014 V3-L p.236 [PDF p.238]
+sdm-section:v3:4.4.7.7	248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.7.8	248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.7.9	248699-014 V3-L p.237 [PDF p.239]
+sdm-section:v3:4.4.8	v3 p.3:343 | 248699-014 V3-L p.232 [PDF p.234]
+sdm-section:v3:4.4.8.1	v3 p.3:343 | 248699-014 V3-L p.233 [PDF p.235]
+sdm-section:v3:4.4.8.2	v3 p.3:343 | 248699-014 V3-L p.233 [PDF p.235]
+sdm-section:v3:4.4.8.3	248699-014 V3-L p.240 [PDF p.242]
+sdm-section:v3:4.4.9	v3 p.3:344 | 248699-014 V3-L p.233 [PDF p.235]
+sdm-section:v3:4.4.9.1	v3 p.3:344 | 248699-014 V3-L p.233 [PDF p.235]
+sdm-section:v3:4.4.9.2	v3 p.3:344 | 248699-014 V3-L p.233 [PDF p.235]
+sdm-section:v3:4.4.9.3	v3 p.3:344 | 248699-014 V3-L p.234 [PDF p.236]
+sdm-section:v3:4.4.9.4	v3 p.3:344 | 248699-014 V3-L p.234 [PDF p.236]
+sdm-section:v3:4.5	v3 p.3:349 | 248699-014 V3-L p.240 [PDF p.242]
+sdm-section:v3:4.5.1	v3 p.3:350 | 248699-014 V3-L p.240 [PDF p.242]
+sdm-section:v3:4.5.1.1	v3 p.3:352 | 248699-014 V3-L p.243 [PDF p.245]
+sdm-section:v3:4.5.1.2	v3 p.3:353 | 248699-014 V3-L p.243 [PDF p.245]
+sdm-section:v3:4.5.1.3	v3 p.3:353 | 248699-014 V3-L p.243 [PDF p.245]
+sdm-section:v3:4.5.1.4	v3 p.3:353 | 248699-014 V3-L p.243 [PDF p.245]
+sdm-section:v3:4.5.1.5	v3 p.3:353 | 248699-014 V3-L p.244 [PDF p.246]
+sdm-section:v3:4.5.2	v3 p.3:353 | 248699-014 V3-L p.244 [PDF p.246]
+sdm-section:v3:4.5.2.1	v3 p.3:355 | 248699-014 V3-L p.246 [PDF p.248]
+sdm-section:v3:4.5.2.2	v3 p.3:355 | 248699-014 V3-L p.246 [PDF p.248]
+sdm-section:v3:4.5.3	v3 p.3:355 | 248699-014 V3-L p.246 [PDF p.248]
+sdm-section:v3:4.5.3.1	v3 p.3:355 | 248699-014 V3-L p.246 [PDF p.248]
+sdm-section:v3:4.5.3.2	v3 p.3:356 | 248699-014 V3-L p.247 [PDF p.249]
+sdm-section:v3:4.6	v3 p.3:356 | 248699-014 V3-L p.247 [PDF p.249]
+sdm-section:v3:4.6.1	v3 p.3:358 | 248699-014 V3-L p.249 [PDF p.251]
+sdm-section:v3:4.6.1.1	v3 p.3:359 | 248699-014 V3-L p.250 [PDF p.252]
+sdm-section:v3:4.6.1.2	v3 p.3:359 | 248699-014 V3-L p.250 [PDF p.252]
+sdm-section:v3:4.6.2	v3 p.3:359 | 248699-014 V3-L p.250 [PDF p.252]
+sdm-section:v3:4.6.3	v3 p.3:359 | 248699-014 V3-L p.250 [PDF p.252]
+sdm-section:v3:4.6.3.1	v3 p.3:360 | 248699-014 V3-L p.251 [PDF p.253]
+sdm-section:v3:4.6.3.2	v3 p.3:360 | 248699-014 V3-L p.251 [PDF p.253]
+sdm-section:v3:4.6.4	v3 p.3:361 | 248699-014 V3-L p.252 [PDF p.254]
+sdm-section:v3:4.6.4.1	v3 p.3:361 | 248699-014 V3-L p.252 [PDF p.254]
+sdm-section:v3:4.6.4.2	v3 p.3:361 | 248699-014 V3-L p.252 [PDF p.254]
+sdm-section:v3:4.6.5	v3 p.3:362 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.6.5.1	248699-014 V3-L p.254 [PDF p.256]
+sdm-section:v3:4.6.5.2	248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.6	v3 p.3:363 | 248699-014 V3-L pp.181–261 [PDF pp.183–263]
+sdm-section:v3:4.6.6.1	248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.6.2	248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.6.3	248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.7	v3 p.3:363 | 248699-014 V3-L p.254 [PDF p.256]
+sdm-section:v3:4.6.7.1	v3 p.3:363 | 248699-014 V3-L p.254 [PDF p.256]
+sdm-section:v3:4.6.7.2	v3 p.3:364 | 248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.8	v3 p.3:364 | 248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.8.1	v3 p.3:364 | 248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.8.2	v3 p.3:364 | 248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.8.3	v3 p.3:364 | 248699-014 V3-L p.255 [PDF p.257]
+sdm-section:v3:4.6.9	v3 p.3:365 | 248699-014 V3-L p.256 [PDF p.258]
+sdm-section:v3:4.6.9.1	v3 p.3:365 | 248699-014 V3-L p.256 [PDF p.258]
+sdm-section:v3:4.6.9.2	v3 p.3:365 | 248699-014 V3-L p.256 [PDF p.258]
+sdm-section:v3:4.7	v3 p.3:365 | 248699-014 V3-L p.256 [PDF p.258]
+sdm-section:v3:4.7.1	v3 p.3:365 | 248699-014 V3-L p.256 [PDF p.258]
+sdm-section:v3:4.7.1.1	v3 p.3:366 | 248699-014 V3-L p.257 [PDF p.259]
+sdm-section:v3:4.7.2	v3 p.3:366 | 248699-014 V3-L p.257 [PDF p.259]
+sdm-section:v3:4.7.3	v3 p.3:367 | 248699-014 V3-L p.258 [PDF p.260]
+sdm-section:v3:4.7.3.1	v3 p.3:367 | 248699-014 V3-L p.258 [PDF p.260]
+sdm-section:v3:4.7.3.2	v3 p.3:368 | 248699-014 V3-L p.259 [PDF p.261]
+sdm-section:v3:4.7.4	v3 p.3:368 | 248699-014 V3-L p.259 [PDF p.261]
+sdm-section:v3:4.8	v3 p.3:368 | 248699-014 V3-L p.259 [PDF p.261]
+sdm-section:v3:5	v3 p.3:371 | 248699-014 V3-M pp.263–287 [PDF pp.265–289]
+sdm-section:v3:5.1	v3 p.3:371 | 248699-014 V3-M p.263 [PDF p.265]
+sdm-section:v3:5.2	v3 p.3:371 | 248699-014 V3-M p.263 [PDF p.265]
+sdm-section:v3:5.3	v3 p.3:372 | 248699-014 V3-M p.264 [PDF p.266]
+sdm-section:v3:5.3.1	v3 p.3:374 | 248699-014 V3-M p.265 [PDF p.267]
+sdm-section:v3:5.3.2	v3 p.3:374 | 248699-014 V3-M p.266 [PDF p.268]
+sdm-section:v3:5.3.3	v3 p.3:383 | 248699-014 V3-M p.274 [PDF p.276]
+sdm-section:v3:5.3.4	v3 p.3:387 | 248699-014 V3-M p.279 [PDF p.281]
+sdm-section:v3:5.3.5	v3 p.3:387 | 248699-014 V3-M p.279 [PDF p.281]
+sdm-section:v3:5.4	v3 p.3:389 | 248699-014 V3-M p.280 [PDF p.282]
+sdm-section:v4:2	v4 p.4:11
+sdm-section:v4:2.1	v4 p.4:11
+sdm-section:v4:2.2	v4 p.4:12
+sdm-section:v4:2.2.1	v4 p.4:12
+sdm-section:v4:2.2.1.1	v4 p.4:13
+sdm-section:v4:2.2.1.2	v4 p.4:13
+sdm-section:v4:2.2.1.3	v4 p.4:15
+sdm-section:v4:2.2.1.4	v4 p.4:15
+sdm-section:v4:2.2.2	v4 p.4:15
+sdm-section:v4:2.2.3	v4 p.4:18
+sdm-section:v4:2.2.4	v4 p.4:18
+sdm-section:v4:2.2.5	v4 p.4:19
+sdm-section:v4:2.2.6	v4 p.4:19
+sdm-section:v4:2.2.7	v4 p.4:19
+sdm-section:v4:2.2.8	v4 p.4:20
+sdm-section:v4:2.3	v4 p.4:20 | 248699-014 V4-A pp.289–295 [PDF pp.291–297]
+sdm-section:v4:3	v4 p.4:399
+sdm-section:v4:4	v4 p.4:463
+sdm-section:v4:4.1	v4 p.4:463
+sdm-section:v4:4.10	v4 p.4:483
+sdm-section:v4:4.11	v4 p.4:484
+sdm-section:v4:4.12	v4 p.4:484
+sdm-section:v4:4.13	v4 p.4:562
+sdm-section:v4:4.14	v4 p.4:575
+sdm-section:v4:4.2	v4 p.4:463
+sdm-section:v4:4.3	v4 p.4:464
+sdm-section:v4:4.4	v4 p.4:464
+sdm-section:v4:4.5	v4 p.4:465
+sdm-section:v4:4.6	v4 p.4:465
+sdm-section:v4:4.6.1	v4 p.4:466
+sdm-section:v4:4.6.1.1	v4 p.4:466
+sdm-section:v4:4.6.1.2	v4 p.4:467
+sdm-section:v4:4.6.1.3	v4 p.4:468
+sdm-section:v4:4.6.1.4	v4 p.4:468
+sdm-section:v4:4.6.1.5	v4 p.4:469
+sdm-section:v4:4.6.1.6	v4 p.4:470
+sdm-section:v4:4.6.1.7	v4 p.4:471
+sdm-section:v4:4.6.1.8	v4 p.4:471
+sdm-section:v4:4.6.1.9	v4 p.4:472
+sdm-section:v4:4.7	v4 p.4:474
+sdm-section:v4:4.7.1	v4 p.4:474
+sdm-section:v4:4.7.1.1	v4 p.4:475
+sdm-section:v4:4.7.1.2	v4 p.4:476
+sdm-section:v4:4.7.1.3	v4 p.4:476
+sdm-section:v4:4.7.1.4	v4 p.4:477
+sdm-section:v4:4.7.1.5	v4 p.4:477
+sdm-section:v4:4.7.1.6	v4 p.4:477
+sdm-section:v4:4.7.1.7	v4 p.4:479
+sdm-section:v4:4.7.1.8	v4 p.4:479
+sdm-section:v4:4.7.1.9	v4 p.4:480
+sdm-section:v4:4.7.2	v4 p.4:480
+sdm-section:v4:4.8	v4 p.4:481
+sdm-section:v4:4.8.1	v4 p.4:481
+sdm-section:v4:4.8.2	v4 p.4:481
+sdm-section:v4:4.9	v4 p.4:483

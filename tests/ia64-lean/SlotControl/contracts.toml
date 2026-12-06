@@ -43,16 +43,20 @@ module = "SlotControl.AluImplementation"
 statement = """
 ∀ {α : Type} (tag : IA64Alu.Opcode) (low high ip : BitVec 64) (index : BitVec 2)
     (s : IA64Add.Joined α) (facts : IA64Tcg.Facts) (ctx : IA64Add.Context),
-  let wire := IA64Alu.decode tag low high ip index
-  let decoded := IA64Alu.emittedRecord wire
   let raw := FullDecodeSpec.slotBits low high index
-  let stopC := FullDecodeImplementation.cStop (FullDecodeSpec.templateBits low) index
-  wire.getLsbD 394 = true →
+  let decoded := IA64Alu.sdmRecord tag raw ip index
+  let stop := IA64Add.templateAddStop (FullDecodeSpec.templateBits low) index
+  FullDecodeSpec.aBundleEncoding FullDecodeImplementation.reservedUnit
+    FullDecodeImplementation.mUnit FullDecodeImplementation.iUnit
+    FullDecodeImplementation.bUnit FullDecodeImplementation.fUnit
+    FullDecodeImplementation.lUnit FullDecodeImplementation.xUnit
+    (IA64Alu.format tag) low high index →
   IA64Tcg.Sound s.data decoded facts →
-  IA64Add.EntryFacts s decoded {ctx with stopAfter := stopC} →
-  ∃ operands, IA64Add.OperandChoice s.data (IA64Alu.sdmRecord tag raw ip index) operands ∧
-    IA64Alu.sourceBundleStep tag low high ip index s facts ctx =
-      IA64Alu.sdmBundleStep tag low high ip index s operands ctx
+  IA64Add.EntryFacts s decoded {ctx with stopAfter := stop} →
+  IA64Alu.selected tag low high ip index ∧
+    ∃ operands, IA64Add.OperandChoice s.data decoded operands ∧
+      IA64Alu.sourceBundleStep tag low high ip index s facts ctx =
+        IA64Alu.sdmBundleStep tag low high ip index s operands ctx
 """
 
 [contract."route:tcg-x2-movl-bundle"]
@@ -80,5 +84,2067 @@ statement = """
   ∃ result, IA64Movl.emittedData s decoded facts = .committed result ∧
     result.gr spec.dst = FullDecodeSpec.longImm .movl
       (FullDecodeSpec.slotBits low high 1) (FullDecodeSpec.slotBits low high 2) ∧
-    IA64Tcg.SDM.nat result spec.dst = false)
+    IA64Tcg.SDM.nat result spec.dst = false) ∧
+(∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat)
+  (low high ip : BitVec 64) (index : BitVec 2),
+  FullDecodeSpec.longBundleEncoding .movl low high index →
+    IA64Movl.cPublished s o host abi exit site low high ip index =
+      IA64Movl.architecturalPublished s o abi exit site low high ip ∧
+    (IA64Movl.cPublished s o host abi exit site low high ip index).isSome = true)
+"""
+
+[contract."route:tcg-a1-a5-value-frame-emission"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeSpec FullDecodeImplementation in
+(((((∀ (tag : Opcode) (low high ip : BitVec 64) (index : BitVec 2),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format tag) low high index →
+  let decoded := sdmRecord tag (slotBits low high index) ip index
+  cBundleValueOps tag low high ip index =
+    some (if decoded.dst = 0 then [] else (ordinaryValueSpec tag).map (bindValueOp decoded),
+      (fastValueSpec tag).map (List.map (bindValueOp decoded)))) ∧
+(∀ (dst : IA64Tcg.Reg) (checked : Nat) (cached : Bool)
+  (ip raw : BitVec 64) (slot : BitVec 32),
+  cFrameOps dst checked cached ip raw slot = frameOpsSpec dst checked cached ip raw slot)) ∧
+((∀ (qp : IA64Tcg.Predicate) (known : Option Bool), cPredicateGate qp known = predicateGateSpec qp known) ∧
+ (∀ (dynamic enabled : Bool) (ip : BitVec 64) (slot : BitVec 32),
+   cDebugOps dynamic enabled ip slot = debugOpsSpec dynamic enabled ip slot))) ∧
+(((∀ (known : Option IA64Slot.Word) (next : IA64Slot.Word),
+    IA64Slot.emitRI known next = riShape known next) ∧
+  (∀ (known : Option IA64Slot.Word) (bundle : IA64Slot.Word) (slot : IA64Slot.Slot),
+    IA64Slot.emitAdvance known bundle slot false = advanceShape known bundle slot)) ∧
+ ((∀ (known : Option Bool) (record track : Bool) (bundle : IA64Slot.Word),
+    IA64Slot.emitSuccess known record track bundle = successShape known record track bundle) ∧
+  (∀ (control : IA64Slot.State) (dynamic step virtual va pa : Bool)
+      (bundle : IA64Slot.Word) (slot : IA64Slot.Slot),
+    IA64Slot.emitNative control false dynamic step virtual va pa bundle slot false =
+      trapShape control dynamic step virtual va pa bundle slot)))) ∧
+(((∀ tag : Opcode, cOrdinaryNatKind tag = ordinaryNatSpec tag) ∧
+ (∀ (reg : IA64Tcg.Reg) (known : Option (Nat → BitVec 64)),
+    cDirtyOps reg known = dirtyOpsSpec reg known)) ∧
+ ((∀ (caps : ValueCapabilities) (tag : Opcode) (low high ip : BitVec 64) (index : BitVec 2),
+   aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+     (format tag) low high index →
+   let decoded := sdmRecord tag (slotBits low high index) ip index
+   cBundleIrValueOps caps tag low high ip index =
+     some (if decoded.dst = 0 then [] else
+       (ordinaryValueSpec tag).flatMap (irValueSpec caps ∘ bindValueOp decoded),
+       (fastValueSpec tag).map (List.flatMap (irValueSpec caps ∘ bindValueOp decoded)))) ∧
+ ((∀ (caps : ValueCapabilities) (tag : Opcode) (low high ip : BitVec 64)
+      (index : BitVec 2) (clear set : Nat → BitVec 64) (dirty : DirtyFacts),
+    aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+      (format tag) low high index →
+    let decoded := sdmRecord tag (slotBits low high index) ip index
+    cBundleOrdinaryBody caps tag low high ip index clear set dirty =
+      some ((if decoded.dst = 0 then [] else
+        (ordinaryValueSpec tag).flatMap (irValueSpec caps ∘ bindValueOp decoded)) ++
+        List.flatMap (irValueSpec caps ∘ bindNaTOp)
+          (ordinaryPackedNaTSpec (ordinaryNatSpec tag) decoded.dst decoded.r2 decoded.r3 clear set dirty))) ∧
+  (∀ (caps : ValueCapabilities) (tag : Opcode) (low high ip : BitVec 64)
+      (index : BitVec 2) (clear set : Nat → BitVec 64) (order : ReadEvaluation),
+    aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+      (format tag) low high index →
+    let decoded := sdmRecord tag (slotBits low high index) ip index
+    cBundleFastBody caps tag low high ip index clear set order = (do
+      let schedule ← fastValueSpec tag
+      let inputs ← fastNaTKindSpec tag
+      return schedule.flatMap (irValueSpec caps ∘ bindValueOp decoded) ++
+        List.flatMap (irValueSpec caps ∘ bindNaTOp)
+          (fastPackedNatSpec inputs decoded.dst decoded.r2 decoded.r3 decoded.qp clear set order))))))) ∧
+(∀ (s : IA64Slot.State) (o : AluSlotOptions) (tag : Opcode)
+  (low high ip : BitVec 64) (index : BitVec 2),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format tag) low high index →
+  cBundleSlotProgram s o tag low high ip index =
+    some (bundleSlotProgramSpec s o tag (sdmRecord tag (slotBits low high index) ip index)))
+"""
+
+[contract."tcg:ADD"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADD low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADD (sdmRecord .ADD (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADD) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ADD_ONE"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADD_ONE low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADD_ONE (sdmRecord .ADD_ONE (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADD_ONE) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SUB_ONE"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .SUB_ONE low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .SUB_ONE (sdmRecord .SUB_ONE (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .SUB_ONE) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SUB"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .SUB low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .SUB (sdmRecord .SUB (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .SUB) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ADDP4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADDP4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADDP4 (sdmRecord .ADDP4 (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADDP4) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:AND"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .AND low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .AND (sdmRecord .AND (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .AND) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ANDCM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ANDCM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ANDCM (sdmRecord .ANDCM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ANDCM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:OR"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .OR low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .OR (sdmRecord .OR (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .OR) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:XOR"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .XOR low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .XOR (sdmRecord .XOR (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .XOR) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHLADD"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .SHLADD low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .SHLADD (sdmRecord .SHLADD (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .SHLADD) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHLADDP4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .SHLADDP4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .SHLADDP4 (sdmRecord .SHLADDP4 (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .SHLADDP4) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SUB_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .SUB_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .SUB_IMM (sdmRecord .SUB_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .SUB_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:AND_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .AND_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .AND_IMM (sdmRecord .AND_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .AND_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ANDCM_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ANDCM_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ANDCM_IMM (sdmRecord .ANDCM_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ANDCM_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:OR_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .OR_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .OR_IMM (sdmRecord .OR_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .OR_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:XOR_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .XOR_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .XOR_IMM (sdmRecord .XOR_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .XOR_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ADDS"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADDS low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADDS (sdmRecord .ADDS (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADDS) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ADDP4_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADDP4_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADDP4_IMM (sdmRecord .ADDP4_IMM (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADDP4_IMM) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ADDL"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let actual := (cBundleSlotProgram s ctx .ADDL low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bundleSlotProgramSpec s ctx .ADDL (sdmRecord .ADDL (slotBits low high index) ip index))
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (format .ADDL) low high index
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SXT1"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .SXT1) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .SXT1 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .SXT1 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SXT2"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .SXT2) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .SXT2 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .SXT2 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SXT4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .SXT4) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .SXT4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .SXT4 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ZXT1"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .ZXT1) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .ZXT1 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .ZXT1 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ZXT2"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .ZXT2) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .ZXT2 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .ZXT2 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:ZXT4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (signedExtract : Nat → Bool) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (extensionFormat .ZXT4) low high index
+  let actual := (cExtensionSlot s ctx signedExtract .ZXT4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (extensionSlotSpec s ctx signedExtract .ZXT4 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHL"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (registerShiftFormat .SHL) low high index
+  let actual := (cRegisterShiftSlot s ctx .SHL low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (registerShiftSlotSpec s ctx .SHL (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHRU"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (registerShiftFormat .SHRU) low high index
+  let actual := (cRegisterShiftSlot s ctx .SHRU low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (registerShiftSlotSpec s ctx .SHRU (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHR"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (registerShiftFormat .SHR) low high index
+  let actual := (cRegisterShiftSlot s ctx .SHR low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (registerShiftSlotSpec s ctx .SHR (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:SHRP_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .SHRP_IMM) low high index
+  let actual := (cBitfieldSlot s ctx .SHRP_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .SHRP_IMM (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:EXTR"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .EXTR) low high index
+  let actual := (cBitfieldSlot s ctx .EXTR low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .EXTR (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:EXTRU"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .EXTRU) low high index
+  let actual := (cBitfieldSlot s ctx .EXTRU low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .EXTRU (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:DEPZ"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .DEPZ) low high index
+  let actual := (cBitfieldSlot s ctx .DEPZ low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .DEPZ (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:DEPZ_IMM"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .DEPZ_IMM) low high index
+  let actual := (cBitfieldSlot s ctx .DEPZ_IMM low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .DEPZ_IMM (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:DEP"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (bitfieldFormat .DEP) low high index
+  let actual := (cBitfieldSlot s ctx .DEP low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (bitfieldSlotSpec s ctx .DEP (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:POPCNT"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (cap : Bool) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit populationFormat low high index
+  let actual := (cPopulationSlot s ctx cap low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (populationSlotSpec s ctx cap (slotBits low high index) ip index)
+  ((assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)) ∧
+    cPopulationWrapper host = IA64HelperEmitters.expected populationHelper
+"""
+
+[contract."tcg:CLZ"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (cpuid : BitVec 64) (cap : Bool) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit leadingZeroFormat low high index
+  let actual := (cLeadingZeroSlot s ctx cpuid cap low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (leadingZeroSlotSpec s ctx cpuid cap (slotBits low high index) ip index)
+  ((assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)) ∧
+    cLeadingZeroWrapper host = IA64HelperEmitters.expected leadingZeroHelper
+"""
+
+[contract."tcg:MPY4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (cpuid low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (multiplyWordFormat .MPY4) low high index
+  let actual := (cMultiplyWordSlot s ctx cpuid .MPY4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (multiplyWordSlotSpec s ctx cpuid .MPY4 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:MPYSHL4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = """
+open IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (ctx : AluSlotOptions) (cpuid low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat),
+  let assigned := aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (multiplyWordFormat .MPYSHL4) low high index
+  let actual := (cMultiplyWordSlot s ctx cpuid .MPYSHL4 low high ip index).bind
+    (publishSlot (sourceTail host abi) ctx exit site)
+  let expected := publishSlot (expectedTail abi) ctx exit site
+    (multiplyWordSlotSpec s ctx cpuid .MPYSHL4 (slotBits low high index) ip index)
+  (assigned → actual = expected ∧ actual.isSome = true) ∧ (¬ assigned → actual = none)
+"""
+
+[contract."tcg:CMP_EQ"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LT"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LT low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LT low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LT) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LT"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LT low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LT low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LT) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_AND_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_AND_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_AND_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_AND_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LT_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LT_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LT_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LT_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_AND_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_AND_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_AND_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_AND_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_AND_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_AND_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_AND_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_AND_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LT_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LT_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LT_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LT_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_AND_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_AND_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_AND_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_AND_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LTU"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LTU low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LTU low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LTU) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LTU_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LTU_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LTU_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LTU_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_OR_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_OR_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_OR_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_OR_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_OR_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_OR_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_OR_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_OR_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LTU"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LTU low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LTU low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LTU) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LTU_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LTU_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LTU_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LTU_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_OR_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_OR_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_OR_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_OR_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_OR_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_OR_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_OR_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_OR_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_EQ_OR_ANDCM_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_EQ_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_EQ_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_EQ_OR_ANDCM_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_NE_OR_ANDCM_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_NE_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_NE_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_NE_OR_ANDCM_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_EQ_OR_ANDCM_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_EQ_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_EQ_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_EQ_OR_ANDCM_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_NE_OR_ANDCM_IMM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_NE_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_NE_OR_ANDCM_IMM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_NE_OR_ANDCM_IMM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GT_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GT_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GT_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GT_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LT_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LT_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LT_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LT_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GT_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GT_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GT_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GT_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GE_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GE_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GE_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GE_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LT_AND"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LT_AND low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LT_AND low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LT_AND) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GT_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GT_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GT_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GT_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LT_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LT_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LT_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LT_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GT_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GT_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GT_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GT_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GE_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GE_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GE_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GE_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LT_OR"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LT_OR low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LT_OR low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LT_OR) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GT_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GT_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_GE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_GE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_GE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_GE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP_LT_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP_LT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP_LT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP_LT_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GT_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GT_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_GE_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_GE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_GE_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_GE_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:CMP4_LT_OR_ANDCM"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (signed : Nat → Bool)
+  (low high ip : BitVec 64) (index : BitVec 2) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cBundleSlot s o signed .CMP4_LT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (referenceBundle s o signed .CMP4_LT_OR_ANDCM low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .CMP4_LT_OR_ANDCM) low high index →
+     actual.isSome = true)
+"""
+
+[contract."tcg:TNAT_Z"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TNAT_Z low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TNAT_Z low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TNAT_Z) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:TNAT_NZ"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TNAT_NZ low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TNAT_NZ low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TNAT_NZ) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:TF_Z"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TF_Z low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TF_Z low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TF_Z) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:TF_NZ"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TF_NZ low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TF_NZ low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TF_NZ) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:TBIT_Z"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TBIT_Z low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TBIT_Z low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TBIT_Z) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:TBIT_NZ"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (features low high ip : BitVec 64)
+  (index : BitVec 2) (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cTestBundle s o features .TBIT_NZ low high ip index).bind
+    (publish (IA64Alu.sourceTail host abi) o exit site)
+  let expected := (expectedTestBundle s o features .TBIT_NZ low high ip index).bind
+    (publish (IA64Alu.expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (testFormat .TBIT_NZ) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:HINT_I"]
+check = "slot-control-empty-hint"
+module = "SlotControl.EmptyHintImplementation"
+statement = """
+open IA64Hint IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cHintBundle s o .HINT_I low high ip index).bind (publishSlot (sourceTail host abi) o exit site)
+  let expected := (expectedHintBundle s o .HINT_I low high ip index).bind (publishSlot (expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (IA64Hint.format .HINT_I) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:HINT_B"]
+check = "slot-control-empty-hint"
+module = "SlotControl.EmptyHintImplementation"
+statement = """
+open IA64Hint IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cHintBundle s o .HINT_B low high ip index).bind (publishSlot (sourceTail host abi) o exit site)
+  let expected := (expectedHintBundle s o .HINT_B low high ip index).bind (publishSlot (expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (IA64Hint.format .HINT_B) low high index →
+      actual.isSome = true)
+"""
+
+[contract."tcg:NOP"]
+check = "slot-control-empty-hint"
+module = "SlotControl.EmptyHintImplementation"
+statement = """
+open IA64Hint IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  nopBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit low high index →
+    let actual := (cNopBundle s o low high ip index).bind (publishSlot (sourceTail host abi) o exit site)
+    let expected := (expectedNopBundle s o low high ip index).bind (publishSlot (expectedTail abi) o exit site)
+    actual = expected ∧ actual.isSome = true
+"""
+
+[contract."tcg:BRP"]
+check = "slot-control-empty-hint"
+module = "SlotControl.EmptyHintImplementation"
+statement = """
+open IA64Hint IA64Alu FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : AluSlotOptions) (low high ip : BitVec 64) (index : BitVec 2)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat),
+  let actual := (cHintBundle s o .BRP low high ip index).bind (publishSlot (sourceTail host abi) o exit site)
+  let expected := (expectedHintBundle s o .BRP low high ip index).bind (publishSlot (expectedTail abi) o exit site)
+  actual = expected ∧
+    (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (IA64Hint.format .BRP) low high index →
+      actual.isSome = true)
+"""
+
+[contract."route:tcg-i14-dep-imm-assigned-zero"]
+check = "slot-control-dep-imm"
+module = "SlotControl.DepImmImplementation"
+statement = """
+open IA64DepImm FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (host : IA64HelperEmitters.Host)
+  (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions) (site : Nat)
+  (low high ip : BitVec 64) (index : BitVec 2),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit form low high index →
+  (slotBits low high index).getLsbD 13 = false →
+  cPublished s o host abi exit site low high ip index = expectedPublished s o abi exit site low high ip index ∧
+    (cPublished s o host abi exit site low high ip index).isSome = true
+"""
+
+[contract."sdm-native:brp"]
+check = "slot-control-empty-hint"
+module = "SlotControl.EmptyHintImplementation"
+statement = """
+open IA64Hint IA64Hint.BranchPrediction IA64Alu FullDecodeImplementation FullDecodeSpec in
+(assigned 0x10 0x7000000000000000 2 ∧
+  assigned 0x10 0x2040000000000000 2 ∧
+  assigned 0x10 0x2044000000000000 2) ∧
+∀ (s : IA64Slot.State) (o : AluSlotOptions)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi)
+  (exit : IA64GenericTail.ExitOptions) (site : Nat)
+  (low high ip : BitVec 64) (index : BitVec 2), assigned low high index →
+  let actual := (cHintBundle s o .BRP low high ip index).bind
+    (publishSlot (sourceTail host abi) o exit site)
+  let wire := aBundle reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+    (.branch .predict) low high ip index
+  let shared := featurePrelude o (emittedRecord wire) ++ featureCompletion s o (emittedRecord wire)
+  actual = publishSlot (expectedTail abi) o exit site shared ∧ actual.isSome = true
+"""
+
+[contract."sdm-native:sxt"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.I29Effects.Family true"
+
+[contract."sdm-native:zxt"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.I29Effects.Family false"
+
+[contract."sdm-native:and"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BooleanEffects.Family .and"
+
+[contract."sdm-native:andcm"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BooleanEffects.Family .andcm"
+
+[contract."sdm-native:or"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BooleanEffects.Family .or"
+
+[contract."sdm-native:xor"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BooleanEffects.Family .xor"
+
+[contract."sdm-native:add"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ArithmeticEffects.Family .add"
+
+[contract."sdm-native:sub"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ArithmeticEffects.Family .sub"
+
+[contract."sdm-native:addp4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.PointerEffects.Family .addp4"
+
+[contract."sdm-native:shladd"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.PointerEffects.Family .shladd"
+
+[contract."sdm-native:shladdp4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.PointerEffects.Family .shladdp4"
+
+[contract."sdm-native:shl"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ShiftEffects.Family true"
+
+[contract."sdm-native:shr"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ShiftEffects.Family false"
+
+[contract."sdm-native:shrp"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ShiftEffects.shrpFamily"
+
+[contract."sdm-native:popcnt"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BitCountEffects.Family .population"
+
+[contract."sdm-native:clz"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.BitCountEffects.Family .leadingZeros"
+
+[contract."sdm-native:extr"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.ShiftEffects.extrFamily"
+
+[contract."sdm-native:movl"]
+check = "slot-control-movl"
+module = "SlotControl.MovlImplementation"
+statement = "IA64Movl.immediateFamily"
+
+[contract."sdm-native:mpy4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.MultiplyEffects.Family .MPY4"
+
+[contract."sdm-native:mpyshl4"]
+check = "slot-control-alu"
+module = "SlotControl.AluImplementation"
+statement = "IA64Alu.MultiplyEffects.Family .MPYSHL4"
+
+[contract."route:tcg-predicate-test-writeback"]
+check = "slot-control-compare"
+module = "SlotControl.CompareImplementation"
+statement = """
+open IA64Compare IA64Compare.PredicateEffects in
+(∀ family form, ∃ low high : Word,
+  let wire := testDecode (opcode family form) low high 0 1
+  wire.getLsbD 394 = true ∧
+    testUpdate (wire.extractLsb' 18 2) = update form ∧
+    wire.getLsbD 12 = unconditional form) ∧
+(∀ mode p q yes regs, commitRun mode p q yes regs = some (sdmCommit mode p q yes regs)) ∧
+(∀ mode fact nat yes p q regs, (fact = .clear → nat = false) → (fact = .set → nat = true) →
+  bitCommitRun mode fact nat yes p q regs = some (sdmBitCommit mode nat yes p q regs)) ∧
+(∀ mode p q yes regs, sdmCommit mode p q yes regs 0 = regs 0) ∧
+(∀ p q yes regs, p ≠ q →
+  sdmCommit .complement q p (!yes) regs = sdmCommit .complement p q yes regs) ∧
+(∀ (i : SlotInput) known regs,
+  (∀ b, known = some b → (i.common.qp == 0 || regs i.common.qp != 0) = b) →
+  sourceAdmission i known regs = some (sdmAdmission i regs)) ∧
+(∀ (o : Context) nz (i : Operands) bits (physical effective : Word) regs,
+  physical.getLsbD i.immediate.toNat = effective.getLsbD i.immediate.toNat →
+  featureRun o nz i bits physical regs =
+    some (sdmCommit (testUpdate bits) i.firstPredicate i.secondPredicate
+      (effective.getLsbD i.immediate.toNat == nz) regs))
 """

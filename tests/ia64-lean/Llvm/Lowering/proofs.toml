@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"contrib/ia64-llvm/lower.c" = "e8dd31449a9374af17c00c8ad085b7f75845040df2947a675732a31f02970193"
+"contrib/ia64-llvm/region.h" = "a426bea483dec71ea359e45c9c01b10868d30a37d0f55dbd5080809b58a7c641"
+
+[proof."function:contrib/ia64-llvm/lower.c:require_gr"]
+theorem = "LlvmLowering.requiredFrameMatches"
+sources = ["contrib/ia64-llvm/lower.c", "contrib/ia64-llvm/region.h"]
+
+[proof."function:contrib/ia64-llvm/lower.c:write_gr"]
+theorem = "LlvmLowering.writeGrMatches"
+sources = ["contrib/ia64-llvm/lower.c", "contrib/ia64-llvm/region.h"]

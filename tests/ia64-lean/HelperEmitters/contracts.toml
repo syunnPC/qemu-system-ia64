@@ -1,0 +1,1962 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+
+[contract."function:target/ia64/helper.h:gen_helper_advanced_load_allowed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_advanced_load_allowed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_advanced_load_allowed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alat_ensure_exclusive"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alat_ensure_exclusive host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alat_ensure_exclusive) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alat_load_begin"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alat_load_begin host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alat_load_begin) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alat_write_begin"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alat_write_begin host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alat_write_begin) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alat_write_cancel"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alat_write_cancel host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alat_write_cancel) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alat_write_end"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alat_write_end host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alat_write_end) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_alloc_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_alloc_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_alloc_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_call_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_call_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_call_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_cexit"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_cexit host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_cexit) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_ctop"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_ctop host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_ctop) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_ia"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_ia host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_ia) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_ret_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_ret_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_ret_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_wexit"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_wexit host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_wexit) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_br_wtop"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_br_wtop host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_br_wtop) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_alignment"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_alignment host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_alignment) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_load_alat"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_load_alat host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_load_alat) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_load_alat_addr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_load_alat_addr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_load_alat_addr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_load_alat_fp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_load_alat_fp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_load_alat_fp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_load_alat_fp_addr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_load_alat_fp_addr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_load_alat_fp_addr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_montecito_16byte_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_montecito_16byte_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_montecito_16byte_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_native_traps"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_native_traps host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_native_traps) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_check_semaphore_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_check_semaphore_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_check_semaphore_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_chk_a"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_chk_a host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_chk_a) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_clear_psr_fault_suppression"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_clear_psr_fault_suppression host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_clear_psr_fault_suppression) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_cloop_fill_st1"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_cloop_fill_st1 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_cloop_fill_st1) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_clrrrb_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_clrrrb_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_clrrrb_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_cmp8xchg16"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_cmp8xchg16 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_cmp8xchg16) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_cmpxchg"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_cmpxchg host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_cmpxchg) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_cover_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_cover_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_cover_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_data_debug"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_data_debug host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_data_debug) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_epc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_epc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_epc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fadd"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fadd host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fadd) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_famax"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_famax host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_famax) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_famin"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_famin host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_famin) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fchkf"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fchkf host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fchkf) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fclass"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fclass host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fclass) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fclrf"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fclrf host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fclrf) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fcmp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fcmp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fcmp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fcvt_fx"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fcvt_fx host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fcvt_fx) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fcvt_xf"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fcvt_xf host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fcvt_xf) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_firmware_debug_enter"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_firmware_debug_enter host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_firmware_debug_enter) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_firmware_debug_restore"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_firmware_debug_restore host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_firmware_debug_restore) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_firmware_debug_save"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_firmware_debug_save host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_firmware_debug_save) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_flogical_and"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_flogical_and host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_flogical_and) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_flogical_andcm"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_flogical_andcm host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_flogical_andcm) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_flogical_or"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_flogical_or host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_flogical_or) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_flogical_xor"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_flogical_xor host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_flogical_xor) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_flushrs_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_flushrs_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_flushrs_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fma"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fma host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fma) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fma4"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fma4 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fma4) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmax"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmax host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmax) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmerge_ns"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmerge_ns host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmerge_ns) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmerge_s"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmerge_s host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmerge_s) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmerge_se"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmerge_se host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmerge_se) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmin"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmin host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmin) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmix"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmix host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmix) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmov"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmov host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmov) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fmpy"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fmpy host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fmpy) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fms"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fms host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fms) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fnma"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fnma host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fnma) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fnma4"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fnma4 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fnma4) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fnorm"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fnorm host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fnorm) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpabs"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpabs host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpabs) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpack"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpack host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpack) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpcmp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpcmp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpcmp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpcvt"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpcvt host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpcvt) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpma"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpma host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpma) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpmerge"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpmerge host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpmerge) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpminmax"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpminmax host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpminmax) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpneg"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpneg host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpneg) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpnegabs"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpnegabs host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpnegabs) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fprcpa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fprcpa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fprcpa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fprsqrta"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fprsqrta host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fprsqrta) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fpswa_dispatch"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fpswa_dispatch host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fpswa_dispatch) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_frcpa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_frcpa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_frcpa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_frsqrta"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_frsqrta host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_frsqrta) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fselect"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fselect host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fselect) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fsetc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fsetc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fsetc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fsub"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fsub host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fsub) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fswap"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fswap host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fswap) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_fsxt"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_fsxt host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_fsxt) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_getf"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_getf host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_getf) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_bound_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_bound_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_bound_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_check_disabled_fp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_check_disabled_fp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_check_disabled_fp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_code_fetch_check"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_code_fetch_check host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_code_fetch_check) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_complete_instruction"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_complete_instruction host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_complete_instruction) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_fxstate_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_fxstate_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_fxstate_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_instruction_intercept"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_instruction_intercept host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_instruction_intercept) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_jmpe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_jmpe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_jmpe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_jmpe_check"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_jmpe_check host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_jmpe_check) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_lock_check"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_lock_check host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_lock_check) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_rdpmc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_rdpmc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_rdpmc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_rdtsc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_rdtsc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_rdtsc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_rep_iteration"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_rep_iteration host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_rep_iteration) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_segment_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_segment_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_segment_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_sse_exception_begin"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_sse_exception_begin host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_sse_exception_begin) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_sse_exception_end"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_sse_exception_end host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_sse_exception_end) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_system_flag"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_system_flag host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_system_flag) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_taken_branch"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_taken_branch host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_taken_branch) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_unsupported"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_unsupported host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_unsupported) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_virtual_popf"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_virtual_popf host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_virtual_popf) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ia32_virtual_sti_check"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ia32_virtual_sti_check host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ia32_virtual_sti_check) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_instruction_debug"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_instruction_debug host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_instruction_debug) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_invala"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_invala host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_invala) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_invalidate_alat_fp_reg"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_invalidate_alat_fp_reg host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_invalidate_alat_fp_reg) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_invalidate_alat_reg"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_invalidate_alat_reg host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_invalidate_alat_reg) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_itc_insert"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_itc_insert host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_itc_insert) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_itc_read"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_itc_read host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_itc_read) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_itr_insert"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_itr_insert host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_itr_insert) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ldf_fill"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ldf_fill host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ldf_fill) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ldfe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ldfe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ldfe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_lfetch_fault"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_lfetch_fault host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_lfetch_fault) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_llvm_region"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_llvm_region host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_llvm_region) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_llvm_region_fixed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_llvm_region_fixed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_llvm_region_fixed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_loadrs_rse"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_loadrs_rse host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_loadrs_rse) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_merced_dtlb1_touch"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_merced_dtlb1_touch host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_merced_dtlb1_touch) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_grpkr_indexed_write"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_grpkr_indexed_write host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_grpkr_indexed_write) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_grpkr_write"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_grpkr_write host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_grpkr_write) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_grrr_write"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_grrr_write host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_grrr_write) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_pkrgr_indexed_read"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_pkrgr_indexed_read host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_pkrgr_indexed_read) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_pkrgr_read"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_pkrgr_read host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_pkrgr_read) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_psr_write"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_psr_write host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_psr_write) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_mov_rrgr_read"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_mov_rrgr_read host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_mov_rrgr_read) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_notify_alat_store"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_notify_alat_store host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_notify_alat_store) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_pal_dispatch"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_pal_dispatch host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_pal_dispatch) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_probe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_probe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_probe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_probe_fault"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_probe_fault host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_probe_fault) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ptc_purge"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ptc_purge host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ptc_purge) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ptr_purge"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ptr_purge host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ptr_purge) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_raise_exception"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_raise_exception host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_raise_exception) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_raise_nat_consumption"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_raise_nat_consumption host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_raise_nat_consumption) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_raise_unaligned"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_raise_unaligned host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_raise_unaligned) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_ar"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_ar host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_ar) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_cpuid"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_cpuid host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_cpuid) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_cr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_cr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_cr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_dahr_indexed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_dahr_indexed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_dahr_indexed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_dbr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_dbr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_dbr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_ibr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_ibr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_ibr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_msr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_msr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_msr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pmc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pmc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pmc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pmc_indexed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pmc_indexed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pmc_indexed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pmd"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pmd host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pmd) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pmd_checked"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pmd_checked host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pmd_checked) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pmd_indexed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pmd_indexed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pmd_indexed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_read_pr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_read_pr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_read_pr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_rfi"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_rfi host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_rfi) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_rsm"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_rsm host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_rsm) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_set_alat"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_set_alat host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_set_alat) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_set_alat_fp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_set_alat_fp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_set_alat_fp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_set_alat_pa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_set_alat_pa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_set_alat_pa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_set_psr_bn"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_set_psr_bn host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_set_psr_bn) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_setf_exp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_setf_exp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_setf_exp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_setf_s"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_setf_s host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_setf_s) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_czx"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_czx host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_czx) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_mix"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_mix host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_mix) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_mux"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_mux host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_mux) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pack"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pack host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pack) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pavg"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pavg host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pavg) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pcmp"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pcmp host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pcmp) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pminmax"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pminmax host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pminmax) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pmpy"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pmpy host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pmpy) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_psad1"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_psad1 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_psad1) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_pshladd2"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_pshladd2 host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_pshladd2) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_sum"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_sum host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_sum) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_simd_unpack"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_simd_unpack host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_simd_unpack) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_speculative_int_load"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_speculative_int_load host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_speculative_int_load) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_speculative_int_probe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_speculative_int_probe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_speculative_int_probe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_speculative_int_probe_pa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_speculative_int_probe_pa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_speculative_int_probe_pa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_speculative_probe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_speculative_probe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_speculative_probe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_speculative_probe_pa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_speculative_probe_pa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_speculative_probe_pa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ssm"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ssm host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ssm) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_st_spill_unat"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_st_spill_unat host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_st_spill_unat) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_stf_spill"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_stf_spill host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_stf_spill) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_stfe"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_stfe host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_stfe) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_sync_rotating_fr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_sync_rotating_fr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_sync_rotating_fr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_tak"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_tak host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_tak) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_thash"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_thash host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_thash) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_tlb_serialize"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_tlb_serialize host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_tlb_serialize) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_tpa"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_tpa host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_tpa) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_ttag"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_ttag host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_ttag) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_validate_ar_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_validate_ar_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_validate_ar_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_validate_cr_access"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_validate_cr_access host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_validate_cr_access) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_validate_rr_value"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_validate_rr_value host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_validate_rr_value) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_ar"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_ar host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_ar) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_cr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_cr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_cr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_dahr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_dahr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_dahr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_dbr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_dbr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_dbr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_ibr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_ibr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_ibr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_msr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_msr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_msr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_pmc"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_pmc host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_pmc) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_pmc_indexed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_pmc_indexed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_pmc_indexed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_pmd"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_pmd host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_pmd) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_pmd_indexed"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_pmd_indexed host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_pmd_indexed) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_write_pr"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_write_pr host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_write_pr) base handles callN state
+"""
+
+[contract."function:target/ia64/helper.h:gen_helper_xma"]
+check = "helper-emitters"
+module = "HelperEmitters.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) {State : Type} (base : BitVec 64)
+  (handles : Nat → BitVec 64) (callN : IA64HelperEmitters.Call → State → State) (state : State),
+  IA64HelperEmitters.emit (IA64HelperEmitters.compiled_xma host) base handles callN state =
+  IA64HelperEmitters.emit (IA64HelperEmitters.expected IA64HelperEmitters.declared_xma) base handles callN state
+"""

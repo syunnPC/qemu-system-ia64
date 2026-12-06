@@ -4,7 +4,7 @@
 import re
 
 from Decode.check import c_function, get_match, uncomment
-from cast import need
+from FullDecode.cast import need
 
 
 def compact_body(source, name):

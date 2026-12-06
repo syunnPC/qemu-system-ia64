@@ -17,15 +17,18 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from forms import (ALU, ATOMICS16, BRANCH, COMPARE, COMPARE_ALIASES, FP_ARITHMETIC, FP_EXTENSIONS,
+from FullDecode.forms import (ALU, ATOMICS16, BRANCH, COMPARE, COMPARE_ALIASES, FP_ARITHMETIC, FP_EXTENSIONS,
                    FP_LOADS, FP_LOGIC,
                    INTEGER_BITFIELD_ALIASES, INTEGER_BITFIELDS, INTEGER_FEATURES,
                    INTEGER_MAJOR_SEVEN, INTEGER_MEMORY, INTEGER_MISC, INTEGER_TESTS,
                    INTEGER_TEST_UPDATE_ALIASES, MEMORY_SYSTEM, MULTIMEDIA, REFUTATIONS)
-from cast import Array, Frame, Machine, Pointer, Ref, need
+from FullDecode.cast import Array, Frame, Machine, Pointer, Ref, need
 from Decode.check import ROOT, c_function, get_match, run_lean, uncomment
-from model import feature_masks, lean_gate
-from long import LONG_FORMS, LONG_REFUTATIONS, long_completion, long_proof, long_samples
+from FullDecode.model import feature_masks, lean_gate
+from FullDecode.long import LONG_FORMS, LONG_REFUTATIONS, long_completion, long_proof, long_samples
+from FullDecode.sdm_alias import generate as sdm_alias_proofs, variants as sdm_alias_variants
+from FullDecode.sdm_forms import generate as sdm_form_proofs
+from FullDecode.sdm_special import generate as sdm_special_proofs
 
 UNIT_NAMES = ("RESERVED", "M", "I", "B", "F", "L", "X")
 OPERANDS = ("r1", "r2", "r3", "p1", "p2", "b1", "b2", "sf", "fp_precision", "imm")
@@ -445,6 +448,9 @@ theorem mlxHasNoOrdinary (code : BitVec 5) (raw l x : Slot) (address : Word)
 
 
 def generate(root, work, emit_opcode=None, *, legal_movl_only=False):
+    from FullDecode.remaining import BUNDLE_FORMS, supplemental
+
+    supplemental_opcodes = ()
     forms = FORMS | REFUTED_FORMS | LONG_FORMS | {"NOP": None}
     aliases = COMPARE_ALIASES
     shifts = INTEGER_BITFIELD_ALIASES
@@ -457,7 +463,9 @@ def generate(root, work, emit_opcode=None, *, legal_movl_only=False):
         canonical = [tag for _, _, reg, imm in aliases.values() for tag in (reg, imm)]
         canonical += [tag for _, tag in (*shifts.values(), *updates.values())]
         alias_names = aliases.keys() | shifts.keys() | updates.keys()
-        physical = [opcode for opcode in emit_opcode if opcode not in alias_names]
+        supplemental_opcodes = tuple(opcode for opcode in emit_opcode if opcode in BUNDLE_FORMS)
+        physical = [opcode for opcode in emit_opcode
+                    if opcode not in alias_names and opcode not in supplemental_opcodes]
         forms = {opcode: forms[opcode] for opcode in [*physical, *canonical]}
     need(not legal_movl_only or tuple(forms) == ("MOVL",),
          "the legal-only MOVL projection requires selecting MOVL")
@@ -469,7 +477,7 @@ def generate(root, work, emit_opcode=None, *, legal_movl_only=False):
     need(len(set(ucode)) == len(UNIT_NAMES) and all(0 <= code < 8 for code in ucode),
          "decoder slot unit enum changed width or aliases")
     files = ["Spec.lean", "Compare.lean.inc"]
-    if aliases:
+    if aliases or any(sdm_alias_variants(forms.keys())):
         files.append("CompareBundle.lean.inc")
     if shifts or updates:
         files.append("ShiftAlias.lean.inc")
@@ -748,10 +756,23 @@ theorem {alias}_canonical :
     bundle{physical} cBitfieldAliasTag bitfieldAliasesHaveNoTag {physical}_complete
 """)
     src.append("end FullDecodeImplementation")
+    if emit_opcode is None or supplemental_opcodes:
+        src.extend(supplemental(machine, complete, pair_result,
+                                only=None if emit_opcode is None else supplemental_opcodes))
+    long_sdm = {"BRL_COND", "BRL_CALL"} <= forms.keys()
+    src.extend(sdm_form_proofs(forms.keys() - REFUTED_FORMS.keys(), forms,
+                               supplemental=emit_opcode is None, layout="NOP" in forms or long_sdm,
+                               refuted=forms.keys() & REFUTED_FORMS.keys()))
+    src.extend(sdm_special_proofs(has_nop="NOP" in forms, has_break=emit_opcode is None))
+    src.extend(sdm_alias_proofs(forms.keys()))
+    if long_sdm:
+        src.append((HERE / "SdmLong.lean.inc").read_text(encoding="utf-8"))
     return "\n\n".join(src) + "\n", (len(machine.called), len(machine.blocks))
 
 
 def main():
+    from FullDecode.remaining import BUNDLE_FORMS
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--emit-lean", type=Path)
@@ -760,7 +781,7 @@ def main():
     parser.add_argument("--emit-opcode", action="append",
                         choices=sorted(FORMS.keys() | REFUTED_FORMS.keys() | LONG_FORMS.keys() |
                                        COMPARE_ALIASES.keys() | INTEGER_BITFIELD_ALIASES.keys() |
-                                       INTEGER_TEST_UPDATE_ALIASES.keys() | {"NOP"}),
+                                       INTEGER_TEST_UPDATE_ALIASES.keys() | {"NOP", *BUNDLE_FORMS}),
                         help="emit selected opcodes from the whole lifted decoder")
     parser.add_argument("--coverage", action="store_true")
     options = parser.parse_args()

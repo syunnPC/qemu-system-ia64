@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[contract."ordering:vpc-iosapic-acceptance"]
+check = "mmio-acceptance"
+module = "Ordering.AcceptanceImplementation"
+statement = """
+(∀ (selector : BitVec 32)
+    (before after : List IA64Acceptance.Command),
+  ∃ final prior next,
+    IA64Acceptance.vpcSelector false true false 0x8000000080110000#64 selector
+      (before ++ .fence :: after) =
+      some (final, prior ++ .acceptanceFence :: next) ∧ IA64Acceptance.Complete prior) ∧
+(∀ (selector : BitVec 32) (value : BitVec 64),
+  IA64Acceptance.vpcSelector false true false 0x8000000080110000#64 selector
+    [.store value, .fence, .load] =
+    some (BitVec.ofNat 32 value.toNat,
+      [.issueStore, .acceptedStore (BitVec.ofNat 32 value.toNat),
+       .acceptanceFence, .issueLoad, .returnedLoad (value &&& 0xffffffff#64)]))
+"""
+
+[contract."ordering:zx6000-pdh-nvram-acceptance"]
+check = "mmio-acceptance"
+module = "Ordering.AcceptanceImplementation"
+statement = """
+(∀ (word : IA64Acceptance.NvramWord)
+    (before after : List IA64Acceptance.Command),
+  ∃ final prior next,
+    IA64Acceptance.zxNvram false true false 0x80000000feb00100#64 word
+      (before ++ .fence :: after) =
+      some (final, prior ++ .acceptanceFence :: next) ∧ IA64Acceptance.Complete prior) ∧
+(∀ (word : IA64Acceptance.NvramWord) (value : BitVec 64),
+  ∃ final,
+    IA64Acceptance.zxNvram false true false 0x80000000feb00100#64 word
+      [.store value, .fence, .load] =
+      some (final, [.issueStore, .acceptedStore (BitVec.ofNat 32 value.toNat),
+         .acceptanceFence, .issueLoad, .returnedLoad (value &&& 0xffffffff#64)]) ∧
+    IA64Acceptance.packNvram final = BitVec.ofNat 32 value.toNat)
+"""

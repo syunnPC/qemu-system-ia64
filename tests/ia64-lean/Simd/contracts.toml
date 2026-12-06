@@ -1,0 +1,191 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[contract."route:tcg-pavgsub-value"]
+check = "simd"
+module = "Simd.Implementation"
+statement = """
+∀ (form : IA64Simd.AverageSubForm) (a b : BitVec 64),
+  IA64Simd.tcgAverageSub form a b = IA64Simd.sdmAverageSub form a b
+"""
+
+[contract."route:tcg-packed-media-slot"]
+check = "simd"
+module = "Simd.Implementation"
+statement = """
+∀ {α : Type} (form : IA64Simd.MediaForm) (low high ip : BitVec 64)
+    (index : BitVec 2) (s : IA64Add.Joined α) (facts : IA64Tcg.Facts)
+    (ctx : IA64Add.Context),
+  IA64Simd.mediaEncoding form low high index →
+  let i := IA64Simd.sdmMediaRecord form (FullDecodeSpec.slotBits low high index) ip index
+  IA64Tcg.Sound s.data i facts →
+  IA64Tcg.SDM.definedSources s.data i (IA64Simd.mediaInstruction form) →
+  IA64Add.EntryFacts s i
+    {ctx with stopAfter := IA64Add.templateAddStop (FullDecodeSpec.templateBits low) index} →
+  (IA64Simd.mediaWire form low high ip index).getLsbD 394 = true ∧
+  IA64Simd.sourceMediaSlot form low high ip index s facts ctx =
+    IA64Simd.sdmMediaSlot form low high ip index s ctx
+"""
+
+[contract."route:tcg-packed-compare-extrema"]
+check = "simd"
+module = "Simd.Implementation"
+statement = """
+∀ (form : IA64Simd.CompareForm)
+    (dup operation move : Bool) (a b : BitVec 64),
+  IA64Simd.compareTcgValue form dup operation move a b = IA64Simd.compareSdmValue form a b
+"""
+
+[contract."tcg:PAVG1"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.average false)"
+
+[contract."tcg:PAVG2"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.average true)"
+
+[contract."tcg:PAVGSUB1"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pavgsub1)"
+
+[contract."tcg:PAVGSUB2"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pavgsub2)"
+
+[contract."tcg:PACK2_SSS"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pack2sss)"
+
+[contract."tcg:PACK2_USS"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pack2uss)"
+
+[contract."tcg:PACK4_SSS"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pack4sss)"
+
+[contract."tcg:PMPY2_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pmpy2l)"
+
+[contract."tcg:PMPY2_R"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pmpy2r)"
+
+[contract."tcg:PMPYSH2"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pmpysh2)"
+
+[contract."tcg:PMPYSH2_U"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.helper .pmpysh2u)"
+
+[contract."tcg:MIX1_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .byte true)"
+
+[contract."tcg:MIX1_R"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .byte false)"
+
+[contract."tcg:UNPACK1_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .byte true)"
+
+[contract."tcg:UNPACK1_H"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .byte false)"
+
+[contract."tcg:MIX2_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .halfword true)"
+
+[contract."tcg:MIX2_R"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .halfword false)"
+
+[contract."tcg:UNPACK2_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .halfword true)"
+
+[contract."tcg:UNPACK2_H"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .halfword false)"
+
+[contract."tcg:MIX4_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .word true)"
+
+[contract."tcg:MIX4_R"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.mix .word false)"
+
+[contract."tcg:UNPACK4_L"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .word true)"
+
+[contract."tcg:UNPACK4_H"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.unpack .word false)"
+
+[contract."tcg:PSAD1"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedPacked (.sad1)"
+
+[contract."tcg:MUX2"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedMux2"
+
+[contract."tcg:MUX1"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedMux1"
+
+[contract."tcg:PADD4"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedWrapWord false"
+
+[contract."tcg:PSUB4"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.publishedWrapWord true"
+
+[contract."route:tcg-simd-generic-frontend-publication"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.GenericRequest.FrontendContract"
+
+[contract."sdm-native:pavgsub"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.averageSubFamily"
+
+[contract."sdm-native:pavg"]
+check = "simd"
+module = "Simd.Implementation"
+statement = "IA64Simd.Emission.averageFamily"

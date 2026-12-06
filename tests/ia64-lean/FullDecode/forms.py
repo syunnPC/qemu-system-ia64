@@ -331,10 +331,10 @@ def fp_refutations():
         raw = (6 << 37) | (1 << 36) | (x6 << 30) | (3 << 20) | (2 << 13)
         forms[name] = Refutation(f".fpStore {x6}", raw, "4-35")
     for (prefix, major, table), (kind, x6) in product(
-        (("GETF", 4, "4-28"), ("SETF", 6, "4-38")),
+        (("GETF", 4, "4-33"), ("SETF", 6, "4-37")),
         (("SIG", 28), ("EXP", 29), ("S", 30), ("D", 31)),
     ):
-        # M18/M19 require m=0. Their m=1, x=1 positions are purple,
+        # M19 GETF and M18 SETF require m=0. Their m=1, x=1 positions are purple,
         # even in a legal M slot. Use register operands 1 and 2.
         raw = (major << 37) | (1 << 36) | (x6 << 30) | (1 << 27) | (2 << 13) | (1 << 6)
         forms[f"{prefix}_{kind}"] = Refutation(f".fpTransfer {major} {x6}", raw, table)

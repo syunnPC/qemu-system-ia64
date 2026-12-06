@@ -14,3 +14,1139 @@ statement = """
   IA64.Floating.cF2Bundle low high address index context cache state =
     some (IA64.Floating.f2Step form instruction context state)
 """
+
+[contract."route:tcg-fp-recip-approximation"]
+check = "fp-approximation"
+module = "Floating.ApproximationImplementation"
+statement = """
+open IA64Approximation in
+∀ (registers : Registers) (index dest : BitVec 7)
+  (sign : Bool) (numerator denominator : BitVec 17) (mantissa : BitVec 64),
+  mantissa.msb = true → ¬ cRecipAssist numerator denominator →
+  let result := cRecip dest sign denominator mantissa
+  let produced := result.lo.toNat / 2 ^ 53
+  cCommit registers result index =
+    sdmCommit registers (sdmRecip dest sign denominator mantissa) index ∧
+  (biasedOutput result).toNat + denominator.toNat = 2 * 65535 - 1 ∧
+  (capDen - recipCap) * 2 ^ 74 < capDen * produced * mantissa.toNat ∧
+  capDen * produced * mantissa.toNat < (capDen + recipCap) * 2 ^ 74 ∧
+  recipCap ^ 1000 * 2 ^ 8886 < capDen ^ 1000
+"""
+
+[contract."route:tcg-fp-rsqrt-approximation"]
+check = "fp-approximation"
+module = "Floating.ApproximationImplementation"
+statement = """
+open IA64Approximation in
+∀ (registers : Registers) (index dest : BitVec 7)
+  (biasedExp : BitVec 17) (mantissa : BitVec 64),
+  mantissa.msb = true →
+  let result := cSqrt dest biasedExp mantissa
+  let scaled := (2 ^ sqrtParity biasedExp) * (result.lo.toNat / 2 ^ 53) ^ 2
+  cCommit registers result index =
+    sdmCommit registers (sdmSqrt dest biasedExp mantissa) index ∧
+  2 * (biasedOutput result).toNat + biasedExp.toNat = 3 * 65535 - 2 + sqrtParity biasedExp ∧
+  (capDen - sqrtCap) ^ 2 * 2 ^ 85 < (capDen) ^ 2 * scaled * mantissa.toNat ∧
+  (capDen) ^ 2 * scaled * mantissa.toNat < (capDen + sqrtCap) ^ 2 * 2 ^ 85 ∧
+  sqrtCap ^ 1000 * 2 ^ 8831 < capDen ^ 1000
+"""
+
+[contract."route:tcg-f8-fmin-helper"]
+check = "fp-minmax"
+module = "Floating.MinMaxImplementation"
+statement = """
+open IA64.Floating IA64.Floating.MinMax in
+∀ (low high ip : Word) (slot : BitVec 2) (context : XmaContext)
+    (read : BitVec 7 → Source) (s : State),
+  encoding .fmin low high slot → XmaEntryFacts context (f8Projection s) →
+  let decoded := fields (FullDecodeSpec.slotBits low high slot) ip slot
+  (prepareF2 context.predicates s.psr decoded.fp = .dispatch → SourceFacts s read decoded) →
+  cBundle .fmin low high ip slot context read s = sdmBundleStep .fmin decoded context.predicates s
+"""
+
+[contract."route:tcg-f8-fmax-helper"]
+check = "fp-minmax"
+module = "Floating.MinMaxImplementation"
+statement = """
+open IA64.Floating IA64.Floating.MinMax in
+∀ (low high ip : Word) (slot : BitVec 2) (context : XmaContext)
+    (read : BitVec 7 → Source) (s : State),
+  encoding .fmax low high slot → XmaEntryFacts context (f8Projection s) →
+  let decoded := fields (FullDecodeSpec.slotBits low high slot) ip slot
+  (prepareF2 context.predicates s.psr decoded.fp = .dispatch → SourceFacts s read decoded) →
+  cBundle .fmax low high ip slot context read s = sdmBundleStep .fmax decoded context.predicates s
+"""
+
+[contract."route:tcg-f8-famin-helper"]
+check = "fp-minmax"
+module = "Floating.MinMaxImplementation"
+statement = """
+open IA64.Floating IA64.Floating.MinMax in
+∀ (low high ip : Word) (slot : BitVec 2) (context : XmaContext)
+    (read : BitVec 7 → Source) (s : State),
+  encoding .famin low high slot → XmaEntryFacts context (f8Projection s) →
+  let decoded := fields (FullDecodeSpec.slotBits low high slot) ip slot
+  (prepareF2 context.predicates s.psr decoded.fp = .dispatch → SourceFacts s read decoded) →
+  cBundle .famin low high ip slot context read s = sdmBundleStep .famin decoded context.predicates s
+"""
+
+[contract."route:tcg-f8-famax-helper"]
+check = "fp-minmax"
+module = "Floating.MinMaxImplementation"
+statement = """
+open IA64.Floating IA64.Floating.MinMax in
+∀ (low high ip : Word) (slot : BitVec 2) (context : XmaContext)
+    (read : BitVec 7 → Source) (s : State),
+  encoding .famax low high slot → XmaEntryFacts context (f8Projection s) →
+  let decoded := fields (FullDecodeSpec.slotBits low high slot) ip slot
+  (prepareF2 context.predicates s.psr decoded.fp = .dispatch → SourceFacts s read decoded) →
+  cBundle .famax low high ip slot context read s = sdmBundleStep .famax decoded context.predicates s
+"""
+
+[contract."route:tcg-f11-fcvt-xf-exact"]
+check = "floating"
+module = "Floating.Implementation"
+statement = """
+open IA64.Floating IA64.Floating.FixedRound in
+((∀ (low high ip : BitVec 64) (index : BitVec 2)
+  (read : BitVec 7 → Source) (state : FpWriteState),
+  f11Encoding low high index →
+  let raw := FullDecodeSpec.slotBits low high index
+  let dest := raw.extractLsb' 6 7
+  let src := raw.extractLsb' 13 7
+  canonicalSource (read src) →
+  sourceValue (read src) = state.fr src →
+  1 < dest →
+  let result := cFixedExtendedBundleWrite low high ip index read state
+  fixedExtendedResult (state.fr src) (result.fr dest) ∧
+  (∀ reg, reg ≠ dest → result.fr reg = state.fr reg) ∧
+  result.psr = markFpModified dest state.psr ∧
+  result.live = (state.live || decide (32 ≤ dest))) ∧
+(∀ (low high ip : BitVec 64) (index : BitVec 2) (context : XmaContext)
+  (read : BitVec 7 → Source) (state : FpWriteState) (fpsr : Word),
+  f11Encoding low high index →
+  XmaEntryFacts context state →
+  let raw := FullDecodeSpec.slotBits low high index
+  let dest := raw.extractLsb' 6 7
+  let src := raw.extractLsb' 13 7
+  (prepareF2 context.predicates state.psr
+    (conversionAdmissionRecord dest src (raw.extractLsb' 0 6) raw ip index) = .dispatch →
+    canonicalSource (read src) ∧ sourceValue (read src) = state.fr src) →
+  xfCommitRefines raw ip index context.predicates state fpsr
+    (cXfBundleCommit low high ip index context read state fpsr))) ∧
+(∀ (low high ip : BitVec 64) (index : BitVec 2)
+  (read : BitVec 7 → Source) (predicates : Predicates) (state : FpWriteState) (fpsr : Word)
+  (before : IA64Slot.State) (va pa : Bool) (committed : Committed) (executed : Bool),
+  f11Encoding low high index →
+  before.ip = ip → state.psr = before.psr →
+  IA64Slot.SDM.ri before.psr = index.setWidth 64 →
+  before.psr.getLsbD 34 = false → before.psr &&& (0x28e000000000 : Word) = 0 →
+  IA64Slot.SDM.instructionDebug before.psr = false → before.psr.getLsbD 40 = false →
+  (if before.psr.getLsbD 36 then va else pa) = true →
+  let raw := FullDecodeSpec.slotBits low high index
+  let dest := raw.extractLsb' 6 7
+  let src := raw.extractLsb' 13 7
+  let slot := conversionSlot index
+  (prepareF2 predicates state.psr
+    (conversionAdmissionRecord dest src (raw.extractLsb' 0 6) raw ip index) = .dispatch →
+    canonicalSource (read src) ∧ sourceValue (read src) = state.fr src) →
+  cXfBundleCommit low high ip index (cConversionEntry predicates) read state fpsr =
+    .normal committed executed →
+  committed.2 = fpsr ∧
+  cFinishConversion
+    (some (cXfBundleCommit low high ip index (cConversionEntry predicates) read state fpsr))
+    before ip slot va pa =
+    some (sdmFinishedConversion before ip slot committed executed))
+"""
+
+[contract."route:tcg-f10-fcvt-fixed-rounding"]
+check = "floating"
+module = "Floating.Implementation"
+statement = """
+open IA64.Floating IA64.Floating.FixedRound in
+((∀ (unsigned : Bool) (low high ip : BitVec 64) (index : BitVec 2)
+  (read : BitVec 7 → Source) (state : FpWriteState) (fpsr : Word),
+  f10Encoding unsigned low high index →
+  let op := fxOperands (FullDecodeSpec.slotBits low high index)
+  canonicalSource (read op.src) →
+  sourceValue (read op.src) = state.fr op.src →
+  1 < op.dest →
+  cFxBundleWrite unsigned low high ip index read state fpsr =
+    (fxNumericValue (state.fr op.src) fpsr op.sf (op.immediate.getLsbD 1) unsigned).map
+      fun (reg, inexact, away) =>
+        (⟨fun i => if i = op.dest then reg else state.fr i, markFpModified op.dest state.psr,
+          state.live || decide (32 ≤ op.dest)⟩, inexact, away)) ∧
+(∀ (unsigned : Bool) (low high ip : BitVec 64) (index : BitVec 2)
+  (context : XmaContext) (read : BitVec 7 → Source) (state : FpWriteState) (fpsr : Word),
+  f10Encoding unsigned low high index →
+  XmaEntryFacts context state →
+  fpsr.getLsbD 12 = false →
+  let raw := FullDecodeSpec.slotBits low high index
+  let op := fxOperands raw
+  (prepareF2 context.predicates state.psr (fxAdmissionRecord op raw ip index) = .dispatch →
+    canonicalSource (read op.src) ∧ sourceValue (read op.src) = state.fr op.src) →
+  cFxBundleCommit unsigned low high ip index context read state fpsr =
+    fxStep op raw ip index context.predicates state fpsr unsigned)) ∧
+(∀ (unsigned : Bool) (low high ip : BitVec 64) (index : BitVec 2)
+  (read : BitVec 7 → Source) (predicates : Predicates) (state : FpWriteState) (fpsr : Word)
+  (before : IA64Slot.State) (va pa : Bool) (committed : Committed) (executed : Bool),
+  f10Encoding unsigned low high index → fpsr.getLsbD 12 = false →
+  before.ip = ip → state.psr = before.psr →
+  IA64Slot.SDM.ri before.psr = index.setWidth 64 →
+  before.psr.getLsbD 34 = false → before.psr &&& (0x28e000000000 : Word) = 0 →
+  IA64Slot.SDM.instructionDebug before.psr = false → before.psr.getLsbD 40 = false →
+  (if before.psr.getLsbD 36 then va else pa) = true →
+  let raw := FullDecodeSpec.slotBits low high index
+  let op := fxOperands raw
+  let slot := conversionSlot index
+  (prepareF2 predicates state.psr (fxAdmissionRecord op raw ip index) = .dispatch →
+    canonicalSource (read op.src) ∧ sourceValue (read op.src) = state.fr op.src) →
+  fxStep op raw ip index predicates state fpsr unsigned = some (.normal committed executed) →
+  cFinishConversion
+    (cFxBundleCommit unsigned low high ip index (cConversionEntry predicates) read state fpsr)
+    before ip slot va pa =
+    some (sdmFinishedConversion before ip slot committed executed))
+"""
+
+[contract."tcg:FADD"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FADD low high ip index =
+    expectedBundlePublished s o f abi exit site .FADD low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FADD) low high index →
+    (cBundlePublished s o f host abi exit site .FADD low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSUB"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FSUB low high ip index =
+    expectedBundlePublished s o f abi exit site .FSUB low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSUB) low high index →
+    (cBundlePublished s o f host abi exit site .FSUB low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMPY"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FMPY low high ip index =
+    expectedBundlePublished s o f abi exit site .FMPY low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMPY) low high index →
+    (cBundlePublished s o f host abi exit site .FMPY low high ip index).isSome = true)
+"""
+
+[contract."tcg:FNORM"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FNORM low high ip index =
+    expectedBundlePublished s o f abi exit site .FNORM low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FNORM) low high index →
+    (cBundlePublished s o f host abi exit site .FNORM low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMIN"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FMIN low high ip index =
+    expectedBundlePublished s o f abi exit site .FMIN low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMIN) low high index →
+    (cBundlePublished s o f host abi exit site .FMIN low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMAX"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FMAX low high ip index =
+    expectedBundlePublished s o f abi exit site .FMAX low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMAX) low high index →
+    (cBundlePublished s o f host abi exit site .FMAX low high ip index).isSome = true)
+"""
+
+[contract."tcg:FAMIN"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FAMIN low high ip index =
+    expectedBundlePublished s o f abi exit site .FAMIN low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FAMIN) low high index →
+    (cBundlePublished s o f host abi exit site .FAMIN low high ip index).isSome = true)
+"""
+
+[contract."tcg:FAMAX"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FAMAX low high ip index =
+    expectedBundlePublished s o f abi exit site .FAMAX low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FAMAX) low high index →
+    (cBundlePublished s o f host abi exit site .FAMAX low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMIN"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPMIN low high ip index =
+    expectedBundlePublished s o f abi exit site .FPMIN low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMIN) low high index →
+    (cBundlePublished s o f host abi exit site .FPMIN low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMAX"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPMAX low high ip index =
+    expectedBundlePublished s o f abi exit site .FPMAX low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMAX) low high index →
+    (cBundlePublished s o f host abi exit site .FPMAX low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPAMIN"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPAMIN low high ip index =
+    expectedBundlePublished s o f abi exit site .FPAMIN low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPAMIN) low high index →
+    (cBundlePublished s o f host abi exit site .FPAMIN low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPAMAX"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPAMAX low high ip index =
+    expectedBundlePublished s o f abi exit site .FPAMAX low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPAMAX) low high index →
+    (cBundlePublished s o f host abi exit site .FPAMAX low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FMA low high ip index =
+    expectedBundlePublished s o f abi exit site .FMA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMA) low high index →
+    (cBundlePublished s o f host abi exit site .FMA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMS"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FMS low high ip index =
+    expectedBundlePublished s o f abi exit site .FMS low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMS) low high index →
+    (cBundlePublished s o f host abi exit site .FMS low high ip index).isSome = true)
+"""
+
+[contract."tcg:FNMA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FNMA low high ip index =
+    expectedBundlePublished s o f abi exit site .FNMA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FNMA) low high index →
+    (cBundlePublished s o f host abi exit site .FNMA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPMA low high ip index =
+    expectedBundlePublished s o f abi exit site .FPMA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMA) low high index →
+    (cBundlePublished s o f host abi exit site .FPMA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMS"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPMS low high ip index =
+    expectedBundlePublished s o f abi exit site .FPMS low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMS) low high index →
+    (cBundlePublished s o f host abi exit site .FPMS low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPNMA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPNMA low high ip index =
+    expectedBundlePublished s o f abi exit site .FPNMA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPNMA) low high index →
+    (cBundlePublished s o f host abi exit site .FPNMA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FCVT_XF"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FCVT_XF low high ip index =
+    expectedBundlePublished s o f abi exit site .FCVT_XF low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FCVT_XF) low high index →
+    (cBundlePublished s o f host abi exit site .FCVT_XF low high ip index).isSome = true)
+"""
+
+[contract."tcg:FCVT_FX"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FCVT_FX low high ip index =
+    expectedBundlePublished s o f abi exit site .FCVT_FX low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FCVT_FX) low high index →
+    (cBundlePublished s o f host abi exit site .FCVT_FX low high ip index).isSome = true)
+"""
+
+[contract."tcg:FCVT_FXU"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FCVT_FXU low high ip index =
+    expectedBundlePublished s o f abi exit site .FCVT_FXU low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FCVT_FXU) low high index →
+    (cBundlePublished s o f host abi exit site .FCVT_FXU low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSELECT"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FSELECT low high ip index =
+    expectedBundlePublished s o f abi exit site .FSELECT low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSELECT) low high index →
+    (cBundlePublished s o f host abi exit site .FSELECT low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPACK"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPACK low high ip index =
+    expectedBundlePublished s o f abi exit site .FPACK low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPACK) low high index →
+    (cBundlePublished s o f host abi exit site .FPACK low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPCMP"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPCMP low high ip index =
+    expectedBundlePublished s o f abi exit site .FPCMP low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPCMP) low high index →
+    (cBundlePublished s o f host abi exit site .FPCMP low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPCVT"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPCVT low high ip index =
+    expectedBundlePublished s o f abi exit site .FPCVT low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPCVT) low high index →
+    (cBundlePublished s o f host abi exit site .FPCVT low high ip index).isSome = true)
+"""
+
+[contract."tcg:FCMP"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FCMP low high ip index =
+    expectedBundlePublished s o f abi exit site .FCMP low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FCMP) low high index →
+    (cBundlePublished s o f host abi exit site .FCMP low high ip index).isSome = true)
+"""
+
+[contract."tcg:FCLASS"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FCLASS low high ip index =
+    expectedBundlePublished s o f abi exit site .FCLASS low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FCLASS) low high index →
+    (cBundlePublished s o f host abi exit site .FCLASS low high ip index).isSome = true)
+"""
+
+[contract."tcg:FRCPA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FRCPA low high ip index =
+    expectedBundlePublished s o f abi exit site .FRCPA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FRCPA) low high index →
+    (cBundlePublished s o f host abi exit site .FRCPA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPRCPA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPRCPA low high ip index =
+    expectedBundlePublished s o f abi exit site .FPRCPA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPRCPA) low high index →
+    (cBundlePublished s o f host abi exit site .FPRCPA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FRSQRTA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FRSQRTA low high ip index =
+    expectedBundlePublished s o f abi exit site .FRSQRTA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FRSQRTA) low high index →
+    (cBundlePublished s o f host abi exit site .FRSQRTA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPRSQRTA"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = """
+open IA64FpPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : Cache)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  cBundlePublished s o f host abi exit site .FPRSQRTA low high ip index =
+    expectedBundlePublished s o f abi exit site .FPRSQRTA low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPRSQRTA) low high index →
+    (cBundlePublished s o f host abi exit site .FPRSQRTA low high ip index).isSome = true)
+"""
+
+[contract."tcg:FAND"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FAND low high ip index =
+    expectedBundle s o f abi exit site .FAND low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FAND) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FAND low high ip index).isSome = true)
+"""
+
+[contract."tcg:FANDCM"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FANDCM low high ip index =
+    expectedBundle s o f abi exit site .FANDCM low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FANDCM) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FANDCM low high ip index).isSome = true)
+"""
+
+[contract."tcg:FOR"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FOR low high ip index =
+    expectedBundle s o f abi exit site .FOR low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FOR) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FOR low high ip index).isSome = true)
+"""
+
+[contract."tcg:FXOR"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FXOR low high ip index =
+    expectedBundle s o f abi exit site .FXOR low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FXOR) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FXOR low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSWAP"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FSWAP low high ip index =
+    expectedBundle s o f abi exit site .FSWAP low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSWAP) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FSWAP low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSWAP_NL"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FSWAP_NL low high ip index =
+    expectedBundle s o f abi exit site .FSWAP_NL low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSWAP_NL) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FSWAP_NL low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSWAP_NR"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FSWAP_NR low high ip index =
+    expectedBundle s o f abi exit site .FSWAP_NR low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSWAP_NR) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FSWAP_NR low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMIX_LR"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMIX_LR low high ip index =
+    expectedBundle s o f abi exit site .FMIX_LR low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMIX_LR) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMIX_LR low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMIX_R"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMIX_R low high ip index =
+    expectedBundle s o f abi exit site .FMIX_R low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMIX_R) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMIX_R low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMIX_L"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMIX_L low high ip index =
+    expectedBundle s o f abi exit site .FMIX_L low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMIX_L) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMIX_L low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSXT_R"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FSXT_R low high ip index =
+    expectedBundle s o f abi exit site .FSXT_R low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSXT_R) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FSXT_R low high ip index).isSome = true)
+"""
+
+[contract."tcg:FSXT_L"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FSXT_L low high ip index =
+    expectedBundle s o f abi exit site .FSXT_L low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FSXT_L) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FSXT_L low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMERGE"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE low high ip index =
+    expectedBundle s o f abi exit site .FPMERGE low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMERGE) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMERGE_S"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE_S low high ip index =
+    expectedBundle s o f abi exit site .FPMERGE_S low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMERGE_S) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE_S low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPMERGE_SE"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE_SE low high ip index =
+    expectedBundle s o f abi exit site .FPMERGE_SE low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPMERGE_SE) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPMERGE_SE low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMERGE"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMERGE low high ip index =
+    expectedBundle s o f abi exit site .FMERGE low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMERGE) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMERGE low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMERGE_S"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMERGE_S low high ip index =
+    expectedBundle s o f abi exit site .FMERGE_S low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMERGE_S) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMERGE_S low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMERGE_SE"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FMERGE_SE low high ip index =
+    expectedBundle s o f abi exit site .FMERGE_SE low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FMERGE_SE) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FMERGE_SE low high ip index).isSome = true)
+"""
+
+[contract."tcg:FMOV"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  moveEncoding low high index →
+    let actual := IA64FpBitwise.cBundle s o f host abi exit site .FMERGE_S low high ip index
+    let expected := expectedBundle s o f abi exit site .FMERGE_S low high ip index
+    let operands := moveOperands low high ip index
+    operands.first = operands.second ∧ actual = expected ∧ actual.isSome = true
+"""
+
+[contract."tcg:FPABS"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPABS low high ip index =
+    expectedBundle s o f abi exit site .FPABS low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPABS) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPABS low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPNEG"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPNEG low high ip index =
+    expectedBundle s o f abi exit site .FPNEG low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPNEG) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPNEG low high ip index).isSome = true)
+"""
+
+[contract."tcg:FPNEGABS"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = """
+open IA64FpBitwise FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64FpBitwise.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64FpBitwise.cBundle s o f host abi exit site .FPNEGABS low high ip index =
+    expectedBundle s o f abi exit site .FPNEGABS low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (encodingForm .FPNEGABS) low high index →
+    (IA64FpBitwise.cBundle s o f host abi exit site .FPNEGABS low high ip index).isSome = true)
+"""
+
+[contract."tcg:XMA_L"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = """
+open IA64XmaPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64XmaPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64XmaPublication.cBundle s o f host abi exit site .XMA_L low high ip index =
+    expectedBundle s o f abi exit site .XMA_L low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .XMA_L) low high index →
+    (IA64XmaPublication.cBundle s o f host abi exit site .XMA_L low high ip index).isSome = true)
+"""
+
+[contract."tcg:XMA_H"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = """
+open IA64XmaPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64XmaPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64XmaPublication.cBundle s o f host abi exit site .XMA_H low high ip index =
+    expectedBundle s o f abi exit site .XMA_H low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .XMA_H) low high index →
+    (IA64XmaPublication.cBundle s o f host abi exit site .XMA_H low high ip index).isSome = true)
+"""
+
+[contract."tcg:XMA_HU"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = """
+open IA64XmaPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64XmaPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64XmaPublication.cBundle s o f host abi exit site .XMA_HU low high ip index =
+    expectedBundle s o f abi exit site .XMA_HU low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .XMA_HU) low high index →
+    (IA64XmaPublication.cBundle s o f host abi exit site .XMA_HU low high ip index).isSome = true)
+"""
+
+[contract."tcg:XMPY_HU"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = """
+open IA64XmaPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64XmaPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (low high ip : BitVec 64) (index : BitVec 2),
+  IA64XmaPublication.cBundle s o f host abi exit site .XMPY_HU low high ip index =
+    expectedBundle s o f abi exit site .XMPY_HU low high ip index ∧
+  (aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format .XMPY_HU) low high index →
+    (IA64XmaPublication.cBundle s o f host abi exit site .XMPY_HU low high ip index).isSome = true)
+"""
+
+[contract."route:tcg-m19-getf-assigned"]
+check = "fp-getf-frontend"
+module = "Floating.GetfFrontendImplementation"
+statement = """
+open IA64GetfPublication FullDecodeImplementation FullDecodeSpec in
+∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64GetfPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (op : IA64GetfPublication.Opcode) (low high ip : BitVec 64) (index : BitVec 2),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format op) low high index →
+  cBundle s o f host abi exit site op low high ip index =
+    expectedBundle s o f abi exit site op low high ip index ∧
+  (cBundle s o f host abi exit site op low high ip index).isSome = true
+"""
+
+[contract."route:tcg-m18-setf-assigned"]
+check = "fp-setf-frontend"
+module = "Floating.SetfFrontendImplementation"
+statement = """
+open IA64SetfPublication FullDecodeImplementation FullDecodeSpec in
+(∀ (s : IA64Slot.State) (o : IA64Alu.AluSlotOptions) (f : IA64SetfPublication.Context)
+  (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (exit : IA64GenericTail.ExitOptions)
+  (site : Nat) (op : IA64SetfPublication.Opcode) (low high ip : BitVec 64) (index : BitVec 2),
+  aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit (format op) low high index →
+  cBundle s o f host abi exit site op low high ip index =
+    expectedBundle s o f abi exit site op low high ip index ∧
+  (cBundle s o f host abi exit site op low high ip index).isSome = true) ∧
+(∀ raw : BitVec 32, cSingleFastValue raw = singleFastValueSpec raw)
+"""
+
+[contract."sdm-native:fand"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.Family .and"
+
+[contract."sdm-native:fandcm"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.Family .andComplement"
+
+[contract."sdm-native:for"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.Family .or"
+
+[contract."sdm-native:fxor"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.Family .xor"
+
+[contract."sdm-native:fmerge"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeMerge.Family"
+
+[contract."sdm-native:fabs"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeMerge.AliasContract .abs"
+
+[contract."sdm-native:fneg"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeMerge.AliasContract .neg"
+
+[contract."sdm-native:fnegabs"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeMerge.AliasContract .negabs"
+
+[contract."sdm-native:mov-fr"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeMerge.AliasContract .mov"
+
+[contract."sdm-native:fmix"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.MixFamily"
+
+[contract."sdm-native:fswap"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.SwapFamily"
+
+[contract."sdm-native:fsxt"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeLogical.ExtendFamily"
+
+[contract."sdm-native:fpack"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativePack.Family"
+
+[contract."sdm-native:xma"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = "IA64FpNativeXma.Family"
+
+[contract."sdm-native:xmpy"]
+check = "fp-xma-frontend"
+module = "Floating.XmaFrontendImplementation"
+statement = "IA64FpNativeXma.MultiplyFamily"
+
+[contract."sdm-native:fcvt.xf"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = "IA64FpNativeConversion.SignedFamily"
+
+[contract."sdm-native:fpmerge"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeParallelMerge.Family"
+
+[contract."sdm-native:fpabs"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeParallelMerge.AliasFamily .absolute"
+
+[contract."sdm-native:fpneg"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeParallelMerge.AliasFamily .negate"
+
+[contract."sdm-native:fpnegabs"]
+check = "fp-bitwise-frontend"
+module = "Floating.BitwiseFrontendImplementation"
+statement = "IA64FpNativeParallelMerge.AliasFamily .negativeAbsolute"
+
+[contract."route:tcg-f5-fclass-projected-effects"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = "IA64FpNativeClass.Family"
+
+[contract."route:tcg-f10-fcvt-projected-exceptions"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = "IA64FpNativeConversion.ToIntegerFamily"
+
+[contract."route:tcg-f3-fselect-writeback"]
+check = "fp-frontend"
+module = "Floating.FrontendImplementation"
+statement = "IA64FpNativeSelect.Writeback"

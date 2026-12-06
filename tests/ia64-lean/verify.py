@@ -28,12 +28,34 @@ CHECKS = {
     "decode": "Decode/check.py",
     "exception-entry": "ExceptionEntry/check.py",
     "exception-entry-alu": "ExceptionEntry/join.py",
+    "exception-entry-banks": "ExceptionEntry/banks.py",
     "floating": "Floating/check.py",
+    "fp-approximation": "Floating/approximation.py",
+    "fp-minmax": "Floating/minmax.py",
+    "fp-frontend": "Floating/frontend.py",
+    "fp-bitwise-frontend": "Floating/frontend_bitwise.py",
+    "fp-xma-frontend": "Floating/xma_frontend.py",
+    "fp-getf-frontend": "Floating/getf_frontend.py",
+    "fp-setf-frontend": "Floating/setf_frontend.py",
+    "helper-emitters": "HelperEmitters/check.py",
     "full-decode": "FullDecode/check.py",
+    "integer-disposition": "FullDecode/integer_disposition.py",
+    "dahr-old-models": "FullDecode/dahr.py",
+    "functions": "Functions/check.py",
+    "native-register-bundle": "Functions/native_register_bundle.py",
+    "ia32-bridge": "Ia32/check.py",
+    "ia32-logic": "Ia32/logic.py",
     "integer": "Integer/check.py",
     "llvm": "Llvm/check.py",
+    "llvm-completion": "Llvm/Runtime/completion.py",
+    "llvm-guard": "Llvm/guard.py",
+    "llvm-lowering": "Llvm/Lowering/check.py",
+    "llvm-memory-ir": "Llvm/Lowering/memory.py",
+    "llvm-runtime": "Llvm/Runtime/check.py",
     "memory": "Memory/check.py",
+    "migration": "Migration/check.py",
     "mmu": "Mmu/check.py",
+    "mmio-acceptance": "Ordering/acceptance.py",
     "optimizer": "Optimizer/check.py",
     "optimizer-copy": "Optimizer/copy.py",
     "optimizer-payload": "Optimizer/payload.py",
@@ -45,30 +67,56 @@ CHECKS = {
     "simd": "Simd/check.py",
     "slot-control": "SlotControl/check.py",
     "slot-control-alu": "SlotControl/alu.py",
+    "slot-control-compare": "SlotControl/compare.py",
+    "slot-control-empty-hint": "SlotControl/empty_hint.py",
     "slot-control-bundle": "SlotControl/bundle.py",
     "slot-control-movl": "SlotControl/movl.py",
+    "slot-control-dep-imm": "SlotControl/dep_imm.py",
     "system": "System/check.py",
     "tcg": "Tcg/check.py",
     "tcg-memory": "TcgMemory/check.py",
     "traceorder": "TraceOrder/check.py",
 }
-SUPPLEMENTARY_CHECKS = {"llvm", "ordering"}
+SUPPLEMENTARY_CHECKS = {
+    "llvm", "llvm-completion", "llvm-guard", "llvm-lowering", "llvm-memory-ir", "llvm-runtime",
+}
 GENERATED_MODULES = {
     "Branch.Implementation": "branch",
     "ExceptionEntry.Implementation": "exception-entry",
     "ExceptionEntry.AluImplementation": "exception-entry-alu",
+    "ExceptionEntry.BankImplementation": "exception-entry-banks",
     "Floating.Implementation": "floating",
+    "Floating.ApproximationImplementation": "fp-approximation",
+    "Floating.MinMaxImplementation": "fp-minmax",
+    "Floating.FrontendImplementation": "fp-frontend",
+    "Floating.BitwiseFrontendImplementation": "fp-bitwise-frontend",
+    "Floating.XmaFrontendImplementation": "fp-xma-frontend",
+    "Floating.GetfFrontendImplementation": "fp-getf-frontend",
+    "Floating.SetfFrontendImplementation": "fp-setf-frontend",
+    "HelperEmitters.Implementation": "helper-emitters",
     "FullDecode.Implementation": "full-decode",
+    "FullDecode.DahrImplementation": "dahr-old-models",
+    "Functions.Implementation": "functions",
+    "Functions.NativeRegisterBundle": "native-register-bundle",
+    "Ia32.LogicImplementation": "ia32-logic",
+    "Llvm.GuardImplementation": "llvm-guard",
+    "Llvm.LoweringImplementation": "llvm-lowering",
+    "Llvm.RuntimeImplementation": "llvm-runtime",
     "Memory.Implementation": "memory",
     "Optimizer.Implementation": "optimizer",
     "Optimizer.CopyImplementation": "optimizer-copy",
     "Optimizer.PayloadImplementation": "optimizer-payload",
     "Optimizer.SlotImplementation": "optimizer-slot",
+    "Ordering.AcceptanceImplementation": "mmio-acceptance",
     "Rse.Implementation": "rse",
+    "Simd.Implementation": "simd",
     "SlotControl.Implementation": "slot-control",
     "SlotControl.AluImplementation": "slot-control-alu",
+    "SlotControl.CompareImplementation": "slot-control-compare",
+    "SlotControl.EmptyHintImplementation": "slot-control-empty-hint",
     "SlotControl.BundleImplementation": "slot-control-bundle",
     "SlotControl.MovlImplementation": "slot-control-movl",
+    "SlotControl.DepImmImplementation": "slot-control-dep-imm",
     "TcgMemory.Implementation": "tcg-memory",
     "TraceOrder.Implementation": "traceorder",
 }
@@ -77,16 +125,27 @@ FOCUSED_REPORTS = {
     "floating": "tcg:",
     "integer": "tcg:",
     "llvm": "llvm:",
+    "llvm-lowering": "llvm:",
+    "llvm-memory-ir": "llvm:",
     "purges": "tcg:",
     "simd": "tcg:",
     "slot-control": "tcg:",
     "slot-control-alu": "tcg:",
+    "slot-control-compare": "tcg:",
+    "fp-frontend": "tcg:",
+    "fp-bitwise-frontend": "tcg:",
+    "fp-xma-frontend": "tcg:",
+    "slot-control-empty-hint": "tcg:",
     "tcg": "tcg:",
     "tcg-memory": "tcg:",
 }
 PROOF_AREAS = (
-    DIRECTORY, DIRECTORY / "Branch", DIRECTORY / "ExceptionEntry", DIRECTORY / "Floating",
-    DIRECTORY / "FullDecode", DIRECTORY / "Optimizer", DIRECTORY / "Rse", DIRECTORY / "SlotControl",
+    DIRECTORY, DIRECTORY / "Branch", DIRECTORY / "ExceptionEntry",
+    DIRECTORY / "Floating",
+    DIRECTORY / "FullDecode", DIRECTORY / "Functions", DIRECTORY / "HelperEmitters",
+    DIRECTORY / "Ia32", DIRECTORY / "Llvm",
+    DIRECTORY / "Llvm" / "Lowering", DIRECTORY / "Llvm" / "Runtime",
+    DIRECTORY / "Optimizer", DIRECTORY / "Ordering", DIRECTORY / "Rse", DIRECTORY / "Simd", DIRECTORY / "SlotControl",
     DIRECTORY / "TcgMemory", DIRECTORY / "TraceOrder",
 )
 FOCUSED_SCOPES = {
@@ -98,8 +157,6 @@ FOCUSED_SCOPES = {
     "feature:rse": ("rse", "backing-store arithmetic, RNAT and rotation helpers"),
     "feature:translation": ("mmu", "page rights, Merced hit qualification and VHPT arithmetic"),
     "ordering:alat-race": ("alat", "conditional paired-generation and store-token results"),
-    "ordering:ia64-on-aarch64": ("ordering", "cacheable load/store barrier projections"),
-    "ordering:ia64-on-amd64": ("ordering", "cacheable load/store barrier projections"),
     "ordering:purge-shootdown": ("purges", "local and peer effects with conditional scheduling"),
     "refinement:architecture": ("refinement", "finite refinement of the endian selector"),
     "refinement:tcg": ("refinement", "finite refinement of the endian selector"),
@@ -110,9 +167,9 @@ FOCUSED_SCOPES = {
     "route:tcg-fp-format": ("floating", "binary and spill representation projections"),
     "route:tcg-memory": ("tcg-memory", "scalar aligned WB values, ordering and abort projection"),
     "route:tcg-simd": ("simd", "packed arithmetic and comparison value projections"),
+    "route:llvm-resume": ("llvm-completion", "architectural bookkeeping after successful completion"),
 }
 RECORDED_WITNESSES = {
-    "ordering:amd64-narrow-cmpxchg-rel": "ordering",
     "ordering:fused-release-loop": "memory",
     "ordering:tcg-narrow-cmpxchg-rel": "traceorder",
 }
@@ -339,7 +396,11 @@ def verify_proofs(records):
             names, lean_code = proof_claims(claims)
             path.write_text(f"{source}\n{lean_code}\n", encoding="utf-8")
             lean = ["lake", "env", "lean"]
-            if check == "full-decode":
+            if check in {
+                "full-decode", "fp-frontend", "fp-bitwise-frontend", "fp-xma-frontend",
+                "fp-getf-frontend", "fp-setf-frontend", "slot-control-compare",
+                "slot-control-empty-hint", "slot-control-movl", "slot-control-dep-imm",
+            }:
                 lean += ["-s", "32768"]
             output = check_command([*lean, str(path)], capture=True)
             check_axioms(output, names)
@@ -448,6 +509,7 @@ def main():
         manual_inputs = [argument for directory in args.check_sdm
                          for argument in ("--sdm-dir", str(directory.resolve()))]
         check_command([sys.executable, "Manual/check.py", *manual_inputs])
+        check_command([sys.executable, CHECKS["fp-approximation"], *manual_inputs])
         if not (args.inventory or strict or args.check or args.verify_bindings):
             return 0
 

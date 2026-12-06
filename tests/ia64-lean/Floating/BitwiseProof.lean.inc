@@ -67,11 +67,15 @@ theorem cFastIsNotNaT (src : Source) (orphan : Bool) (fast : cBitwiseFast src or
 
 theorem cTcgBits_matches (form : BitwiseForm) (a b : Word) :
     cTcgBits form a b = bitwisePayload form a b := by
-  cases form <;> dsimp only [cTcgBits, bitwisePayload] <;> bv_decide
+  cases form <;> dsimp only [cTcgBits, bitwisePayload] <;>
+    (try simp only [BitVec.ushiftRight_eq_extractLsb'_of_lt (by decide : 32 < 64),
+      BitVec.shiftLeft_eq_concat_of_lt (by decide : 32 < 64)]) <;> bv_decide
 
 theorem cHelperBits_matches (form : BitwiseForm) (a b : Word) :
     cHelperBits form a b = bitwisePayload form a b := by
-  cases form <;> dsimp only [cHelperBits, bitwisePayload] <;> bv_decide
+  cases form <;> dsimp only [cHelperBits, bitwisePayload] <;>
+    (try simp only [BitVec.ushiftRight_eq_extractLsb'_of_lt (by decide : 31 < 64),
+      BitVec.ushiftRight_eq_extractLsb'_of_lt (by decide : 63 < 64)]) <;> bv_decide
 
 theorem cBitwiseHelper_matches (form : BitwiseForm) (a b : Source)
     (ha : canonicalSource a) (hb : canonicalSource b) :

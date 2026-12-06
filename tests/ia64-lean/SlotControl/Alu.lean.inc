@@ -165,4 +165,25 @@ theorem bundleRefines (tag : Opcode) (low high ip : Word) (index : BitVec 2)
   dsimp only [actual]
   rw [decoded, stopped]
 
+theorem sdmBundleRefines (tag : Opcode) (low high ip : Word) (index : BitVec 2)
+    (s : Joined α) (facts : IA64Tcg.Facts) (ctx : Context)
+    (encoding : aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit
+      (format tag) low high index)
+    (sound : IA64Tcg.Sound s.data (sdmRecord tag (slotBits low high index) ip index) facts)
+    (entry : EntryFacts s (sdmRecord tag (slotBits low high index) ip index)
+      {ctx with stopAfter := templateAddStop (templateBits low) index}) :
+    selected tag low high ip index ∧
+      ∃ inputs, OperandChoice s.data (sdmRecord tag (slotBits low high index) ip index) inputs ∧
+        sourceBundleStep tag low high ip index s facts ctx =
+          sdmBundleStep tag low high ip index s inputs ctx := by
+  have present : selected tag low high ip index :=
+    (decodeComplete tag low high ip index).2.mpr encoding
+  have decoded := decodedRecord_eq tag low high ip index present
+  have stopped := emittedStop_matches (templateBits low) index encoding.1
+  refine ⟨present, bundleRefines tag low high ip index s facts ctx present ?_ ?_⟩
+  · rw [decoded]
+    exact sound
+  · rw [decoded, stopped]
+    exact entry
+
 end IA64Alu

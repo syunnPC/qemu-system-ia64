@@ -15,6 +15,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "Decode"))
 from check import ROOT, c_function, expression, get_match, run_lean, uncomment
+from reset_cpuid import project_cpuid, project_rse
 
 IRR_FUNCTIONS = (
     ("bool", "sapic_vector_active"),
@@ -186,6 +187,45 @@ def c{name} (psr imm : Word) : Word :=
     return "\n".join(definitions)
 
 
+def project_pal_drain(root):
+    pal = uncomment((root / "target/ia64/arch/pal.c").read_text())
+    arguments = [f"IA64_PAL_GR_ARG{i}" for i in range(1, 4)]
+    tests = "&&".join(r"env->gr\[" + reg + r"\]==([^;&]+)" for reg in arguments)
+    reserved_start = get_match(
+        r"^static bool pal_reserved_args_are_zero\(CPUIA64State \*env\)\s*\{",
+        pal, "PAL reserved argument helper",
+    ).start()
+    zeros = get_match(r"return" + tests + ";",
+                      body(pal[reserved_start:], "pal_reserved_args_are_zero"),
+                      "PAL reserved arguments", full=True).groups()
+    good, bad, *values = get_match(
+        r"env->gr\[IA64_PAL_GR_STATUS\]=pal_reserved_args_are_zero\(env\)"
+        r"\?(PAL_\w+):(PAL_\w+);"
+        + "".join(rf"env->gr\[IA64_PAL_GR_RESULT{i}\]=([^;]+);" for i in range(1, 4)),
+        body(pal, "pal_mc_drain"), "PAL_MC_DRAIN result", full=True,
+    ).groups()
+    get_match(r"casePAL_MC_DRAIN:pal_mc_drain\(env\);break;",
+              body(pal, "ia64_pal_dispatch"), "PAL_MC_DRAIN dispatch")
+    index = expression(macro(pal, "PAL_MC_DRAIN"), {})
+    supported = signed_value(macro(pal, good).strip().removeprefix("(").removesuffix(")"), {})
+    rejected = signed_value(macro(pal, bad).strip().removeprefix("(").removesuffix(")"), {})
+    checks = " ∧ ".join(f"arg{i} = {expression(zero, {})}"
+                        for i, zero in enumerate(zeros, 1))
+    results = ", ".join(expression(value, {}) for value in values)
+    spec = (HERE / "PalDrain.lean.inc").read_text()
+    return spec + f"""
+def cPalMcDrainIndex : Word := {index}
+theorem cPalMcDrainIndex_correct : cPalMcDrainIndex = 22 := by decide
+
+def cPalMcDrain (arg1 arg2 arg3 : Word) : Word × Word × Word × Word :=
+  (if {checks} then {supported} else {rejected}, {results})
+
+theorem cPalMcDrain_correct (arg1 arg2 arg3 : Word) :
+    cPalMcDrain arg1 arg2 arg3 = drainedPalResult arg1 arg2 arg3 := by
+  rfl
+"""
+
+
 THEOREMS = """
 theorem cRank_correct (v : Vector) : cRank v + 1 = priority v := by
   simp only [cRank, priority]
@@ -275,16 +315,27 @@ def main():
     root = options.source_root.resolve()
     source = uncomment((root / "target/ia64/arch/interrupt.c").read_text())
     header = uncomment((root / "target/ia64/cpu.h").read_text())
+    cpu = uncomment((root / "target/ia64/cpu.c").read_text())
+    system = uncomment((root / "target/ia64/arch/system.c").read_text())
+    translate = uncomment((root / "target/ia64/translate/translate.c").read_text())
+    generator = uncomment((root / "target/ia64/translate/gen-system.c").read_text())
+    helper = uncomment((root / "target/ia64/helper/helper-system.c").read_text())
+    parameters = dict(body=body, expression=expression, get_match=get_match, macro=macro)
+    rse = project_rse(cpu, header, **parameters)
+    cpuid = project_cpuid(cpu, system, translate, generator, helper, compact=compact,
+                          **parameters)
     with tempfile.TemporaryDirectory(prefix="ia64-system-lean-") as tmp:
         work = Path(tmp)
         (work / "System").mkdir()
         run_lean(work, HERE / "Spec.lean", "-o", str(work / "System/Spec.olean"))
         proof = work / "SystemSource.lean"
         proof.write_text("import System.Spec\nopen IA64.System\n" +
-                         project_sapic(source, header) + project_psr(root, header) + THEOREMS)
+                         project_sapic(source, header) + project_psr(root, header) + THEOREMS +
+                         (HERE / "ResetCpuId.lean.inc").read_text() + rse + cpuid +
+                         project_pal_drain(root))
         run_lean(work, proof)
         count = check_sapic_c(work, source, header)
-    print(f"IA-64 SAPIC priority, masks and PSR updates verified ({count} C IVR/EOI states)")
+    print(f"IA-64 SAPIC, PSR, reset RSE, CPUID and PAL_MC_DRAIN projections verified ({count} C IVR/EOI states)")
 
 
 if __name__ == "__main__":

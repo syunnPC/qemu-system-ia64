@@ -1,6 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 [source]
+"include/exec/memop.h" = "b8852c91479cd50307c1993049590233d3889ed46a031d19d4cb140447496432"
+"include/exec/memopidx.h" = "a1cc840ff85e0bf59aaeb16e68e7a1f3dac8b0df38e205250e175c013c01b3aa"
+"accel/tcg/plugin-gen.c" = "f3c7a5e0f64ead3308d7fbb749e8642dbf1538d49365e4d839b06e5e30de4b53"
+"accel/tcg/tcg-runtime.h" = "d9b5d26acee9f003023ec8b6cfe3347f3015bec3b0b3211448bea44f99a71e5b"
+"include/exec/plugin-gen.h" = "9d8daac6e75d6a6bdf0f3217ed228470a00bd035b49ce8fb2fb2399e6f7c26e5"
+"tcg/region.c" = "bfe84bf0b57a28cdfe61e2a6fa3952b9d4ede69b781a4fef5f7a7268b346abe1"
+"accel/tcg/translator.c" = "9fa58ec7ea7249c2fbf88477a4a2788c209963a2f23a617968adb1d950cf4fa5"
+"include/exec/helper-gen.h.inc" = "bdc1f11c79b0538f9e7e3a12bbe3b75c263dd0a6565409e939f29e495686ecb3"
+"include/exec/helper-head.h.inc" = "1e2e8f071abd89510d3da8e7e01301341c3d4b760ebbb0425eb79fe43dc99375"
+"target/ia64/translate/translate.h" = "1421a93ebda89b009a759b1cf1987165d4cdbfc0f7059b63b9c21836c1583549"
 "accel/tcg/atomic_template.h" = "352ec0906ee270cae4f7cee10b67a3fb092fb8251106ffe131ce2216c11627d4"
 "accel/tcg/backend-ldst.h" = "768a75e8d45c53cf53eb30d644a61238495f7047ee6df5eb5e4f67bdb827eee2"
 "accel/tcg/cputlb.c" = "960b1114784658c397928bc4b7781781d28d8e76d593ca93668edd9320b223d8"
@@ -22,6 +32,17 @@
 "tcg/optimize.c" = "12cd795c7371d5e6228d0be7b27ddc273ddc2b42e1bad69e613bdfb5f205c83f"
 "tcg/tcg-op-ldst.c" = "ac15c84fa6de0ae9fea3ecea70cd2e8d53eee897cf6685b2be24f6f87eb3bc65"
 "tcg/tcg-op.c" = "26590038bb6fb35bf518396496c9d488e748cc9891dc7b88bb8793243b34cd71"
+"include/tcg/tcg-opc.h" = "3e47eed754c6b688599d9650d6a874ace7ee0fc60bb1329c2972801f11cd1220"
+"include/tcg/tcg.h" = "556b00023e5a21c940e0ba41006d90fc3959fae9166970e743b69d82610148af"
+"tcg/tcg.c" = "fa90960ed269e0cdf58384b36db2ee11c09bef602ee9018ce74cabe16c351fdc"
+"target/ia64/decoder.h" = "f5fafb4959a901d541c907b1c94bf9bba5b30b445ae24128a4628b31ea9bc6e2"
+"target/ia64/decode/decode.h" = "a74d375447866636c3020ccd11b9d1b8f6c510b0a1f593b74cae926fa301a4ef"
+"target/ia64/decode/opcode.inc" = "8b0b6eb184e62471f9fdf9fb668b93fec168450853725af38081a6e88254c9b4"
+"target/ia64/decode/opcode.h" = "2d224198bad020b34a6378fa695693ab6a7c44ba1e801ae24137160392c2ab75"
+"target/ia64/decode/operand.h" = "2a018164e354a82fc0d3134b5a615bfe1ddb3211306969e0cbd1efde03df9389"
+"target/ia64/translate/gen-integer.c" = "03d64192da868794e715da07b9c6889a92063b13f211815448cf741f89a966cc"
+"target/ia64/cpu.h" = "0248204f0a5465666fbb7ec0021c69406ac3ca07fbd6f200c5bd2ad2708d5427"
+"target/ia64/helper.h" = "10e02bee2e0c44688b79f625c95c6eae6a2561f78ad11ff12e44a2c425712b0f"
 
 [proof."ordering:tcg-observation-graph"]
 theorem = "TraceOrder.Lowering.observationGraph"
@@ -80,4 +101,263 @@ sources = [
   "tcg/optimize.c",
   "tcg/tcg-op-ldst.c",
   "tcg/tcg-op.c",
+]
+
+[proof."route:tcg-m24-mf-emission"]
+theorem = "IA64FenceEmission.bundleFenceRefines"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+]
+
+[proof."tcg:MF"]
+theorem = "IA64FenceEmission.Stream.mfStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."tcg:MF_A"]
+theorem = "IA64FenceEmission.Stream.mfAStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."tcg:SYNC_I"]
+theorem = "IA64SystemM24.syncIStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."tcg:FWB"]
+theorem = "IA64SystemM24.fwbStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."tcg:SRLZ"]
+theorem = "IA64SystemM24.Serialize.srlzIStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."tcg:SRLZ_D"]
+theorem = "IA64SystemM24.Serialize.srlzDStream"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+]
+
+[proof."ordering:tcg-barrier-ir"]
+theorem = "TraceOrder.GenericBarrier.contract"
+sources = [
+  "include/exec/memop.h",
+  "include/exec/memopidx.h",
+  "include/tcg/tcg-mo.h",
+  "target/ia64/cpu.c",
+  "target/ia64/translate/gen-memory.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "tcg/optimize.c",
+  "tcg/tcg-op-ldst.c",
+  "tcg/tcg-op.c",
+]
+
+[proof."ordering:tcg-local-bypass"]
+theorem = "TraceOrder.GenericBypass.contract"
+sources = [
+  "accel/tcg/backend-ldst.h",
+  "accel/tcg/cputlb.c",
+  "include/tcg/tcg-mo.h",
+  "target/ia64/cpu.c",
+  "target/ia64/exec-access.c",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg-op-ldst.c",
+]
+
+[proof."sdm-native:fwb"]
+theorem = "IA64FwbFamily.family"
+sources = [
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "include/tcg/tcg-opc.h",
+  "include/tcg/tcg.h",
+  "include/tcg/tcg-mo.h",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "accel/tcg/translator.c",
+  "include/exec/helper-head.h.inc",
+  "include/exec/helper-gen.h.inc",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
 ]

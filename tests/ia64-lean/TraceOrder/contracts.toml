@@ -42,3 +42,281 @@ statement = """
     TraceOrder.Examples.narrowOrder) →
   (∃ v, TraceOrder.GuestExecution TraceOrder.Examples.narrow v))
 """
+
+[contract."route:tcg-m24-mf-emission"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (form : IA64FenceEmission.Form) (low high ip : BitVec 64) (index : BitVec 2)
+    (s : IA64Add.Joined α) (context : IA64Add.Context) (knownZero knownOne : BitVec 64),
+  IA64FenceEmission.encoding form low high index →
+  let raw := FullDecodeSpec.slotBits low high index
+  let i := IA64FenceEmission.referenceDecoded raw ip index
+  let qp := raw.extractLsb' 0 6
+  IA64FenceEmission.PredicateSound knownZero knownOne qp (IA64FenceEmission.runtimePredicate s) →
+  IA64Add.EntryFacts s i
+    {context with stopAfter := IA64Add.templateAddStop (FullDecodeSpec.templateBits low) index} →
+  let wire := IA64FenceEmission.decodedWire form low high ip index
+  let emittedQp := wire.extractLsb' 218 6
+  let ops := IA64FenceEmission.emittedBody emittedQp
+    (IA64FenceEmission.cachedPredicate knownZero knownOne emittedQp)
+  wire.getLsbD 394 = true ∧
+    ops = IA64FenceEmission.expectedBody qp
+      (IA64FenceEmission.cachedPredicate knownZero knownOne qp) ∧
+    IA64FenceEmission.executedMasks (IA64FenceEmission.runtimePredicate s) false ops =
+      (if IA64Tcg.SDM.qualified s.data qp.toFin then [0x0f] else []) ∧
+    IA64Add.emittedSlot s (IA64FenceEmission.projectedSlot wire)
+        (IA64FenceEmission.sourceOutcome s ops)
+        {context with stopAfter := FullDecodeImplementation.cStop (FullDecodeSpec.templateBits low) index} =
+      IA64Add.referenceSlot s i (IA64FenceEmission.referenceOutcome s qp)
+        {context with stopAfter := IA64Add.templateAddStop (FullDecodeSpec.templateBits low) index}
+"""
+
+[contract."tcg:MF"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : BitVec 64) (index : BitVec 2)
+    (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : BitVec 64) (host : IA64HelperEmitters.Host)
+    (abi : IA64GenericTail.Abi) (site : Nat) (tb : IA64FenceEmission.TbContext)
+    (pcNext : BitVec 64),
+  IA64FenceEmission.encoding .mf low high index →
+  let raw := FullDecodeSpec.slotBits low high index
+  let i := IA64FenceEmission.referenceDecoded raw ip index
+  let qp := raw.extractLsb' 0 6
+  let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+  let template := FullDecodeSpec.templateBits low
+  let sourceCtx := {c with stopAfter := FullDecodeImplementation.cStop template index}
+  let referenceCtx := {c with stopAfter := IA64Add.templateAddStop template index}
+  IA64FenceEmission.PredicateSound knownZero knownOne qp (IA64FenceEmission.runtimePredicate s) →
+  IA64Add.EntryFacts s i referenceCtx →
+  let wire := IA64FenceEmission.decodedWire .mf low high ip index
+  let src := IA64FenceEmission.projectedSlot wire
+  let srcSlot := IA64Add.realSlot src.ri
+  let refSlot := IA64Add.realSlot i.ri
+  let emittedQp := wire.extractLsb' 218 6
+  let ops := IA64FenceEmission.emittedBody emittedQp
+    (IA64FenceEmission.cachedPredicate knownZero knownOne emittedQp)
+  let srcPublication := IA64FenceEmission.sourceSlotPublication host abi site s.control
+    ⟨src.ip, srcSlot.number⟩ srcSlot sourceCtx ops tb.options
+  let refPublication := IA64FenceEmission.referenceSlotPublication abi site s.control
+    i.ip refSlot referenceCtx
+    (IA64FenceEmission.expectedBody qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp))
+    tb.options
+  wire.getLsbD 394 = true ∧
+    IA64FenceEmission.Stream.sourceSlot srcPublication src.ip srcSlot sourceCtx
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext =
+      IA64FenceEmission.Stream.referenceStream refPublication i.ip refSlot referenceCtx
+        (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext ∧
+    IA64FenceEmission.executedMasks (IA64FenceEmission.runtimePredicate s) false ops =
+      (if IA64Tcg.SDM.qualified s.data qp.toFin then [0x0f] else []) ∧
+    IA64Add.emittedSlot s src (IA64FenceEmission.sourceOutcome s ops) sourceCtx =
+      IA64Add.referenceSlot s i (IA64FenceEmission.referenceOutcome s qp) referenceCtx
+"""
+
+[contract."tcg:MF_A"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : BitVec 64) (index : BitVec 2)
+    (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : BitVec 64) (host : IA64HelperEmitters.Host)
+    (abi : IA64GenericTail.Abi) (site : Nat) (tb : IA64FenceEmission.TbContext)
+    (pcNext : BitVec 64),
+  IA64FenceEmission.encoding .mfA low high index →
+  let raw := FullDecodeSpec.slotBits low high index
+  let i := IA64FenceEmission.referenceDecoded raw ip index
+  let qp := raw.extractLsb' 0 6
+  let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+  let template := FullDecodeSpec.templateBits low
+  let sourceCtx := {c with stopAfter := FullDecodeImplementation.cStop template index}
+  let referenceCtx := {c with stopAfter := IA64Add.templateAddStop template index}
+  IA64FenceEmission.PredicateSound knownZero knownOne qp (IA64FenceEmission.runtimePredicate s) →
+  IA64Add.EntryFacts s i referenceCtx →
+  let wire := IA64FenceEmission.decodedWire .mfA low high ip index
+  let src := IA64FenceEmission.projectedSlot wire
+  let srcSlot := IA64Add.realSlot src.ri
+  let refSlot := IA64Add.realSlot i.ri
+  let emittedQp := wire.extractLsb' 218 6
+  let ops := IA64FenceEmission.emittedBody emittedQp
+    (IA64FenceEmission.cachedPredicate knownZero knownOne emittedQp)
+  let srcPublication := IA64FenceEmission.sourceSlotPublication host abi site s.control
+    ⟨src.ip, srcSlot.number⟩ srcSlot sourceCtx ops tb.options
+  let refPublication := IA64FenceEmission.referenceSlotPublication abi site s.control
+    i.ip refSlot referenceCtx
+    (IA64FenceEmission.expectedBody qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp))
+    tb.options
+  wire.getLsbD 394 = true ∧
+    IA64FenceEmission.Stream.sourceSlot srcPublication src.ip srcSlot sourceCtx
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext =
+      IA64FenceEmission.Stream.referenceStream refPublication i.ip refSlot referenceCtx
+        (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext ∧
+    IA64FenceEmission.executedMasks (IA64FenceEmission.runtimePredicate s) false ops =
+      (if IA64Tcg.SDM.qualified s.data qp.toFin then [0x0f] else []) ∧
+    IA64Add.emittedSlot s src (IA64FenceEmission.sourceOutcome s ops) sourceCtx =
+      IA64Add.referenceSlot s i (IA64FenceEmission.referenceOutcome s qp) referenceCtx
+"""
+
+[contract."tcg:SYNC_I"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : FullDecodeSpec.Word) (index : BitVec 2)
+    (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : FullDecodeSpec.Word) (host : IA64FenceEmission.Host) (abi : IA64FenceEmission.Abi) (site : Nat)
+    (tb : IA64FenceEmission.TbContext) (pcNext : FullDecodeSpec.Word),
+    (IA64SystemM24.legal IA64SystemM24.Form.syncI low high index) →
+    let raw := FullDecodeSpec.slotBits low high index
+    let reference := IA64FenceEmission.referenceDecoded raw ip index
+    let qp := raw.extractLsb' 0 6
+    let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+    let template := FullDecodeSpec.templateBits low
+    let srcC := {c with stopAfter := FullDecodeImplementation.cStop template index}
+    let refC := {c with stopAfter := IA64Add.templateAddStop template index}
+    IA64FenceEmission.PredicateSound knownZero knownOne qp (IA64FenceEmission.runtimePredicate s) →
+    IA64Add.EntryFacts s reference refC →
+    let w := IA64SystemM24.wire IA64SystemM24.Form.syncI low high ip index
+    let src := IA64FenceEmission.projectedSlot w
+    let sqp := w.extractLsb' 218 6
+    let actual := IA64FenceEmission.sourceSlotPublication host abi site s.control ⟨src.ip, (IA64Add.realSlot src.ri).number⟩
+      (IA64Add.realSlot src.ri) srcC (IA64SystemM24.cEmptyBody sqp (IA64FenceEmission.cachedPredicate knownZero knownOne sqp)) tb.options
+    let expected := IA64FenceEmission.referenceSlotPublication abi site s.control reference.ip (IA64Add.realSlot reference.ri) refC
+      (IA64SystemM24.emptyBody qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp)) tb.options
+    w.getLsbD 394 = true ∧
+    IA64FenceEmission.Stream.sourceSlot actual src.ip (IA64Add.realSlot src.ri) srcC
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext =
+    IA64FenceEmission.Stream.referenceStream expected reference.ip (IA64Add.realSlot reference.ri) refC
+      (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext ∧
+    IA64Add.emittedSlot s src (IA64SystemM24.outcome s sqp) srcC =
+      IA64Add.referenceSlot s reference (IA64SystemM24.outcome s qp) refC
+"""
+
+[contract."tcg:FWB"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : FullDecodeSpec.Word) (index : BitVec 2)
+    (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : FullDecodeSpec.Word) (host : IA64FenceEmission.Host) (abi : IA64FenceEmission.Abi) (site : Nat)
+    (tb : IA64FenceEmission.TbContext) (pcNext : FullDecodeSpec.Word),
+    (IA64SystemM24.legal IA64SystemM24.Form.fwb low high index) →
+    let raw := FullDecodeSpec.slotBits low high index
+    let reference := IA64FenceEmission.referenceDecoded raw ip index
+    let qp := raw.extractLsb' 0 6
+    let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+    let template := FullDecodeSpec.templateBits low
+    let srcC := {c with stopAfter := FullDecodeImplementation.cStop template index}
+    let refC := {c with stopAfter := IA64Add.templateAddStop template index}
+    IA64FenceEmission.PredicateSound knownZero knownOne qp (IA64FenceEmission.runtimePredicate s) →
+    IA64Add.EntryFacts s reference refC →
+    let w := IA64SystemM24.wire IA64SystemM24.Form.fwb low high ip index
+    let src := IA64FenceEmission.projectedSlot w
+    let sqp := w.extractLsb' 218 6
+    let actual := IA64FenceEmission.sourceSlotPublication host abi site s.control ⟨src.ip, (IA64Add.realSlot src.ri).number⟩
+      (IA64Add.realSlot src.ri) srcC (IA64SystemM24.cEmptyBody sqp (IA64FenceEmission.cachedPredicate knownZero knownOne sqp)) tb.options
+    let expected := IA64FenceEmission.referenceSlotPublication abi site s.control reference.ip (IA64Add.realSlot reference.ri) refC
+      (IA64SystemM24.emptyBody qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp)) tb.options
+    w.getLsbD 394 = true ∧
+    IA64FenceEmission.Stream.sourceSlot actual src.ip (IA64Add.realSlot src.ri) srcC
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext =
+    IA64FenceEmission.Stream.referenceStream expected reference.ip (IA64Add.realSlot reference.ri) refC
+      (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext ∧
+    IA64Add.emittedSlot s src (IA64SystemM24.outcome s sqp) srcC =
+      IA64Add.referenceSlot s reference (IA64SystemM24.outcome s qp) refC
+"""
+
+[contract."tcg:SRLZ"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : FullDecodeSpec.Word)
+    (index : BitVec 2) (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : FullDecodeSpec.Word) (host : IA64FenceEmission.Host) (abi : IA64FenceEmission.Abi) (site : Nat)
+    (tb : IA64FenceEmission.TbContext) (pcNext : FullDecodeSpec.Word) (caps : IA64SystemM24.Serialize.ExtractAvailability),
+    (IA64SystemM24.legal (IA64SystemM24.Serialize.form IA64SystemM24.Serialize.Kind.instruction) low high index) →
+    let raw := FullDecodeSpec.slotBits low high index
+    let ref := IA64FenceEmission.referenceDecoded raw ip index
+    let qp := raw.extractLsb' 0 6
+    let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+    let template := FullDecodeSpec.templateBits low
+    let srcC := {c with stopAfter := FullDecodeImplementation.cStop template index}
+    let refC := {c with stopAfter := IA64Add.templateAddStop template index}
+    let w := IA64SystemM24.wire (IA64SystemM24.Serialize.form IA64SystemM24.Serialize.Kind.instruction) low high ip index
+    let src := IA64FenceEmission.projectedSlot w
+    let sqp := w.extractLsb' 218 6
+    let srcSlot := IA64Add.realSlot src.ri
+    let refSlot := IA64Add.realSlot ref.ri
+    let srcOrd := IA64FenceEmission.sourceSlotPublication host abi site s.control ⟨src.ip, srcSlot.number⟩
+      srcSlot srcC [] tb.options
+    let refOrd := IA64FenceEmission.referenceSlotPublication abi site s.control ref.ip refSlot refC [] tb.options
+    let srcDone := IA64FenceEmission.sourceSlotPublication host abi (site + 5) s.control ⟨src.ip, srcSlot.number⟩
+      srcSlot srcC [] tb.options
+    let refDone := IA64FenceEmission.referenceSlotPublication abi (site + 5) s.control ref.ip refSlot refC [] tb.options
+    let srcTaken := IA64SystemM24.Serialize.sourceSerialize host abi (site + 9) IA64SystemM24.Serialize.Kind.instruction caps srcDone src.ip srcSlot srcC
+    let refTaken := IA64SystemM24.Serialize.referenceSerialize abi (site + 9) IA64SystemM24.Serialize.Kind.instruction caps refDone ref.ip refSlot refC
+    let srcUntaken := IA64FenceEmission.Stream.sourcePost srcOrd src.ip srcSlot srcC
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext
+    let refUntaken := IA64FenceEmission.Stream.referencePost refOrd ref.ip refSlot refC
+      (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext
+    w.getLsbD 394 = true ∧
+      IA64FenceEmission.Stream.sourcePrefix srcOrd srcSlot srcC ++
+        IA64SystemM24.Serialize.sourceChoose sqp (IA64FenceEmission.cachedPredicate knownZero knownOne sqp) srcTaken srcUntaken =
+      IA64FenceEmission.Stream.referencePrefix refOrd refSlot refC ++
+        IA64SystemM24.Serialize.referenceChoose qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp) refTaken refUntaken
+"""
+
+[contract."tcg:SRLZ_D"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = """
+∀ {α : Type} (low high ip : FullDecodeSpec.Word)
+    (index : BitVec 2) (s : IA64Add.Joined α) (context : IA64Add.Context) (cachedRI : Option (BitVec 8))
+    (knownZero knownOne : FullDecodeSpec.Word) (host : IA64FenceEmission.Host) (abi : IA64FenceEmission.Abi) (site : Nat)
+    (tb : IA64FenceEmission.TbContext) (pcNext : FullDecodeSpec.Word) (caps : IA64SystemM24.Serialize.ExtractAvailability),
+    (IA64SystemM24.legal (IA64SystemM24.Serialize.form IA64SystemM24.Serialize.Kind.data) low high index) →
+    let raw := FullDecodeSpec.slotBits low high index
+    let ref := IA64FenceEmission.referenceDecoded raw ip index
+    let qp := raw.extractLsb' 0 6
+    let c := {context with knownRI := cachedRI.map (fun v : BitVec 8 => v.zeroExtend 64)}
+    let template := FullDecodeSpec.templateBits low
+    let srcC := {c with stopAfter := FullDecodeImplementation.cStop template index}
+    let refC := {c with stopAfter := IA64Add.templateAddStop template index}
+    let w := IA64SystemM24.wire (IA64SystemM24.Serialize.form IA64SystemM24.Serialize.Kind.data) low high ip index
+    let src := IA64FenceEmission.projectedSlot w
+    let sqp := w.extractLsb' 218 6
+    let srcSlot := IA64Add.realSlot src.ri
+    let refSlot := IA64Add.realSlot ref.ri
+    let srcOrd := IA64FenceEmission.sourceSlotPublication host abi site s.control ⟨src.ip, srcSlot.number⟩
+      srcSlot srcC [] tb.options
+    let refOrd := IA64FenceEmission.referenceSlotPublication abi site s.control ref.ip refSlot refC [] tb.options
+    let srcDone := IA64FenceEmission.sourceSlotPublication host abi (site + 5) s.control ⟨src.ip, srcSlot.number⟩
+      srcSlot srcC [] tb.options
+    let refDone := IA64FenceEmission.referenceSlotPublication abi (site + 5) s.control ref.ip refSlot refC [] tb.options
+    let srcTaken := IA64SystemM24.Serialize.sourceSerialize host abi (site + 9) IA64SystemM24.Serialize.Kind.data caps srcDone src.ip srcSlot srcC
+    let refTaken := IA64SystemM24.Serialize.referenceSerialize abi (site + 9) IA64SystemM24.Serialize.Kind.data caps refDone ref.ip refSlot refC
+    let srcUntaken := IA64FenceEmission.Stream.sourcePost srcOrd src.ip srcSlot srcC
+      (IA64FenceEmission.sourceTerminal host abi (site + 4) c.trackSuppression tb) pcNext
+    let refUntaken := IA64FenceEmission.Stream.referencePost refOrd ref.ip refSlot refC
+      (IA64FenceEmission.referenceTerminal abi (site + 4) c.trackSuppression tb) pcNext
+    w.getLsbD 394 = true ∧
+      IA64FenceEmission.Stream.sourcePrefix srcOrd srcSlot srcC ++
+        IA64SystemM24.Serialize.sourceChoose sqp (IA64FenceEmission.cachedPredicate knownZero knownOne sqp) srcTaken srcUntaken =
+      IA64FenceEmission.Stream.referencePrefix refOrd refSlot refC ++
+        IA64SystemM24.Serialize.referenceChoose qp (IA64FenceEmission.cachedPredicate knownZero knownOne qp) refTaken refUntaken
+"""
+
+[contract."ordering:tcg-barrier-ir"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = "TraceOrder.GenericBarrier.Contract"
+
+[contract."ordering:tcg-local-bypass"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = "TraceOrder.GenericBypass.Contract"
+
+[contract."sdm-native:fwb"]
+check = "traceorder"
+module = "TraceOrder.Implementation"
+statement = "IA64FwbFamily.Family"

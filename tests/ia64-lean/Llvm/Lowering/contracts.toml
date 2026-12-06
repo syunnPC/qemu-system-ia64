@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+
+[contract."function:contrib/ia64-llvm/lower.c:require_gr"]
+check = "llvm-lowering"
+module = "Llvm.LoweringImplementation"
+statement = """∀ reg sof, LlvmLowering.cRequiredFrame reg sof = LlvmLowering.requiredFrame reg sof"""
+
+[contract."function:contrib/ia64-llvm/lower.c:write_gr"]
+check = "llvm-lowering"
+module = "Llvm.LoweringImplementation"
+statement = """
+∀ (reg : BitVec 7) (sof : BitVec 8) (written : BitVec 128) (dirtyLo dirtyHi : BitVec 64),
+  LlvmLowering.cWriteState reg sof written dirtyLo dirtyHi =
+    LlvmLowering.writeGr reg sof written dirtyLo dirtyHi
+"""

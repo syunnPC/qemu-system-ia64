@@ -8,8 +8,10 @@ import subprocess
 import sys
 import tempfile
 
-from check import HERE, ROOT
-from ledger import SOURCES
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from FullDecode.check import HERE, ROOT
+from FullDecode.ledger import SOURCES
 
 DECODER = "target/ia64/decode/decode.c"
 MUTATIONS = {

@@ -26,6 +26,67 @@ from ia64.encoding import (
 )
 
 
+HOST_LOAD_BARRIER = {"amd64": "", "aarch64": "mb seq:rr\n"}
+RELEASE = "mb rel:rw+ww"
+
+
+def elf_host(path):
+    with path.open("rb") as source:
+        header = source.read(20)
+    if len(header) < 20 or header[:4] != b"\x7fELF" or header[5] != 1:
+        raise ValueError("expected a little-endian QEMU ELF (supply --host-elf for a launcher)")
+    host = {62: "amd64", 183: "aarch64"}.get(int.from_bytes(header[18:20], "little"))
+    if host is None:
+        raise ValueError("expected an AMD64 or AArch64 QEMU ELF")
+    return host
+
+
+def guest_operations(trace, ip):
+    """Yield runs of TCG operations bounded by instruction and block markers."""
+    markers = re.compile(r"(?m)^OP(?: after optimization and liveness analysis)?:[ \t]*$"
+                         r"|^[ \t]*---- ([0-9a-fA-F]+)[^\n]*$")
+    marks = list(markers.finditer(trace))
+    for index, marker in enumerate(marks):
+        if marker[1] is None or int(marker[1], 16) != ip:
+            continue
+        end = marks[index + 1].start() if index + 1 < len(marks) else len(trace)
+        yield "\n".join(line.strip() for line in trace[marker.end():end].splitlines()
+                        if line.strip())
+
+
+def require_narrow_release(trace, host, ip=0x50, destination="r10"):
+    # The guest release fence precedes the split. AArch64 also needs the
+    # backend's read/read barrier in the load-only arm.
+    name = r"[a-z][a-z0-9]*"
+    label = r"\$L\d+"
+    dst = re.escape(destination)
+    sequence = re.compile(
+        rf"^{re.escape(RELEASE)}\n"
+        rf"brcond_i64 (?P<ccv>{name}),\$0xffffffff,gtu,(?P<load>{label})\n"
+        rf"extrl_i64_i32 (?P<expected>{name}),(?P=ccv)\n"
+        rf"extrl_i64_i32 (?P<desired>{name}),{name}\n"
+        rf"call atomic_cmpxchgl_le,\$0x2,\$1,(?P<result>{name}),env,"
+        rf"(?P<address>{name}),(?P=expected),(?P=desired),\$0x40\n"
+        rf"extu_i32_i64 {dst},(?P=result)\n"
+        rf"br (?P<join>{label})\n"
+        rf"set_label (?P=load)\n"
+        rf"{re.escape(HOST_LOAD_BARRIER[host])}"
+        rf"qemu_ld_i64 {dst},(?P=address),un\+leul,0\n"
+        rf"set_label (?P=join)$", re.M,
+    )
+    scopes = list(guest_operations(trace, ip))
+    if not scopes or any(not (match := sequence.search(scope))
+                         or match["load"] == match["join"] for scope in scopes):
+        raise ValueError(f"{host} cmpxchg4.rel at {ip:#x}: inconsistent release and excess-CCV load arm")
+
+
+def require_fused_release(trace):
+    sequence = re.compile(rf"^{re.escape(RELEASE)}\nand_i64 psr,[^\n]+\n"
+                          r"call cloop_fill_st1,[^\n]+$", re.M)
+    if not any(sequence.search(scope) for scope in guest_operations(trace, 0x40)):
+        raise ValueError("fused st1.rel: expected release before the fill helper")
+
+
 def trace_program(qemu, bundles, expected, name, *, log_flags="op"):
     with tempfile.TemporaryDirectory(prefix="ia64-tcg-trace-") as tmp:
         log = Path(tmp) / "op.log"
@@ -51,31 +112,26 @@ def replay(qemu, case, address, old, new, *, expected=None):
                          case.name)
 
 
-def check_replays(qemu):
+def check_replays(qemu, *, host_elf=None):
+    host = elf_host(host_elf or qemu)
     narrow = replay(qemu, test_cmpxchg4_full_ar_ccv_compare, 0x50,
                     cmpxchg4_acq(10, 3, 6), cmpxchg_rel(2, 10, 3, 6),
                     expected={"ip": 0x80, "r8": 0x40, "r10": 0x40})
-    rel = r"^\s*mb rel:rw\+ww\s*$"
-    narrow_form = (
-        rel + r".*?\bbrcond_i64\s+[^\n]*\$0xffffffff,gtu,(\$L\d+)\b"
-        r".*?\bcall\s+atomic_cmpxchg\w*"
-        r".*?\bset_label\s+\1\b\s*\n\s*qemu_ld_i64\s+r10,"
-    )
-    if not re.search(narrow_form, narrow, re.M | re.S):
-        raise ValueError("cmpxchg4.rel: expected release, excess-CCV branch and load-only TCG arm")
-    print("MTTCG cmpxchg4.rel: observed release mask and excess-CCV load branch")
+    require_narrow_release(narrow, host)
+    print(f"MTTCG {host} cmpxchg4.rel: observed release mask and excess-CCV load branch")
 
     fused = replay(qemu, test_cloop_fill_st1_cross_page_range, 0x40,
                    st1_postinc(2, 4, 1), store_mem_postinc(0x34, 2, 4, 1))
-    if not re.search(rel + r".*?\bcall\s+cloop_fill_st1\b", fused, re.M | re.S):
-        raise ValueError("fused st1.rel loop: expected release mask before fill helper")
+    require_fused_release(fused)
     print("MTTCG fused st1.rel loop: observed release mask before fill helper")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("qemu", type=Path, help="QEMU system IA-64 executable")
+    parser.add_argument("--host-elf", type=Path, help="QEMU ELF when using a launcher")
+    options = parser.parse_args()
     try:
-        check_replays(parser.parse_args().qemu.resolve())
+        check_replays(options.qemu.resolve(), host_elf=options.host_elf)
     except (ValueError, OSError, RuntimeError) as exc:
         raise SystemExit(f"Host litmus replay failed: {exc}") from None

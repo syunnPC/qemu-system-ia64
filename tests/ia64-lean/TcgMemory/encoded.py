@@ -29,11 +29,11 @@ def check_operand_view(root):
             "unsupported memory operand view")
 
 
-def generate(root, loads, stores, releases):
+def generate(root, loads, stores, releases, *, extra_decoder_forms=()):
     check_operand_view(root)
     columns = tuple(zip(loads, stores, releases, strict=True))
     names = tuple(name for column in columns for name in column)
-    output = [lift_decoder(root, names), "namespace TcgMemory.Encoded",
+    output = [lift_decoder(root, (*names, *extra_decoder_forms)), "namespace TcgMemory.Encoded",
               "open FullDecodeSpec FullDecodeImplementation", "",
               "inductive Tag where"]
     output += ["  | " + " | ".join(name.lower() for name in names)]

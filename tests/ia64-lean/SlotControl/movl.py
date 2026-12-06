@@ -4,19 +4,16 @@
 
 import argparse
 from pathlib import Path
-import runpy
 import subprocess
 import sys
-import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from Integer.check import compact, require, switches
-from SlotControl import add, check
+from Integer.check import cases, compact, require, switches
+from SlotControl import alu, check
 from SlotControl.reify import fixed, function
 
-DECODE = HERE.parent / "FullDecode"
 TRANSLATOR = "target/ia64/translate/translate.c"
 GENERATOR = "target/ia64/translate/gen-integer.c"
 
@@ -50,7 +47,10 @@ def check_route(root):
     require(table.count("IA64_OPCODE(MOVL,INTEGER,true,CLEAR)") == 1,
             "MOVL no longer uses the integer GR write/NaT-clear route")
     integer = function(check.load(root, GENERATOR), "ia64_gen_integer")
-    begin, end, _ = switches(integer)[0]
+    begin, end, arms = switches(integer)[0]
+    require(compact(cases(arms)["MOVL"]) ==
+            "if(op->destination!=0){tcg_gen_movi_i64(cpu_gr[op->destination],op->immediate);"
+            "ia64_gen_gr_nat_clear(insn,op->destination);}break;", "Changed MOVL IR publication")
     require(compact(integer[:begin]) ==
             "constIA64IntegerOperands*op=&insn->operands.integer;TCGv_i64tmp;switch(insn->opcode)"
             and compact(integer[end + 1:]) == "returnIA64_GEN_CONTINUE;",
@@ -72,25 +72,17 @@ def check_route(root):
             "missing shared MOVL operand views")
 
 
-def lift_legal_movl(root, work):
-    path = sys.path[:]
-    try:
-        sys.path.insert(0, str(DECODE))
-        lift = runpy.run_path(str(DECODE / "check.py"))
-    finally:
-        sys.path[:] = path
-    source, _ = lift["generate"](root, work, ("MOVL",), legal_movl_only=True)
-    return source.replace("import Std.Tactic.BVDecide\n", "")
-
-
 def generate(root):
     check_route(root)
-    with tempfile.TemporaryDirectory(prefix="ia64-movl-decode-") as tmp:
-        lifted = lift_legal_movl(root.resolve(), Path(tmp))
     return "\n\n".join([
-        add.generate(root, check.generate(root), opcodes=("ADD", "MOVL")),
-        lifted, (HERE.parent / "Tcg" / "Facts.lean.inc").read_text(encoding="utf-8"),
+        alu.generate_published(root, extra_decoders=("MOVL",), extra_effects=("MOVL",)),
+        (HERE.parent / "Tcg" / "Facts.lean.inc").read_text(encoding="utf-8"),
         (HERE / "Movl.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "MovlPublication.lean.inc").read_text(encoding="utf-8"),
+        *((HERE / name).read_text(encoding="utf-8") for name in (
+            "AluEffects.lean.inc", "AluIssueEffects.lean.inc", "AluSlotEffects.lean.inc",
+            "NormalSlotEffects.lean.inc", "MovlEffects.lean.inc",
+        )),
     ])
 
 
@@ -103,7 +95,7 @@ def main():
     if args.emit_lean:
         args.emit_lean.write_text(program, encoding="utf-8")
         return
-    result = check.lean(program)
+    result = check.lean(program, stack_kib=32768)
     require(result.returncode == 0, result.stdout + result.stderr)
     print("MOVL: legal X2 bundle, integer write, NaT and MLX completion")
 

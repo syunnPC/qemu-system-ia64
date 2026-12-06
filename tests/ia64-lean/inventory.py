@@ -31,9 +31,15 @@ C_COMMENT_OR_LITERAL = re.compile(
     r"""|(?P<literal>"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*')"""
 )
 C_DIRECTIVE = re.compile(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*")
+C_MACRO_DEFINITION = re.compile(
+    r"#\s*define[ \t]+(?P<name>[A-Za-z_]\w*)\((?P<params>[^()\n]*)\)"
+    r"[ \t]*(?P<body>[\s\S]*)"
+)
+HELPER_ROW = re.compile(r"(?m)^DEF_HELPER(?:_FLAGS)?_\d+\(\s*(\w+)\s*,")
+C_ATTRIBUTE = re.compile(r"\b__attribute__\s*\(\((?:[^()]|\([^()]*\))*\)\)")
 C_FUNCTION = re.compile(
-    r"(?m)^[ \t]*(?:(?:[A-Za-z_]\w*(?:::\w+)*(?:<[^{}\n;()]+>)?[ \t\n]+"
-    r"|[*&][ \t]*)+)"
+    r"(?m)^[ \t]*(?!return\b)(?:(?:[A-Za-z_]\w*(?:::\w+)*(?:<[^{}\n;()]+>)?[ \t\n]+"
+    r"|[*&][ \t\n]*)+)"
     r"((?:[A-Za-z_]\w*::)*[A-Za-z_]\w*)[ \t\n]*\([^;{}]*?\)"
     r"(?:[ \t\n]+(?:G_GNUC_\w+|QEMU_\w+|const|noexcept|override|final))*[ \t\n]*\{"
 )
@@ -79,8 +85,9 @@ def opcode_rows(path):
 
 def c_functions(source):
     source = strip_comments_and_literals(source)
+    source = C_ATTRIBUTE.sub(lambda attr: re.sub(r"[^\r\n]", " ", attr[0]), source)
+    names = function_macro_names(source) | imported_macro_names(source)
     source = C_DIRECTIVE.sub("", source)
-    names = set()
     classes = []
     for cls in CPP_CLASS.finditer(source):
         depth = 1
@@ -106,6 +113,51 @@ def c_functions(source):
     return names
 
 
+def function_macro_names(source):
+    """Find file-scope calls to local macros with a function definition."""
+    names = set()
+    calls = C_DIRECTIVE.sub("", source)
+    for directive in C_DIRECTIVE.finditer(source):
+        definition = C_MACRO_DEFINITION.fullmatch(directive[0].lstrip())
+        if not definition:
+            continue
+        macro, params, body = definition.groups()
+        body = re.sub(r"\\\r?\n", "\n", body)
+        if not C_FUNCTION.search(re.sub(r"\s*##\s*", "", body)):
+            continue
+        params = re.split(r"\s*,\s*", params.strip()) if params.strip() else []
+        invocation = rf"(?m)^[ \t]*{macro}[ \t]*\(([^()]*)\)[ \t]*;?[ \t]*$"
+        for call in re.finditer(invocation, calls):
+            args = [arg.strip() for arg in call[1].split(",")] if call[1].strip() else []
+            if len(args) != len(params):
+                continue
+            replacements = dict(zip(params, args))
+            expanded = re.sub(r"\b[A-Za-z_]\w*\b",
+                              lambda token: replacements.get(token[0], token[0]), body)
+            expanded = re.sub(r"\s*##\s*", "", expanded)
+            names.update(match[1] for match in C_FUNCTION.finditer(expanded))
+    return names
+
+
+def imported_macro_names(source):
+    """Find callable definitions instantiated by shared QEMU headers."""
+    source = C_DIRECTIVE.sub("", source)
+    # helper-gen.h.inc expands registrations into translator-side emitters.
+    names = {"gen_helper_" + name for name in HELPER_ROW.findall(source)}
+    # DEFINE_TYPES registers the type array through a module constructor.
+    for array in re.findall(r"(?m)^DEFINE_TYPES\(\s*(\w+)\s*\)", source):
+        register = "do_qemu_init_" + array
+        names.update((register, "do_qemu_init_" + register))
+    # OBJECT_DECLARE_CPU_TYPE invokes OBJECT_DECLARE_TYPE with ArchCPU.
+    for cpu in re.findall(r"(?m)^OBJECT_DECLARE_CPU_TYPE\([^,]+,[^,]+,\s*(\w+)\s*\)", source):
+        names.update((cpu, cpu + "_CLASS", cpu + "_GET_CLASS"))
+        names.update("glib_" + action + "_ArchCPU" for action in (
+            "autoptr_cleanup", "autoptr_clear", "autoptr_destroy",
+            "listautoptr_cleanup", "queueautoptr_cleanup", "slistautoptr_cleanup",
+        ))
+    return names
+
+
 def implementation_paths(root, *, include_backends=True):
     target = root / "target/ia64"
     llvm = root / "contrib/ia64-llvm"
@@ -125,20 +177,41 @@ def implementation_paths(root, *, include_backends=True):
         "accel/tcg/cputlb.c",
         "accel/tcg/ldst_atomicity.c.inc",
         "accel/tcg/ldst_common.c.inc",
+        "accel/tcg/plugin-gen.c",
         "accel/tcg/tb-maint.c",
         "accel/tcg/tcg-accel-ops-mttcg.c",
         "accel/tcg/tcg-accel-ops-rr.c",
         "accel/tcg/tcg-accel-ops.c",
         "accel/tcg/tcg-all.c",
+        "accel/tcg/tcg-runtime.c",
+        "accel/tcg/tcg-runtime.h",
         "accel/tcg/translate-all.c",
         "accel/tcg/translator.c",
+        "accel/tcg/watchpoint.c",
         "configs/targets/ia64-softmmu.mak",
         "contrib/ia64-llvm/Makefile",
         "cpu-common.c",
         "hw/core/cpu-common.c",
+        "hw/ia64/hp_zx6000.c",
+        "hw/ia64/hp_zx6000_pdh.c",
+        "hw/ia64/ia64_iosapic.c",
+        "hw/ia64/ia64_vpc.c",
+        "include/exec/helper-gen.h.inc",
+        "include/exec/helper-head.h.inc",
+        "include/exec/helper-info.c.inc",
+        "include/exec/helper-proto.h.inc",
         "include/exec/memop.h",
+        "include/exec/memopidx.h",
+        "include/qemu/plugin.h",
+        "include/plugins/qemu-plugin.h",
+        "include/exec/plugin-gen.h",
+        "include/exec/target_page.h",
+        "include/exec/translation-block.h",
+        "include/exec/target_long.h",
+        "include/hw/ia64/hp_zx6000_pdh.h",
         "include/qemu/atomic.h",
         "include/qemu/bitops.h",
+        "include/qemu/compiler.h",
         "include/qemu/host-utils.h",
         "include/qemu/int128.h",
         "include/qemu/atomic128.h",
@@ -148,16 +221,23 @@ def implementation_paths(root, *, include_backends=True):
         "tcg/tcg-has.h",
         "tcg/tcg-internal.h",
         "meson_options.txt",
+        "roms/ia64-firmware/entry.S",
         "target/ia64/Kconfig",
         "target/ia64/meson.build",
         "target/ia64/trace-events",
+        "target/i386/cpu.h",
+        "target/i386/helper.h",
+        "target/i386/tcg/decode-new.h",
+        "target/i386/tcg/helper-tcg.h",
+        "system/memory.c",
         "system/physmem.c",
         "system/cpus.c",
         "tcg/optimize.c",
+        "tcg/region.c",
         "tcg/tcg.c",
     })
-    # Cross-target semantics consumed by emitted IR and the FP helpers.
-    # Native backend sources are collected separately below.
+    # Cross-target semantics and ordering configuration consumed by emitted
+    # IR and the FP helpers.
     common = [
         path for directory in ("fpu", "include/fpu", "include/tcg")
         for path in (root / directory).rglob("*")
@@ -166,11 +246,6 @@ def implementation_paths(root, *, include_backends=True):
     common.extend(root / "tcg" / arch / "tcg-target-mo.h" for arch in ("x86_64", "aarch64"))
     paths.update(path.relative_to(root).as_posix()
                  for path in common if path.is_file() and path.suffix in SOURCE_SUFFIXES)
-    if include_backends:
-        for backend in ("x86_64", "aarch64"):
-            paths.update(path.relative_to(root).as_posix()
-                         for path in (root / "tcg" / backend).iterdir()
-                         if path.is_file() and path.suffix in SOURCE_SUFFIXES)
     # The IA-32 target reuses these translation units and their local includes.
     meson = read_source(target / "meson.build")
     for name in re.findall(r"'\.\./(i386/[^']+\.[ch])'", meson):
@@ -252,10 +327,7 @@ def review_inventory(root, paths, catalog, features, scope=None):
             add(f"function:{name}:{symbol}", "Definition and reachable behavior", name)
 
     helper_header = "target/ia64/helper.h"
-    helpers = re.findall(
-        r"(?m)^DEF_HELPER(?:_FLAGS)?_\d+\(\s*(\w+)\s*,",
-        read_source(root / helper_header),
-    )
+    helpers = HELPER_ROW.findall(read_source(root / helper_header))
     if not helpers:
         raise ValueError("empty TCG helper registration table")
     for helper in helpers:

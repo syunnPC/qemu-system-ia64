@@ -15,8 +15,26 @@ sys.path.insert(0, str(HERE.parent))
 
 from FullDecode.forms import ALU
 from Integer import check as integer
-from SlotControl import add, bundle, check
+from SlotControl import add, bundle, check, generic_tail
 from SlotControl.reify import fixed
+from SlotControl.alu_emission import (
+    generate_dirty_emission,
+    generate_frame_emission,
+    generate_gate_emission,
+    generate_nat_dispatch,
+    generate_value_emission,
+)
+from SlotControl.alu_bitcount import check_semantics as check_bitcount_semantics
+from SlotControl.alu_bitfield import BITFIELDS, generate_bitfield
+from SlotControl.alu_clz import generate_clz
+from SlotControl.alu_extension import EXTENSIONS, generate_extension
+from SlotControl.alu_fast_nat import generate_fast_nat_trace
+from SlotControl.alu_generic_value import generate_wrappers
+from SlotControl.alu_multiply_word import MULTIPLY_WORD, generate_multiply_word
+from SlotControl.alu_nat_trace import generate_nat_trace
+from SlotControl.alu_popcount import generate_popcount
+from SlotControl.alu_register_shift import REGISTER_SHIFTS, generate_register_shift
+from SlotControl.alu_slot_program import generate_slot_program
 from Tcg import check as scalar
 
 
@@ -38,21 +56,21 @@ CLASSIFIERS = {
 }
 
 
-def require_classification(translator, opcode_table):
+def require_classification(translator, opcode_table, selected=ALU):
     ordinal = {opcode: n for n, opcode in
                enumerate(re.findall(r"IA64_OPCODE\((\w+),", opcode_table))}
     for name, digest in CLASSIFIERS.items():
         body = fixed(translator, name, digest)
         direct = set(re.findall(r"IA64_OP_(\w+)", body))
-        integer.require(not direct.intersection(ALU), f"A1–A5 classification changed in {name}")
+        integer.require(not direct.intersection(selected), f"Scalar classification changed in {name}")
         for start, end in re.findall(r"opcode>=IA64_OP_(\w+)&&opcode<=IA64_OP_(\w+)", body):
-            integer.require(not any(ordinal[start] <= ordinal[opcode] <= ordinal[end] for opcode in ALU),
+            integer.require(not any(ordinal[start] <= ordinal[opcode] <= ordinal[end] for opcode in selected),
                             f"integer ALU tag falls inside the {name} opcode range")
 
 
-def dispatch(root):
+def dispatch(root, additional=()):
     translator = scalar.source(root, "translate/translate.c")
-    require_classification(translator, scalar.source(root, "decode/opcode.inc"))
+    require_classification(translator, scalar.source(root, "decode/opcode.inc"), (*ALU, *additional))
     _, _, fast, _ = integer.fast_sections(translator)
     integer.require(ALU.keys() <= scalar.OPCODES.keys() and fast <= ALU.keys(),
                     "the A1–A5 decoder and scalar IR coverage disagree")
@@ -125,13 +143,75 @@ end IA64Alu
 """
 
 
-def generate(root):
+def generate(root, additional_decoders=(), *, floating_decoders=(), extra_effects=()):
     return "\n\n".join([
-        add.generate(root, check.generate(root), opcodes=ALU),
-        bundle.lift_decoder(root, ALU),
+        add.generate(root, check.generate(root), opcodes=(*ALU, *extra_effects)),
+        bundle.lift_decoder(root, (*ALU, *additional_decoders, *floating_decoders)),
         (HERE / "Bundle.lean.inc").read_text(encoding="utf-8"),
-        dispatch(root),
+        dispatch(root, additional_decoders),
+        (HERE / "AluValueSpec.lean.inc").read_text(encoding="utf-8"),
+        generate_value_emission(root),
+        generate_frame_emission(root),
+        generate_gate_emission(root),
         (HERE / "Alu.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluControlShape.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluDirty.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluNatDispatch.lean.inc").read_text(encoding="utf-8"),
+        generate_dirty_emission(root),
+        generate_nat_dispatch(root),
+        (HERE / "AluDirtyProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluGenericValue.lean.inc").read_text(encoding="utf-8"),
+        generate_wrappers(root),
+        (HERE / "AluGenericValueProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluNatTrace.lean.inc").read_text(encoding="utf-8"),
+        generate_nat_trace(root),
+        (HERE / "AluNatTraceProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluFastNat.lean.inc").read_text(encoding="utf-8"),
+        generate_fast_nat_trace(root),
+        (HERE / "AluFastNatProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluNatIr.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluValueProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluSlotProgram.lean.inc").read_text(encoding="utf-8"),
+        generate_slot_program(root),
+        (HERE / "AluSlotProgramProof.lean.inc").read_text(encoding="utf-8"),
+    ])
+
+
+def generate_published(root, extra_decoders=(), *, floating_decoders=(), extra_helpers=(), extra_effects=()):
+    bindings = "\n".join([
+        *(f"def publish_{tag} := publishedOpcode .{tag}" for tag in ALU),
+        *(f"def publish_{tag} := publishedExtension .{tag}" for tag in EXTENSIONS),
+        *(f"def publish_{tag} := publishedRegisterShift .{tag}" for tag in REGISTER_SHIFTS),
+        *(f"def publish_{tag} := publishedBitfield .{tag}" for tag in BITFIELDS),
+        *(f"def publish_{tag} := publishedMultiplyWord .{tag}" for tag in MULTIPLY_WORD),
+    ])
+    return "\n\n".join([
+        generate(root, additional_decoders=(
+            *EXTENSIONS, *REGISTER_SHIFTS, *BITFIELDS, "POPCNT", "CLZ", *MULTIPLY_WORD, *extra_decoders),
+            floating_decoders=floating_decoders, extra_effects=extra_effects),
+        generic_tail.generate(root, extra_helpers=extra_helpers),
+        (HERE / "GenericBookkeeping.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluSlotPublication.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluExtension.lean.inc").read_text(encoding="utf-8"),
+        generate_extension(root),
+        (HERE / "AluExtensionProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluRegisterShift.lean.inc").read_text(encoding="utf-8"),
+        generate_register_shift(root),
+        (HERE / "AluRegisterShiftProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluBitfield.lean.inc").read_text(encoding="utf-8"),
+        generate_bitfield(root),
+        (HERE / "AluBitfieldProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluPopcount.lean.inc").read_text(encoding="utf-8"),
+        generate_popcount(root),
+        (HERE / "AluPopcountProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluFeatureGate.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluClz.lean.inc").read_text(encoding="utf-8"),
+        generate_clz(root),
+        (HERE / "AluClzProof.lean.inc").read_text(encoding="utf-8"),
+        (HERE / "AluMultiplyWord.lean.inc").read_text(encoding="utf-8"),
+        generate_multiply_word(root),
+        (HERE / "AluMultiplyWordProof.lean.inc").read_text(encoding="utf-8"),
+        "namespace IA64Alu\n" + bindings + "\nend IA64Alu",
     ])
 
 
@@ -140,6 +220,8 @@ def shortened_immediate(root, work):
     source = root / "target/ia64"
     overlay = work / "target/ia64"
     overlay.mkdir(parents=True)
+    for common in ("accel", "include", "tcg"):
+        (work / common).symlink_to((root / common).resolve(), target_is_directory=True)
     for part in relative.parts:
         for entry in source.iterdir():
             if entry.name != part:
@@ -163,18 +245,29 @@ def main():
     parser.add_argument("--coverage", action="store_true")
     parser.add_argument("--mutation-test", action="store_true")
     args = parser.parse_args()
+    opcodes = (*ALU, *EXTENSIONS, *REGISTER_SHIFTS, *BITFIELDS, "POPCNT", "CLZ", *MULTIPLY_WORD)
     if args.coverage:
-        print(json.dumps({f"tcg:{name}": "Native A1–A5 bundle through projected retirement or first request"
-                          for name in ALU}, sort_keys=True))
+        print(json.dumps({f"tcg:{name}": "Native scalar bundle through published per-slot generic TCG operations"
+                          for name in opcodes}, sort_keys=True))
         return
-    program = generate(args.source_root)
+    check_bitcount_semantics(args.source_root)
+    native_effects = ("AluEffects.lean.inc", "AluIssueEffects.lean.inc", "I29Effects.lean.inc", "AluValueSemantics.lean.inc",
+                      "AluPackedEffects.lean.inc", "AluSlotEffects.lean.inc",
+                      "BooleanEffects.lean.inc", "ArithmeticEffects.lean.inc",
+                      "PointerEffects.lean.inc",
+                      "NormalSlotEffects.lean.inc", "ShiftEffects.lean.inc",
+                      "BitCountEffects.lean.inc", "MultiplyEffects.lean.inc")
+    program = "\n\n".join([generate_published(args.source_root), *(
+        (HERE / name).read_text(encoding="utf-8") for name in native_effects
+    )])
     if args.emit_lean:
         args.emit_lean.write_text(program, encoding="utf-8")
         return
     result = check.lean(program)
     if result.returncode:
         raise SystemExit(result.stdout + result.stderr)
-    print(f"Slot control: {len(ALU)} A1–A5 opcodes refine through retirement or first helper request")
+    print(f"Slot control: {len(opcodes)} scalar opcodes refine from assigned bundles "
+          "through published per-slot generic TCG operations")
     if args.mutation_test:
         with tempfile.TemporaryDirectory(prefix="ia64-alu-decoder-mutation-") as temp:
             mutant = generate(shortened_immediate(args.source_root, Path(temp)))

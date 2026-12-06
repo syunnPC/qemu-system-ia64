@@ -205,3 +205,12 @@ statement = """
     actual.state.ram = RseSpec.applySpillWrites s.ram actual.writes ∧
     (∀ addr, actual.stop = .fault addr → addr = actual.state.counters.bspstore)
 """
+
+[contract."route:tcg-rse-rnat-payload-fill"]
+check = "rse"
+module = "Rse.Implementation"
+statement = """
+∀ (i : RseSpec.FillInput) (s : RseSpec.FillState),
+  RseSpec.fillCrossingReady i s →
+  RseImplementation.completeCollectionAndPayloadC i s = some (RseSpec.fillAcrossCollection i s)
+"""

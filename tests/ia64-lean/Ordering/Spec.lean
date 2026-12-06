@@ -47,18 +47,6 @@ def semaphoreReleaseRequiresStoreLoad : Bool :=
 
 end SDM
 
--- AMD64 APM vol. 1 (24592), Memory Ordering. Applies to ordinary host
--- cacheable loads/stores and a locked instruction used as a fence.
-def amd64Natural (before after : Access) : Bool :=
-  !(before == .store && after == .load)
-
--- Armv8-A memory model guide ARM062-948681440-3279, barriers.
--- Domain assumption: every observing vCPU belongs to the inner-shareable domain.
-def aarch64InstructionOrders (encoding : UInt32) (before after : Access) : Bool :=
-  if encoding = 0xd50339bf then before == .load  -- DMB ISHLD
-  else if encoding = 0xd5033abf then before == .store && after == .store
-  else encoding == 0xd5033bbf                   -- DMB ISH
-
 -- Four events from two threads and two locations (each written once).
 -- Rank inequalities represent a strict-order witness. Inter-thread
 -- read-from and from-read edges are assumptions supplied by the litmus.

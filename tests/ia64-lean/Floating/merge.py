@@ -147,7 +147,16 @@ def cDirectMerge (form : MergeForm) (a b : Word) : Word :=
 """
 
 
-def helper_merge(fp, wrapper, fpreg_header, body, macro, word):
+def cache_formats(header, macro, word):
+    nat = word(macro(header, "IA64_FP_REG_NATVAL_EXP"), {})
+    integer = word(macro(header, "IA64_FP_REG_INTEGER_EXP"), {})
+    return f"""
+def cNatExp : BitVec 17 := ({nat} : Word).extractLsb' 0 17
+def cIntegerExp : BitVec 17 := ({integer} : Word).extractLsb' 0 17
+"""
+
+
+def helper_merge(fp, wrapper, body, word):
     equations = []
     for mode, suffix in (("negativeSign", "ns"), ("sign", "s"), ("signExp", "se")):
         function = f"ia64_fp_fmerge_{suffix}"
@@ -163,13 +172,8 @@ def helper_merge(fp, wrapper, fpreg_header, body, macro, word):
             body(fp, function), function, full=True,
         ).groups()
         equations.append(f"  | .{mode} => {word(high, {'high2': 'high2', 'high3': 'high3'})} ++ low3")
-    nat = word(macro(fpreg_header, "IA64_FP_REG_NATVAL_EXP"), {})
-    integer = word(macro(fpreg_header, "IA64_FP_REG_INTEGER_EXP"), {})
     branches = "\n".join(equations)
     return f"""
-def cNatExp : BitVec 17 := ({nat} : Word).extractLsb' 0 17
-def cIntegerExp : BitVec 17 := ({integer} : Word).extractLsb' 0 17
-
 def cSplice (form : MergeForm) (a b : BitVec 128) : BitVec 128 :=
   let high2 := a.extractLsb' 64 64
   let high3 := b.extractLsb' 64 64

@@ -367,3 +367,1217 @@ statement = """
     (TcgMemory.Bypass.remoteTime a p first < TcgMemory.Bypass.remoteTime b p second ↔
      TcgMemory.Bypass.remoteTime a q first < TcgMemory.Bypass.remoteTime b q second))
 """
+
+[contract."route:tcg-m1-m5-selected-memory-ir"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+(∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (n : TcgMemory.ScalarPublication.NativeOptions)
+    (o : TcgMemory.ScalarPublication.Options), abi.pointer64 = true →
+    0 < n.caps.entryBytes ∧ n.caps.entryBytes < 2 ^ 64 →
+    TcgMemory.ScalarPublication.emittedNativeMemory host abi site s n o =
+      TcgMemory.ScalarPublication.referenceNativeMemory abi site s n o) ∧
+(∀ (width : TcgMemory.Width) (caps : TcgMemory.ScalarPublication.SwapCaps) (word : BitVec 64),
+   TcgMemory.ScalarPublication.swapValue width true caps
+       (TcgMemory.ScalarPublication.low width word) =
+     TcgMemory.ScalarPublication.reverseBytes width word ∧
+   TcgMemory.ScalarPublication.low width
+       (TcgMemory.ScalarPublication.swapValue width false caps word) =
+     TcgMemory.ScalarPublication.reverseBytes width word)
+"""
+
+[contract."route:tcg-m2-load-full-ir"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  FullDecodeSpec.validTemplate (FullDecodeSpec.templateBits s.low) = true →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cLoadSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext
+"""
+
+[contract."tcg:LD1"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalLoad .ld1 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cLoadSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:LD2"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalLoad .ld2 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cLoadSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:LD4"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalLoad .ld4 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cLoadSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:LD8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalLoad .ld8 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cLoadSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.loadSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST1"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st1 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST1REL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st1rel s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST2"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st2 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST2REL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st2rel s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST4"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st4 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST4REL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st4rel s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st8 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."tcg:ST8REL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalStore .st8rel s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.ScalarPublication.cStoreSlot host abi site s state context ri knownZero knownOne o cache tb pcNext =
+    TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext ∧
+  (TcgMemory.ScalarPublication.storeSlot abi site s state context ri knownZero knownOne o cache tb pcNext).isSome = true
+"""
+
+[contract."route:tcg-selected-scalar-rmw-ir"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (kind : TcgMemory.AtomicPublication.Kind) (width : TcgMemory.Width)
+    (context : TcgMemory.AtomicPublication.Context), abi.pointer64 = true →
+  0 < context.probe.caps.entryBytes ∧ context.probe.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cRmw host abi site kind width context =
+    TcgMemory.AtomicPublication.emittedRmw abi site kind width context
+"""
+
+[contract."tcg:XCHG1"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .xchg1 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .xchg1 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .xchg1 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:XCHG2"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .xchg2 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .xchg2 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .xchg2 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:XCHG4"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .xchg4 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .xchg4 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .xchg4 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:XCHG8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .xchg8 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .xchg8 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .xchg8 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:CMPXCHG1"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .cmpxchg1 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .cmpxchg1 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .cmpxchg1 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:CMPXCHG2"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .cmpxchg2 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .cmpxchg2 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .cmpxchg2 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:CMPXCHG4"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .cmpxchg4 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .cmpxchg4 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .cmpxchg4 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:CMPXCHG8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .cmpxchg8 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .cmpxchg8 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .cmpxchg8 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:FETCHADD4"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .fetchadd4 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .fetchadd4 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .fetchadd4 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:FETCHADD8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64)
+    (ext : TcgMemory.AtomicPublication.Caps) (exitAfterBundle : Bool),
+  TcgMemory.Encoded.legalAtomic .fetchadd8 s →
+  abi.pointer64 = true →
+  0 < o.native.caps.entryBytes ∧ o.native.caps.entryBytes < 2 ^ 64 →
+  TcgMemory.AtomicPublication.cAtomicSlot host abi site .fetchadd8 s state context ri
+    knownZero knownOne o cache tb pcNext ext exitAfterBundle =
+    some (TcgMemory.AtomicPublication.atomicSlot abi site .fetchadd8 s state context ri
+      knownZero knownOne o cache tb pcNext ext exitAfterBundle)
+"""
+
+[contract."tcg:CMP8XCHG16"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext cpuid4 : BitVec 64),
+  TcgMemory.Encoded.legalWideCompare s →
+  TcgMemory.WideComparePublication.cWideSlot host abi site s state context ri
+    knownZero knownOne o cache tb pcNext cpuid4 =
+    some (TcgMemory.WideComparePublication.wideSlot abi site s state context ri
+      knownZero knownOne o cache tb pcNext cpuid4)
+"""
+
+[contract."tcg:LD1A"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld1a s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld1a s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld1a s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD2A"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld2a s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld2a s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld2a s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD4A"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld4a s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld4a s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld4a s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8A"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld8a s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld8a s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld8a s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD1C_CLR"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld1cClr s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld1cClr s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld1cClr s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD2C_CLR"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld2cClr s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld2cClr s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld2cClr s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD4C_CLR"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld4cClr s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld4cClr s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld4cClr s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8C_CLR"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld8cClr s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld8cClr s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld8cClr s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD1C_NC"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld1cNc s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld1cNc s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld1cNc s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD2C_NC"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld2cNc s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld2cNc s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld2cNc s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD4C_NC"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld4cNc s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld4cNc s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld4cNc s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8C_NC"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalAlat .ld8cNc s →
+  TcgMemory.AlatLoadPublication.cAlatSlot host abi site .ld8cNc s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.AlatLoadPublication.alatSlot abi site .ld8cNc s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD1S"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld1s s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld1s s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld1s s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD2S"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld2s s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld2s s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld2s s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD4S"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld4s s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld4s s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld4s s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8S"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld8s s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld8s s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld8s s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD1SA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld1sa s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld1sa s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld1sa s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD2SA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld2sa s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld2sa s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld2sa s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD4SA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld4sa s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld4sa s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld4sa s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8SA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.SpecLoadPublication.Context) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalSpecLoad .ld8sa s →
+  abi.pointer64 = true →
+  TcgMemory.SpecLoadPublication.cSpecSlot host abi site .ld8sa s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.SpecLoadPublication.specSlot abi site .ld8sa s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD8FILL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64) (extractIndex : Bool),
+  TcgMemory.Encoded.legalSpillFill .fill s →
+  TcgMemory.SpillFillPublication.cSpillFillSlot host abi site .fill s state context ri
+    knownZero knownOne o cache tb pcNext extractIndex =
+    some (TcgMemory.SpillFillPublication.spillFillSlot abi site .fill s state context ri
+      knownZero knownOne o cache tb pcNext extractIndex)
+"""
+
+[contract."tcg:ST8SPILL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64) (extractIndex : Bool),
+  TcgMemory.Encoded.legalSpillFill .spill s →
+  TcgMemory.SpillFillPublication.cSpillFillSlot host abi site .spill s state context ri
+    knownZero knownOne o cache tb pcNext extractIndex =
+    some (TcgMemory.SpillFillPublication.spillFillSlot abi site .spill s state context ri
+      knownZero knownOne o cache tb pcNext extractIndex)
+"""
+
+[contract."tcg:STFE"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpStore .extended s →
+  TcgMemory.FpStorePublication.cFpStoreSlot host abi site .extended s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpStorePublication.fpStoreSlotIR abi site .extended s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:STF_SPILL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpStore .spill s →
+  TcgMemory.FpStorePublication.cFpStoreSlot host abi site .spill s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpStorePublication.fpStoreSlotIR abi site .spill s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:STFS"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpStore .single s →
+  TcgMemory.FpStorePublication.cFpStoreSlot host abi site .single s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpStorePublication.fpStoreSlotIR abi site .single s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:STFD"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpStore .double s →
+  TcgMemory.FpStorePublication.cFpStoreSlot host abi site .double s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpStorePublication.fpStoreSlotIR abi site .double s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:STF8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpStore .significand s →
+  TcgMemory.FpStorePublication.cFpStoreSlot host abi site .significand s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpStorePublication.fpStoreSlotIR abi site .significand s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDF_FILL"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpLoadFillPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpFill s →
+  TcgMemory.FpLoadFillPublication.cFillSlot host abi site s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpLoadFillPublication.fillSlotIR abi site s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDFE"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpLoad .extended s →
+  abi.pointer64 = true →
+  TcgMemory.FpLoadPublication.cFpLoadSlot host abi site .extended s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpLoadPublication.fpLoadSlotIR abi site .extended s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDFS"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpLoad .single s →
+  abi.pointer64 = true →
+  TcgMemory.FpLoadPublication.cFpLoadSlot host abi site .single s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpLoadPublication.fpLoadSlotIR abi site .single s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDFD"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpLoad .double s →
+  abi.pointer64 = true →
+  TcgMemory.FpLoadPublication.cFpLoadSlot host abi site .double s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpLoadPublication.fpLoadSlotIR abi site .double s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDF8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpLoad .significand s →
+  abi.pointer64 = true →
+  TcgMemory.FpLoadPublication.cFpLoadSlot host abi site .significand s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpLoadPublication.fpLoadSlotIR abi site .significand s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LD16"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.WideLoadStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext cpuid4 : BitVec 64),
+  TcgMemory.Encoded.wideLegal true s →
+  abi.pointer64 = true →
+  TcgMemory.WideLoadStorePublication.cWideSlot host abi site true s state context ri
+    knownZero knownOne o cache tb pcNext cpuid4 =
+    some (TcgMemory.WideLoadStorePublication.wideSlot abi site true s state context ri
+      knownZero knownOne o cache tb pcNext cpuid4)
+"""
+
+[contract."tcg:ST16"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.WideLoadStorePublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext cpuid4 : BitVec 64),
+  TcgMemory.Encoded.wideLegal false s →
+  abi.pointer64 = true →
+  TcgMemory.WideLoadStorePublication.cWideSlot host abi site false s state context ri
+    knownZero knownOne o cache tb pcNext cpuid4 =
+    some (TcgMemory.WideLoadStorePublication.wideSlot abi site false s state context ri
+      knownZero knownOne o cache tb pcNext cpuid4)
+"""
+
+[contract."tcg:LDFPS"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpPairLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpPair .single s →
+  abi.pointer64 = true →
+  TcgMemory.FpPairLoadPublication.cFpPairSlot host abi site .single s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpPairLoadPublication.fpPairSlotIR abi site .single s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDFPD"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpPairLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpPair .double s →
+  abi.pointer64 = true →
+  TcgMemory.FpPairLoadPublication.cFpPairSlot host abi site .double s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpPairLoadPublication.fpPairSlotIR abi site .double s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LDFP8"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.FpPairLoadPublication.Options) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalFpPair .significand s →
+  abi.pointer64 = true →
+  TcgMemory.FpPairLoadPublication.cFpPairSlot host abi site .significand s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.FpPairLoadPublication.fpPairSlotIR abi site .significand s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:INVALA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .invala s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .invala s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .invala s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LFETCH"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .fetch s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .fetch s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .fetch s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:LFETCH_FAULT"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .fetchFault s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .fetchFault s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .fetchFault s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:FC"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .cache s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .cache s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .cache s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:FC_I"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .cacheInstruction s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .cacheInstruction s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .cacheInstruction s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:PROBE_R"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .probeRead s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .probeRead s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .probeRead s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:PROBE_W"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .probeWrite s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .probeWrite s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .probeWrite s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:PROBE_RW"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = """
+∀ (host : IA64HelperEmitters.Host) (abi : IA64GenericTail.Abi) (site : Nat)
+    (s : TcgMemory.Encoded.SlotInput) (state : IA64Slot.State) (context : IA64Add.Context)
+    (ri : Option (BitVec 8)) (knownZero knownOne : BitVec 64)
+    (o : TcgMemory.ScalarPublication.LoadOptions) (cache : TcgMemory.ScalarPublication.FrameCache)
+    (tb : IA64FenceEmission.TbContext) (pcNext : BitVec 64),
+  TcgMemory.Encoded.legalHint .probeReadWrite s →
+  TcgMemory.MemoryHintPublication.cHintSlot host abi site .probeReadWrite s state context ri
+    knownZero knownOne o cache tb pcNext =
+    some (TcgMemory.MemoryHintPublication.hintSlotIR abi site .probeReadWrite s state context ri
+      knownZero knownOne o cache tb pcNext)
+"""
+
+[contract."tcg:TPA"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = "TcgMemory.TranslationQueryPublication.Contract .physicalAddress"
+
+[contract."tcg:TAK"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = "TcgMemory.TranslationQueryPublication.Contract .accessKey"
+
+[contract."tcg:THASH"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = "TcgMemory.TranslationQueryPublication.Contract .hash"
+
+[contract."tcg:TTAG"]
+check = "tcg-memory"
+module = "TcgMemory.Implementation"
+statement = "TcgMemory.TranslationQueryPublication.Contract .tag"

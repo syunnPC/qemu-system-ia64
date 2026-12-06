@@ -16,6 +16,7 @@ ids = [
   "ordering:guest-propagation", "ordering:guest-rmw", "ordering:serial",
   "ordering:mttcg", "ordering:alat-race", "ordering:purge-shootdown",
   "ordering:fused-release-loop",
+  "ordering:vpc-iosapic-acceptance", "ordering:zx6000-pdh-nvram-acceptance",
 ]
 
 [supporting]
@@ -23,6 +24,7 @@ prefixes = [
   "helper:",
   "function:target/ia64/arch/", "function:target/ia64/decode/",
   "function:target/ia64/helper/", "function:target/ia64/ia32/",
+  "function:target/ia64/helper.h:",
   "function:target/ia64/translate/", "function:target/ia64/decoder.c:",
   "function:target/ia64/exec-access.c:", "function:target/ia64/fpreg.c:",
   "function:target/ia64/fpreg.h:", "function:target/ia64/internals.h:",
@@ -40,10 +42,20 @@ paths = [
   "target/ia64/cpu.h", "target/ia64/cpu-param.h", "target/ia64/cpu-qom.h",
   "target/ia64/decoder.c", "target/ia64/decoder.h", "target/ia64/exec-access.c",
   "target/ia64/exec-access.h", "target/ia64/fpreg.c", "target/ia64/fpreg.h",
+  "target/i386/helper.h",
   "target/ia64/helper.h", "target/ia64/internals.h",
   "accel/tcg/backend-ldst.h", "accel/tcg/cpu-exec-common.c",
-  "accel/tcg/translate-all.c",
+  "accel/tcg/translate-all.c", "accel/tcg/watchpoint.c", "accel/tcg/cpu-exec.c",
+  "accel/tcg/tb-maint.c", "accel/tcg/tcg-accel-ops.c", "hw/core/cpu-common.c",
+  "include/exec/translation-block.h", "roms/ia64-firmware/entry.S",
+  "configs/targets/ia64-softmmu.mak", "include/exec/helper-gen.h.inc",
+  "include/exec/helper-head.h.inc", "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc", "include/exec/target_long.h", "include/qemu/compiler.h",
   "include/exec/memop.h", "include/qemu/bitops.h", "include/qemu/host-utils.h",
+  "include/exec/memopidx.h", "include/qemu/plugin.h", "include/plugins/qemu-plugin.h",
   "tcg/aarch64/tcg-target-mo.h", "tcg/x86_64/tcg-target-mo.h",
   "tcg/optimize.c", "tcg/tcg-has.h", "tcg/tcg-internal.h", "tcg/tcg.c",
+  "accel/tcg/tcg-runtime.c",
+  "accel/tcg/plugin-gen.c", "accel/tcg/tcg-runtime.h", "accel/tcg/translator.c",
+  "include/exec/plugin-gen.h", "tcg/region.c",
 ]

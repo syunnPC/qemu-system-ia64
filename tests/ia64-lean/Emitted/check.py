@@ -116,6 +116,12 @@ def project(name, lines):
             rhs = f"{lhs} {operator} {rhs}"
         elif opcode == "mov_i64" and len(src) == 1:
             rhs = operand(src[0])
+        elif opcode == "extract_i64" and len(src) == 3:
+            value = operand(src[0])
+            offset, width = map(imm, src[1:])
+            if width == 0 or offset + width > 64:
+                raise ValueError(f"{name}: invalid TCG extract field")
+            rhs = f"({value}.extractLsb' {offset} {width}).zeroExtend 64"
         elif opcode == "deposit_i64" and len(src) == 4:
             left, right = (operand(item) for item in src[:2])
             offset, width = map(imm, src[2:])

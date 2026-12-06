@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Check the scalar TCG bodies of optimized IA-64 packed integer operations."""
+"""Check IA-64 packed integer value projections from scalar and vector TCG."""
 
 import argparse
 import json
@@ -15,6 +15,15 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent))
 
 from Integer.check import cases, compact, emit, function, require, stripped
+from average_sub import FORMS as AVERAGE_SUB_FORMS, generate as generate_average_sub
+from execution import OPCODES, generate as generate_recorded, permutation_proofs, record
+from compare import COMPARE, EXTREMA, generate as generate_compare
+from generic_requests import (
+    COMPARE_OPCODES as GENERIC_COMPARE_OPCODES,
+    OPCODES as GENERIC_REQUEST_OPCODES,
+)
+from publication import PUBLISHED_FORMS, generate as generate_publication
+from bundle import MULTIPLIES, PACKS, PERMUTATIONS, generate as generate_bundle
 
 
 LANE_WIDTHS = (8, 16, 32)
@@ -92,10 +101,13 @@ def proof(name, width, rule, actual):
         extract = f"extractLsb' {lane * width} {width}"
         packed.append(f"(SDM.{rule} (x.{extract}) (y.{extract}))")
     return (
-        f"theorem {name}_{width} (x y old : BitVec 64) :\n"
-        f"    {actual} =\n      "
+        f"def tcg_{name}_{width} (x y old : BitVec 64) : BitVec 64 := {actual}\n"
+        f"def sdm_{name}_{width} (x y old : BitVec 64) : BitVec 64 :=\n  "
         + " ++ ".join(packed)
-        + f" := by\n  simp only [SDM.{rule}, IA64Integer.TCG.deposit] <;> bv_decide"
+        + f"\ntheorem {name}_{width} (x y old : BitVec 64) :\n"
+        f"    tcg_{name}_{width} x y old = sdm_{name}_{width} x y old := by\n"
+        f"  simp only [tcg_{name}_{width}, sdm_{name}_{width}, SDM.{rule}, IA64Integer.TCG.deposit]"
+        " <;> bv_decide"
     )
 
 
@@ -115,16 +127,20 @@ def generate(source, gvec, tcg_header):
     return "\n\n".join(proofs)
 
 
-def run_lean(proofs):
+def lean_source(proofs):
     specification = (HERE / "Spec.lean").read_text(encoding="utf-8")
     integer = (HERE.parent / "Integer/Spec.lean").read_text(encoding="utf-8")
     sources = [integer, specification.replace("import Std.Tactic.BVDecide", ""),
                "namespace IA64Simd", "set_option linter.unusedVariables false",
                "set_option maxRecDepth 4096", "set_option maxHeartbeats 2000000",
                proofs, "end IA64Simd"]
+    return "\n".join(sources)
+
+
+def run_lean(source):
     with tempfile.TemporaryDirectory(prefix="ia64-lean-simd-") as temp:
         module = Path(temp) / "Proofs.lean"
-        module.write_text("\n".join(sources), encoding="utf-8")
+        module.write_text(source, encoding="utf-8")
         return subprocess.run(["lake", "env", "lean", "-DwarningAsError=true",
                                str(module)], cwd=HERE.parent, capture_output=True,
                               text=True, check=False)
@@ -136,6 +152,7 @@ def main():
                         help="check that a change to the average rounding fails")
     parser.add_argument("--coverage", action="store_true",
                         help="report partial packed-integer opcode coverage as JSON")
+    parser.add_argument("--emit-lean", type=Path)
     args = parser.parse_args()
     if args.coverage:
         scope = {}
@@ -146,20 +163,64 @@ def main():
             scope[f"tcg:PCMP{size}_EQ"] = "Scalar packed equality TCG value projection"
         for width in AVERAGE_WIDTHS:
             scope[f"tcg:PAVG{width // 8}"] = "Packed average and average .raz TCG value projections"
+        for opcode in AVERAGE_SUB_FORMS:
+            scope[f"tcg:{opcode}"] = "All lane results of the selected packed-average-subtract TCG helper"
+        scope.update({f"tcg:{opcode.upper()}": "Packed value from recorded TCG emitter"
+                      for opcode in OPCODES})
+        scope.update({f"tcg:{opcode}": "Native bundle, GR/NaT and retirement or first helper"
+                      for opcode in (*AVERAGE_SUB_FORMS, "PAVG1", "PAVG2", *PERMUTATIONS, *PACKS, *MULTIPLIES)})
+        scope.update({f"tcg:{opcode.upper()}": "Vector, scalar and helper TCG value projections"
+                      for opcode, _, _ in COMPARE + EXTREMA})
+        scope.update({f"tcg:{opcode}": "Selected-slot generic publication with typed vector expansion requests"
+                      for opcode in (*GENERIC_REQUEST_OPCODES, *GENERIC_COMPARE_OPCODES)})
+        for opcode in (*PUBLISHED_FORMS, "MUX1", "MUX2", "PADD4", "PSUB4"):
+            scope.pop(f"tcg:{opcode}", None)
         print(json.dumps(scope, sort_keys=True))
         return
     source = stripped((ROOT / "target/ia64/translate/gen-simd.c").read_text())
     gvec = stripped((ROOT / "tcg/tcg-op-gvec.c").read_text())
     tcg_header = stripped((ROOT / "include/tcg/tcg.h").read_text())
-    baseline = run_lean(generate(source, gvec, tcg_header))
+    average_sub = generate_average_sub(ROOT, source)
+    packed = generate(source, gvec, tcg_header)
+    native_bundle = generate_bundle(ROOT)
+    compare = generate_compare(ROOT)
+    publication = generate_publication(ROOT)
+    scalar = HERE.parent / "SlotControl"
+    effects = "\n".join(
+        (scalar / name).read_text(encoding="utf-8")
+        for name in ("AluEffects.lean.inc", "AluIssueEffects.lean.inc",
+                     "AluValueSemantics.lean.inc", "AluPackedEffects.lean.inc",
+                     "AluSlotEffects.lean.inc", "NormalSlotEffects.lean.inc")
+    )
+    publication += "\n" + effects + "\n" + "\n".join(
+        (HERE / name).read_text(encoding="utf-8")
+        for name in ("AverageSubEffects.lean.inc", "ScalarDataEffects.lean.inc",
+                     "PackedDataEffects.lean.inc")
+    )
+    recordings = record(source)
+    if args.emit_lean:
+        selected = [name.lower() for name in PERMUTATIONS]
+        data = "\n".join((packed, average_sub, *permutation_proofs(recordings, selected)))
+        args.emit_lean.write_text(lean_source(data) + "\n" + compare + "\n" + native_bundle + "\n" + publication,
+                                 encoding="utf-8")
+        return
+    baseline = run_lean(lean_source("\n".join((
+        packed, generate_recorded(source, recorded=recordings), average_sub,
+    ))) + "\n" + compare + "\n" + native_bundle + "\n" + publication)
     require(baseline.returncode == 0, baseline.stdout + baseline.stderr)
-    print("SIMD: 13 packed integer TCG value theorems passed")
+    print("SIMD: 13 existing packed integer, 273 permutation, 3 vector shift-add, "
+          "2 average-subtract forms and 4 zero-index TCG value theorems passed")
+    print("SIMD: shared native bundle, GR/NaT and slot boundary proof for PAVG/PAVGSUB, "
+          "MIX/UNPACK, PACK, PMPY2 and PMPYSHR2")
+    print("SIMD: 10 packed compare/min/max forms with scalar/helper and vector TCG values")
+    print("SIMD: selected-slot raw generic TCG publication for 28 packed opcodes")
+    print("SIMD: selected-slot generic IR and typed vector-expansion requests for 22 packed opcodes")
     if args.mutation_test:
         mutant, count = re.subn(r"tcg_gen_or_i64\(result, result, differing\);",
                                 "tcg_gen_xor_i64(result, result, differing);",
                                 source)
         require(count == 1, "Could not locate packed average mutation target")
-        mutated = run_lean(generate(mutant, gvec, tcg_header))
+        mutated = run_lean(lean_source(generate(mutant, gvec, tcg_header)))
         require(mutated.returncode != 0 and "counterexample" in mutated.stdout,
                 "Lean did not reject mutated packed average:\n"
                 + mutated.stdout + mutated.stderr)

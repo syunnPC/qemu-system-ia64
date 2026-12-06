@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parent))
 
 from Integer.check import HOST_CALLS, TARGET, cases, compact, emit, expr
 from Integer.check import function, require, stripped, switches
-from Branch import b1
+from Branch import b1, emission
 
 
 DIRECT_TARGETS = {
@@ -299,25 +299,18 @@ def main():
                         help="report partial branch opcode coverage as JSON")
     args = parser.parse_args()
     if args.coverage:
-        scope = {f"tcg:{op}": "Aligned direct branch target arithmetic projection"
-                 for op in DIRECT_TARGETS}
-        scope["tcg:BR_INDIRECT"] = "Indirect branch target alignment projection"
-        scope["tcg:BR_COND"] += ", decoded B1 slot through native continuation or first helper"
-        scope["tcg:BR_CLOOP"] += ", ordinary and optimized LC/taken projections"
-        for kind in ("CTOP", "CEXIT", "WTOP", "WEXIT"):
-            scope[f"tcg:BR_{kind}"] += ", loop helper counter and decision projection"
-        print(json.dumps(scope, sort_keys=True))
+        print(json.dumps({}))
         return
     decoder = source("decode/decode.c")
     root = HERE.parents[2]
     generated = generate(decoder)
-    contents = program(generated, b1.lift(root, target_exp))
+    contents = program(generated, b1.lift(root, target_exp)) + "\n" + emission.generate(root)
     if args.emit_lean:
         args.emit_lean.write_text(contents, encoding="utf-8")
         return
     baseline = run_lean(contents)
     require(baseline.returncode == 0, baseline.stdout + baseline.stderr)
-    print("Branch: decoded B1 slot control, target alignment, counted loops and pipeline projections passed")
+    print("Branch: decoded branch and selected SYSTEM and MEMORY publication passed")
     if args.mutation_test:
         mutant = decoder.replace("ia64_sign_extend(field, 21) * 16",
                                  "ia64_sign_extend(field, 21) * 8")

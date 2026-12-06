@@ -22,5 +22,10 @@ def averageRaz (x y : BitVec lane) : BitVec lane :=
   let sum := x.zeroExtend (lane + 1) + y.zeroExtend (lane + 1)
   ((sum + 1) >>> 1).truncate lane
 
+-- Pavgsub (3:204–205) uses one additional difference bit for the borrow.
+def averageSub (x y : BitVec lane) : BitVec lane :=
+  let difference := x.zeroExtend (lane + 1) - y.zeroExtend (lane + 1)
+  (difference >>> (1 : Nat)).truncate lane ||| (difference.extractLsb' 0 1).zeroExtend lane
+
 end SDM
 end IA64Simd

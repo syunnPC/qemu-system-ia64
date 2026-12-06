@@ -41,14 +41,31 @@ from TcgMemory.atomic import ATOMIC_FAMILIES, CPU
 from TcgMemory.atomic import generate as generate_atomic
 from TcgMemory.compare import generate as generate_compare
 from TcgMemory.compare_wide import generate as generate_compare_wide
+from TcgMemory.alat_load_publication import OPCODES as ALAT_FORMS
+from TcgMemory.atomic_publication import OPCODES as ATOMIC_FORMS
 from TcgMemory.encoded import generate as generate_encoded
+from TcgMemory.fp_fill_publication import OPCODES as FP_FILL_FORMS
+from TcgMemory.fp_load_publication import OPCODES as FP_LOAD_FORMS
+from TcgMemory.fp_pair_publication import OPCODES as FP_PAIR_FORMS
+from TcgMemory.fp_store_publication import OPCODES as FP_STORE_FORMS
+from TcgMemory.memory_hint_publication import OPCODES as HINT_FORMS
+from TcgMemory.spec_load_publication import OPCODES as SPEC_FORMS
+from TcgMemory.spill_fill_publication import OPCODES as SPILL_FILL_FORMS
+from TcgMemory.alat_load_publication import OPCODES as ALAT_FORMS
+from TcgMemory.atomic_publication import OPCODES as ATOMIC_FORMS
 from TcgMemory.encoded import without_plain_acquire, wrong_load_increment_sign
 from TcgMemory.host_order import generate as generate_host_order
 from TcgMemory.lookup import CPUTLB
 from TcgMemory.lookup import generate as generate_lookup
+from Ordering.fence_emission import FORMS as FENCE_FORMS
 from TcgMemory.primitive import LDST
 from TcgMemory.primitive import generate as generate_primitive
+from TcgMemory.scalar_publication import generate as generate_scalar_publication
+from TcgMemory.scalar_publication import generate_native as generate_scalar_native
+from TcgMemory.wide_memory_publication import OPCODES as WIDE_FORMS
+from TcgMemory.translation_query_publication import OPCODES as QUERY_FORMS
 
+MEMORY_SLOT_FORMS = (*FENCE_FORMS, *ATOMIC_FORMS, *ALAT_FORMS, *SPEC_FORMS, *SPILL_FILL_FORMS, *FP_STORE_FORMS, *FP_FILL_FORMS, *FP_LOAD_FORMS, *WIDE_FORMS, *FP_PAIR_FORMS, *HINT_FORMS, *QUERY_FORMS)
 GEN_MEMORY = Path("target/ia64/translate/gen-memory.c")
 GEN_SYSTEM = Path("target/ia64/translate/gen-system.c")
 MASKS = Path("include/tcg/tcg-mo.h")
@@ -270,7 +287,7 @@ def generate(root, generator=None, ldst=None, cputlb=None, compare_guard_mutatio
     for name, operator in operations.items():
         typename = "Bool" if name == "loadRegisterNaT" else "Word"
         result += [f"def {name} (a b : {typename}) : {typename} := a {operator} b"]
-    result += ["end TcgMemory", generate_primitive(root, ldst)]
+    result += ["end TcgMemory", generate_primitive(root, ldst), generate_scalar_publication(root)]
     result += [(HERE / "Primitive.lean.inc").read_text(), generate_lookup(root, cputlb),
                (HERE / "Implementation.lean.inc").read_text(),
                (HERE / "Compose.lean.inc").read_text(),
@@ -322,9 +339,10 @@ def main():
             coverage["tcg:CMP8XCHG16"] = "Projected WB half comparison and complete 16-byte replacement"
             print(json.dumps(coverage))
             return
-        encoded = generate_encoded(args.source_root, LOADS, STORES, RELEASE)
+        encoded = generate_encoded(args.source_root, LOADS, STORES, RELEASE, extra_decoder_forms=MEMORY_SLOT_FORMS)
         memory_models = "\n".join(("", generate_host_order(args.source_root),
-                                   (HERE / "Bypass.lean.inc").read_text()))
+                                   (HERE / "Bypass.lean.inc").read_text(),
+                                   generate_scalar_native(args.source_root, scalar_source=source)))
         subprocess.run(["lake", "build", "+TcgMemory.Spec"], cwd=PROJECT, check=True,
                        stdout=subprocess.DEVNULL)
         if args.emit_lean:
@@ -401,12 +419,12 @@ def main():
             print("PASS Lean rejects losing both sources of load/load order after acquire")
             with tempfile.TemporaryDirectory(prefix="ia64-memory-decoder-mutation-") as temp:
                 mutant_root = without_plain_acquire(args.source_root, Path(temp))
-                mutant = generate_encoded(mutant_root, LOADS, STORES, RELEASE)
+                mutant = generate_encoded(mutant_root, LOADS, STORES, RELEASE, extra_decoder_forms=MEMORY_SLOT_FORMS)
             check(source + mutant + memory_models, expected_diagnostic="found a counterexample")
             print("PASS Lean rejects dropping the acquire flag for encoded ordinary loads")
             with tempfile.TemporaryDirectory(prefix="ia64-memory-decoder-mutation-") as temp:
                 mutant_root = wrong_load_increment_sign(args.source_root, Path(temp))
-                mutant = generate_encoded(mutant_root, LOADS, STORES, RELEASE)
+                mutant = generate_encoded(mutant_root, LOADS, STORES, RELEASE, extra_decoder_forms=MEMORY_SLOT_FORMS)
             check(source + mutant + memory_models, expected_diagnostic="found a counterexample")
             print("PASS Lean rejects sign-extending the encoded load increment from the wrong bit")
             younger = "ordinaryByte m.initial m.committed t.pending"

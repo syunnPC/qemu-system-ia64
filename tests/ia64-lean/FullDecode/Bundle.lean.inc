@@ -64,3 +64,32 @@ theorem cBundle_matches (form : Form)
       · rw [absent skipped.1 (.inr skipped.2.1)]
       · apply single_matches
   · rfl
+
+/-- Forward-only comparison for an assigned ordinary encoding. Separate
+inverse obligations expose decoder acceptance outside that encoding. -/
+theorem cBundle_onEncoding (form : Form)
+    (single : UnitCode → Slot → Word → BitVec 8 → Observation)
+    (paired : BitVec 5 → Slot → Slot → Slot → Word → Observation)
+    (assigned : ∀ unit raw address slot,
+      formUnit mUnit iUnit bUnit fUnit form unit raw → aEncoding form raw →
+      single unit raw address slot = aRecord form unit raw address slot)
+    (low high address : Word) (index : BitVec 2)
+    (encoding : aBundleEncoding reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit form low high index) :
+    cBundle single paired low high address index =
+      aBundle reservedUnit mUnit iUnit bUnit fUnit lUnit xUnit form low high address index := by
+  have template_eq : (cTemplate low).setWidth 5 = templateBits low := by
+    rw [bundleTemplate_matches]
+    simp
+  have slot_eq (n : BitVec 2) : (cSlot low high n).setWidth 41 = slotBits low high n := by
+    rw [bundleSlot_matches]
+    simp
+  have slot1 : ¬((templateBits low = 4 ∨ templateBits low = 5) ∧ index = 1) :=
+    fun h => noOrdinaryInPair form (templateBits low) index _ h.1 (.inl h.2) encoding.2.2.1
+  have slot2 : ¬((templateBits low = 4 ∨ templateBits low = 5) ∧ index = 2 ∧
+      cPairSkip (templateBits low) (slotBits low high 1) (slotBits low high 0)
+        (slotBits low high 2) address = true) :=
+    fun h => noOrdinaryInPair form (templateBits low) index _ h.1 (.inr h.2.1) encoding.2.2.1
+  simp only [cBundle, aBundle, template_eq, definedTemplate_matches, slot_eq, slotUnit_matches,
+    if_pos (And.intro encoding.1 encoding.2.1), if_neg slot1, if_neg slot2]
+  rw [aOpcode, if_pos encoding.2.2]
+  exact assigned _ _ _ _ encoding.2.2.1 encoding.2.2.2

@@ -1,0 +1,2303 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+[source]
+"accel/tcg/plugin-gen.c" = "f3c7a5e0f64ead3308d7fbb749e8642dbf1538d49365e4d839b06e5e30de4b53"
+"accel/tcg/tcg-runtime.h" = "d9b5d26acee9f003023ec8b6cfe3347f3015bec3b0b3211448bea44f99a71e5b"
+"include/exec/plugin-gen.h" = "9d8daac6e75d6a6bdf0f3217ed228470a00bd035b49ce8fb2fb2399e6f7c26e5"
+"tcg/region.c" = "bfe84bf0b57a28cdfe61e2a6fa3952b9d4ede69b781a4fef5f7a7268b346abe1"
+"include/exec/helper-proto.h.inc" = "af4436d780c24dc0acfb722f8adec2137a1f3e1280aa032ea774b9b848e7a6b6"
+"include/exec/helper-info.c.inc" = "6eac9b5de4f4b468d123b52fe6acda46c860170488c283648cbf7cfaf9257817"
+"include/exec/helper-gen.h.inc" = "bdc1f11c79b0538f9e7e3a12bbe3b75c263dd0a6565409e939f29e495686ecb3"
+"tcg/tcg-op.c" = "26590038bb6fb35bf518396496c9d488e748cc9891dc7b88bb8793243b34cd71"
+"tcg/tcg.c" = "fa90960ed269e0cdf58384b36db2ee11c09bef602ee9018ce74cabe16c351fdc"
+"target/ia64/helper/helper-mmu.c" = "396f977bc26b277ed6d9dcc46d7c5fc8422144a949b4ac0b158eb5b2942ad103"
+"accel/tcg/translator.c" = "9fa58ec7ea7249c2fbf88477a4a2788c209963a2f23a617968adb1d950cf4fa5"
+"include/exec/target_page.h" = "16c8c15267cbedba3ed22a244408abac163edfbb7f7d05efc8dbaa68a92d0f16"
+"include/tcg/tcg.h" = "556b00023e5a21c940e0ba41006d90fc3959fae9166970e743b69d82610148af"
+"target/ia64/cpu-param.h" = "be61f76761b5452fb249c753630cb6f27b8190ef011296b3e11530d2d3f1adfa"
+"target/ia64/cpu.c" = "c18fc3fc75b0856e2f8b84457c24d8e206745c2525a39a2f4d7ca0faec0ad3e2"
+"target/ia64/translate/translate.h" = "1421a93ebda89b009a759b1cf1987165d4cdbfc0f7059b63b9c21836c1583549"
+"target/ia64/decoder.c" = "d0add84a8c39330ae737ef55bc17bca1d39914de667cb13d86814653b03851c7"
+"target/ia64/decoder.h" = "f5fafb4959a901d541c907b1c94bf9bba5b30b445ae24128a4628b31ea9bc6e2"
+"target/ia64/decode/decode.h" = "a74d375447866636c3020ccd11b9d1b8f6c510b0a1f593b74cae926fa301a4ef"
+"target/ia64/decode/opcode.inc" = "8b0b6eb184e62471f9fdf9fb668b93fec168450853725af38081a6e88254c9b4"
+"target/ia64/decode/opcode.h" = "2d224198bad020b34a6378fa695693ab6a7c44ba1e801ae24137160392c2ab75"
+"target/ia64/decode/operand.h" = "2a018164e354a82fc0d3134b5a615bfe1ddb3211306969e0cbd1efde03df9389"
+"target/ia64/translate/gen-integer.c" = "03d64192da868794e715da07b9c6889a92063b13f211815448cf741f89a966cc"
+"include/qemu/host-utils.h" = "533c0162b8445327f0b39f8dcab6958b58e35a697a5f391dd0b0068b27dda15b"
+"target/ia64/cpu.h" = "0248204f0a5465666fbb7ec0021c69406ac3ca07fbd6f200c5bd2ad2708d5427"
+"target/ia64/arch/mmu.c" = "ec9a4da1c338f6956a3711a6370e9f7f31a75695c2719776f6714e08ae19ca9f"
+"target/ia64/arch/rse.c" = "851524dcb2f3679a5855ff58f0741723e6c0ff7b9905d3075b6fe3f28332f0a7"
+"target/ia64/fpreg.h" = "e6e34ebac90949d4ca7ed40ee5aa760bab9180991300e13d8b428a2b85866ec6"
+"target/ia64/internals.h" = "b655e955551b08cfb70186560c24d58f4f4eedfb28a7073c1a1a58620dd61075"
+"target/ia64/arch/pal.c" = "0f1a389ce19976ae583c6fa964d0173a101466b55e0c6d73d11f7adae36f927b"
+"target/ia64/arch/fp.c" = "fda64e0b8bc9840acdbc741b7aa9921d1955464f3c0720df15b8c1ef4cb86ac1"
+"target/ia64/arch/system.c" = "1aa8df7463c90f9b39e1d098d041d6e37157da2eb0b79ba881c2bafff91f46e5"
+"target/ia64/arch/exception.c" = "a4547c046c7854b9fbf3b8bbf9d3f3c5c1409159e8c78d0456e8630eddbf8e41"
+"target/ia64/translate/gen-system.c" = "14b73135ec8d7dd369e5e2ef4a9bdd476c55775639481d4c2c97aa17c5740b56"
+"target/ia64/translate/gen-branch.c" = "73f5b46ffc917251ba214782ef30842130d4b10d62473111f06f8ce2acc25604"
+"target/ia64/translate/translate.c" = "c3e614d2e55b7683783c55daf81097d993d2bdab9e2b6e76a1fee14e6626c2a8"
+"target/ia64/decode/decode.c" = "0ef526fb5c066be8fb50c286bb02e1be8d88733a5df33a7a7b3031f9d8c58d35"
+"target/ia64/helper/helper-pal.c" = "b7ddb586a249b7eeb17312172ced27c4ec043f105f0a540eada334c47e882c88"
+"target/ia64/helper/helper-exception.c" = "e19440187f63625578e675de86dcf83ebc3d9812e8581bf7b2237e21bad13a00"
+"target/ia64/helper.h" = "10e02bee2e0c44688b79f625c95c6eae6a2561f78ad11ff12e44a2c425712b0f"
+"roms/ia64-firmware/entry.S" = "054944c6fe14a7747903201fe695f335db1e97b3ac0466f72069065033003bca"
+"target/ia64/helper/helper-system.c" = "aaa6162540ad16d082b5009512d73158d96590fa59880149f1a38bc827b9055e"
+"target/ia64/arch/simd-ops.c" = "3125d8476a63a4b9c7e0d409787c8966946c820faf15a3d30629943bfb6d0ca2"
+"target/ia64/helper/helper-simd.c" = "cb1caa08549bdf9f9a6b5b3a1b418dad8cae9ae2446dca13a2bbf3047bcf72b4"
+"cpu-common.c" = "fded95e7efea7ce1cd34b717eb3494f67215050de4eb7455b79dc6c15df1ec6d"
+
+"target/ia64/arch/interrupt.c" = "459c06fc60970514fb3bf1dc53eea219976bd6d37758dd1ea063fa7d504db694"
+"target/ia64/translate/gen-memory.c" = "0b7fb1f43480f196d1f06ebd12f48491807a0d7fc8fce668cd96066dd2f25e1d"
+"target/ia64/arch/ras.c" = "17e1a90bc93c8dfd043092923af9d2218d7eb64a031e9ab12a0dc5ddadd386c5"
+
+[proof."function:target/ia64/cpu.h:ia64_sapic_lid"]
+theorem = "FunctionImplementation.lid_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_rr_rid"]
+theorem = "FunctionImplementation.rid_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_physical_address"]
+theorem = "FunctionImplementation.physical_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_ip_bundle_addr"]
+theorem = "FunctionImplementation.bundle_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_psr_cpl"]
+theorem = "FunctionImplementation.cpl_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_rsc_pl"]
+theorem = "FunctionImplementation.rsc_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_pte_ma"]
+theorem = "FunctionImplementation.ma_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_rr_index"]
+theorem = "FunctionImplementation.region_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_pte_ar"]
+theorem = "FunctionImplementation.ar_matches"
+sources = ["target/ia64/arch/mmu.c"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_pte_pl"]
+theorem = "FunctionImplementation.pl_matches"
+sources = ["target/ia64/arch/mmu.c"]
+
+[proof."function:target/ia64/cpu.h:ia64_external_interrupt_vector_valid"]
+theorem = "FunctionImplementation.vector_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_cfm_frame_fields_valid"]
+theorem = "FunctionImplementation.frame_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_page_size_from_shift"]
+theorem = "FunctionImplementation.pageDefined_matches"
+sources = ["target/ia64/arch/mmu.c"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_itir_page_size"]
+theorem = "FunctionImplementation.itir_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_gr_page_size"]
+theorem = "FunctionImplementation.gr_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/rse.c:ia64_rse_current_pfs"]
+theorem = "FunctionImplementation.pfs_matches"
+sources = ["target/ia64/arch/rse.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_tlb_entry_present"]
+theorem = "FunctionImplementation.present_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_tlb_effective_perm"]
+theorem = "FunctionImplementation.rights_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_pte_perm"]
+theorem = "FunctionImplementation.ptePerm_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_probe_access_level"]
+theorem = "FunctionImplementation.probe_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_tlb_match"]
+theorem = "FunctionImplementation.tagMatch_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_va_vpn_mask"]
+theorem = "FunctionImplementation.vpn_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_va_page_base"]
+theorem = "FunctionImplementation.pageBase_matches"
+sources = ["target/ia64/cpu.h"]
+
+[proof."function:target/ia64/fpreg.h:ia64_fpreg_tag_bit"]
+theorem = "FunctionImplementation.bankTag_matches"
+sources = ["target/ia64/fpreg.h"]
+
+[proof."function:target/ia64/fpreg.h:ia64_fpreg_is_nat"]
+theorem = "FunctionImplementation.nat_matches"
+sources = ["target/ia64/fpreg.h", "target/ia64/cpu.h", "target/ia64/internals.h"]
+
+[proof."function:target/ia64/fpreg.h:ia64_fpreg_is_integer"]
+theorem = "FunctionImplementation.integer_matches"
+sources = ["target/ia64/fpreg.h", "target/ia64/cpu.h", "target/ia64/internals.h"]
+
+[proof."function:target/ia64/fpreg.h:ia64_fpreg_mark_written"]
+theorem = "FunctionImplementation.mark_matches"
+sources = ["target/ia64/fpreg.h", "target/ia64/cpu.h", "target/ia64/internals.h"]
+
+[proof."function:target/ia64/arch/pal.c:pal_halt_valid_io_size"]
+theorem = "FunctionImplementation.palWidth_matches"
+sources = ["target/ia64/arch/pal.c"]
+
+[proof."function:target/ia64/arch/pal.c:pal_reserved_args_are_zero"]
+theorem = "FunctionImplementation.palArgs_matches"
+sources = ["target/ia64/arch/pal.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/pal.c:pal_not_implemented"]
+theorem = "FunctionImplementation.palUnsupported_matches"
+sources = ["target/ia64/arch/pal.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/rse.c:ia64_gr_nat_get"]
+theorem = "FunctionImplementation.grNat_matches"
+sources = ["target/ia64/arch/rse.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/rse.c:ia64_gr_nat_set"]
+theorem = "FunctionImplementation.putGrNat_matches"
+sources = ["target/ia64/arch/rse.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/rse.c:ia64_rse_pgr_nat_get"]
+theorem = "FunctionImplementation.pgrTag_matches"
+sources = ["target/ia64/arch/rse.c", "target/ia64/cpu.h", "target/ia64/internals.h"]
+
+[proof."function:target/ia64/cpu.h:ia64_rse_mark_gr_dirty"]
+theorem = "FunctionImplementation.markStackDirty_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/internals.h"]
+
+[proof."function:target/ia64/arch/fp.c:ia64_fpsr_sf_shift"]
+theorem = "FunctionImplementation.sfShift_matches"
+sources = ["target/ia64/arch/fp.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/fp.c:ia64_fpsr_sf_controls"]
+theorem = "FunctionImplementation.sfControls_matches"
+sources = ["target/ia64/arch/fp.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/fp.c:ia64_fpsr_sf_flags"]
+theorem = "FunctionImplementation.sfFlags_matches"
+sources = ["target/ia64/arch/fp.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/fp.c:ia64_fpcvt_signed_magnitude"]
+theorem = "FunctionImplementation.signedMagnitude_matches"
+sources = ["target/ia64/arch/fp.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_reserved_rsc_field"]
+theorem = "FunctionImplementation.rscReserved_matches"
+sources = ["target/ia64/arch/system.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_reserved_pfs_field"]
+theorem = "FunctionImplementation.pfsReserved_matches"
+sources = ["target/ia64/arch/system.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_debug_plm_match"]
+theorem = "FunctionImplementation.breakpointLevel_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/mmu.c:ia64_debug_address_match"]
+theorem = "FunctionImplementation.breakpointAddress_matches"
+sources = ["target/ia64/arch/mmu.c", "target/ia64/cpu.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_mov_pkrgr_read"]
+theorem = "FunctionImplementation.pkrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_mov_pkrgr_read"]
+theorem = "FunctionImplementation.pkrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:mov_pkrgr_read"]
+theorem = "FunctionImplementation.pkrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_mov_pkrgr_indexed_read"]
+theorem = "FunctionImplementation.pkrIndexedRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_mov_pkrgr_indexed_read"]
+theorem = "FunctionImplementation.pkrIndexedRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:mov_pkrgr_indexed_read"]
+theorem = "FunctionImplementation.pkrIndexedRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_read_cpuid"]
+theorem = "FunctionImplementation.cpuidRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_read_cpuid"]
+theorem = "FunctionImplementation.cpuidRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:read_cpuid"]
+theorem = "FunctionImplementation.cpuidRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_read_dahr_indexed"]
+theorem = "FunctionImplementation.dahrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_read_dahr_indexed"]
+theorem = "FunctionImplementation.dahrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:read_dahr_indexed"]
+theorem = "FunctionImplementation.dahrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_write_dahr"]
+theorem = "FunctionImplementation.dahrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_write_dahr"]
+theorem = "FunctionImplementation.dahrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:write_dahr"]
+theorem = "FunctionImplementation.dahrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_read_msr"]
+theorem = "FunctionImplementation.msrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_read_msr"]
+theorem = "FunctionImplementation.msrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:read_msr"]
+theorem = "FunctionImplementation.msrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_write_msr"]
+theorem = "FunctionImplementation.msrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_write_msr"]
+theorem = "FunctionImplementation.msrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:write_msr"]
+theorem = "FunctionImplementation.msrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_mov_rrgr_read"]
+theorem = "FunctionImplementation.rrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_mov_rrgr_read"]
+theorem = "FunctionImplementation.rrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:mov_rrgr_read"]
+theorem = "FunctionImplementation.rrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_read_dbr"]
+theorem = "FunctionImplementation.dbrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_read_dbr"]
+theorem = "FunctionImplementation.dbrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:read_dbr"]
+theorem = "FunctionImplementation.dbrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_write_dbr"]
+theorem = "FunctionImplementation.dbrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_write_dbr"]
+theorem = "FunctionImplementation.dbrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:write_dbr"]
+theorem = "FunctionImplementation.dbrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_read_ibr"]
+theorem = "FunctionImplementation.ibrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_read_ibr"]
+theorem = "FunctionImplementation.ibrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:read_ibr"]
+theorem = "FunctionImplementation.ibrRead_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_write_ibr"]
+theorem = "FunctionImplementation.ibrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-system.c:helper_write_ibr"]
+theorem = "FunctionImplementation.ibrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."helper:write_ibr"]
+theorem = "FunctionImplementation.ibrWrite_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/simd-ops.c:ia64_simd_psad1_value"]
+theorem = "FunctionImplementation.sad1_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-simd.c:helper_simd_psad1"]
+theorem = "FunctionImplementation.sad1_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."helper:simd_psad1"]
+theorem = "FunctionImplementation.sad1_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/simd-ops.c:ia64_simd_czx_value"]
+theorem = "FunctionImplementation.zeroScan_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-simd.c:helper_simd_czx"]
+theorem = "FunctionImplementation.zeroScan_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."helper:simd_czx"]
+theorem = "FunctionImplementation.zeroScan_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/simd-ops.c:ia64_simd_mux_value"]
+theorem = "FunctionImplementation.mux_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-simd.c:helper_simd_mux"]
+theorem = "FunctionImplementation.mux_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."helper:simd_mux"]
+theorem = "FunctionImplementation.mux_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/simd-ops.c:ia64_simd_pcmp_value"]
+theorem = "FunctionImplementation.pcmp_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-simd.c:helper_simd_pcmp"]
+theorem = "FunctionImplementation.pcmp_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."helper:simd_pcmp"]
+theorem = "FunctionImplementation.pcmp_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/simd-ops.c:ia64_simd_pminmax_value"]
+theorem = "FunctionImplementation.pminmax_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/helper/helper-simd.c:helper_simd_pminmax"]
+theorem = "FunctionImplementation.pminmax_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."helper:simd_pminmax"]
+theorem = "FunctionImplementation.pminmax_matches"
+sources = ["target/ia64/arch/simd-ops.c", "target/ia64/helper/helper-simd.c", "target/ia64/helper.h"]
+
+[proof."function:target/ia64/arch/system.c:ia64_system_reset_dahr"]
+theorem = "FunctionImplementation.dahrReset_matches"
+sources = ["target/ia64/arch/system.c", "target/ia64/cpu.h"]
+
+[proof."sdm-pal:PAL_PSTATE_INFO"]
+theorem = "FunctionImplementation.staticPal44"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."sdm-pal:PAL_SHUTDOWN"]
+theorem = "FunctionImplementation.staticPal45"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."sdm-pal:PAL_GET_HW_POLICY"]
+theorem = "FunctionImplementation.staticPal48"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."sdm-pal:PAL_SET_HW_POLICY"]
+theorem = "FunctionImplementation.staticPal49"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."sdm-pal:PAL_VP_INFO"]
+theorem = "FunctionImplementation.staticPal50"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."sdm-pal:PAL_MC_HW_TRACKING"]
+theorem = "FunctionImplementation.staticPal51"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."function:target/ia64/arch/pal.c:pal_cache_init"]
+theorem = "FunctionImplementation.palCacheInit_matches"
+sources = ["target/ia64/arch/pal.c", "target/ia64/cpu.h"]
+
+[proof."sdm-pal:PAL_CACHE_INIT"]
+theorem = "FunctionImplementation.cacheInitPortal"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."function:target/ia64/arch/pal.c:pal_mc_drain"]
+theorem = "FunctionImplementation.palMcDrain_matches"
+sources = ["target/ia64/arch/pal.c", "target/ia64/cpu.h"]
+
+[proof."sdm-pal:PAL_MC_DRAIN"]
+theorem = "FunctionImplementation.mcDrainPortal"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/pal.c", "target/ia64/arch/rse.c", "target/ia64/arch/exception.c", "target/ia64/arch/system.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/gen-branch.c", "target/ia64/translate/translate.c", "target/ia64/decode/decode.c", "target/ia64/helper/helper-pal.c", "target/ia64/helper/helper-exception.c", "target/ia64/helper.h", "roms/ia64-firmware/entry.S"]
+
+[proof."route:tcg-native-gr-source"]
+theorem = "NativeRegisters.grSrc_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/translate/translate.c"]
+
+[proof."route:tcg-native-branch-read"]
+theorem = "NativeRegisters.moveFromBr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/translate/translate.c", "target/ia64/translate/gen-system.c"]
+
+[proof."route:tcg-native-branch-write"]
+theorem = "NativeRegisters.moveToBr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/translate/translate.c", "target/ia64/translate/gen-system.c", "target/ia64/translate/translate.h", "target/ia64/helper.h"]
+
+[proof."route:tcg-native-predicate-read"]
+theorem = "NativeRegisters.moveFromPr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/translate/translate.c", "target/ia64/translate/gen-system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h"]
+
+[proof."route:tcg-native-predicate-write"]
+theorem = "NativeRegisters.moveToPr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/translate/translate.c", "target/ia64/translate/gen-system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h", "include/qemu/host-utils.h", "target/ia64/translate/translate.h"]
+
+[proof."route:tcg-native-predicate-rotate-immediate"]
+theorem = "NativeRegisters.movePrRot_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c", "target/ia64/translate/translate.c", "target/ia64/translate/gen-system.c", "target/ia64/helper/helper-system.c", "target/ia64/helper.h", "include/qemu/host-utils.h"]
+
+[proof."route:tcg-native-predicate-rebase"]
+theorem = "NativeRegisters.rebasePr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c"]
+
+[proof."route:tcg-native-predicate-rotate"]
+theorem = "NativeRegisters.loopRotatePr_matches"
+sources = ["target/ia64/cpu.h", "target/ia64/arch/system.c"]
+
+[proof."route:tcg-i22-branch-read-bundle"]
+theorem = "NativeBranchRead.bundle_matches"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+]
+
+[proof."route:tcg-i25-predicate-read-bundle"]
+theorem = "NativePredicateRead.bundle_matches"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+]
+
+[proof."route:tcg-native-predicate-fact-invalidation"]
+theorem = "NativeRegisters.predicateMoveFacts_matches"
+sources = [
+  "target/ia64/decode/decode.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+]
+
+[proof."route:tcg-i24-predicate-rotate-bundle"]
+theorem = "NativePredicateRotate.bundle_matches"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+]
+
+[proof."route:tcg-native-move-to-gr-facts"]
+theorem = "NativeBranchRead.readFlowPreservesFacts"
+sources = [
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+]
+
+[proof."route:tcg-i21-branch-write-bundle"]
+theorem = "NativeBranchWrite.bundle_matches"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."route:tcg-i23-predicate-write-bundle"]
+theorem = "NativePredicateWrite.bundle_matches"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."route:tcg-register-fresh-native-tb"]
+theorem = "NativeRegisterLifecycle.firstFacts"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."route:tcg-i21-branch-write-trace"]
+theorem = "NativeRegisterLifecycle.branchWriteAtTrace"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/cpu.c",
+]
+
+[proof."route:tcg-i22-branch-read-trace"]
+theorem = "NativeRegisterLifecycle.branchReadAtTrace"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/cpu.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."route:tcg-i23-predicate-write-trace"]
+theorem = "NativeRegisterLifecycle.predicateWriteAtTrace"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/cpu.c",
+]
+
+[proof."route:tcg-i24-predicate-rotate-trace"]
+theorem = "NativeRegisterLifecycle.rotatingWriteAtTrace"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+  "target/ia64/cpu.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."route:tcg-i25-predicate-read-trace"]
+theorem = "NativeRegisterLifecycle.predicateReadAtTrace"
+sources = [
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "target/ia64/cpu.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."route:tcg-register-transfer-trace"]
+theorem = "NativeRegisterLifecycle.traceFacts"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+]
+
+[proof."route:tcg-mixed-register-transfer-trace"]
+theorem = "NativeRegisterLifecycle.mixedTraceBoundary"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+]
+
+[proof."route:tcg-native-bundle-continuation"]
+theorem = "NativeRegisterLifecycle.cContinue_matches"
+sources = [
+  "accel/tcg/translator.c",
+  "include/exec/target_page.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu-param.h",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."route:tcg-native-tb-page-invariant"]
+theorem = "NativeRegisterLifecycle.tbTraceCursor"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+  "accel/tcg/translator.c",
+  "include/exec/target_page.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu-param.h",
+]
+
+[proof."route:tcg-native-mixed-ordinary-trace"]
+theorem = "NativeRegisterLifecycle.tbTraceBoundary"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/translate/translate.h",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/opcode.h",
+  "target/ia64/decode/operand.h",
+  "target/ia64/translate/gen-integer.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/helper.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "include/qemu/host-utils.h",
+  "accel/tcg/translator.c",
+  "include/exec/target_page.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu-param.h",
+]
+
+[proof."sdm-pal:PAL_CACHE_SUMMARY"]
+theorem = "FunctionImplementation.cacheSummaryPortal"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_DEBUG_INFO"]
+theorem = "FunctionImplementation.debugInfoPortal"
+sources = [
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."route:tcg-pal-freq-ratio-fields"]
+theorem = "FunctionImplementation.freqRatiosPortal"
+sources = [
+  "target/ia64/arch/interrupt.c",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_FIXED_ADDR"]
+theorem = "FunctionImplementation.fixedAddressPortal"
+sources = [
+  "cpu-common.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_RSE_INFO"]
+theorem = "FunctionImplementation.rseInfoPortal"
+sources = [
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_VERSION"]
+theorem = "FunctionImplementation.versionPortal"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_PTCE_INFO"]
+theorem = "FunctionImplementation.ptceInfoQueryAndLoop"
+sources = [
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/mmu.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-mmu.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_COPY_INFO"]
+theorem = "FunctionImplementation.copyInfoPortal"
+sources = [
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."route:tcg-pal-prefetch-visibility-models"]
+theorem = "FunctionImplementation.prefetchVisibilityPortal"
+sources = [
+  "target/ia64/helper/helper-mmu.c",
+  "target/ia64/translate/gen-memory.c",
+  "target/ia64/arch/mmu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_MC_CLEAR_LOG"]
+theorem = "FunctionImplementation.clearLogPortal"
+sources = [
+  "target/ia64/arch/ras.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."sdm-pal:PAL_VM_PAGE_SIZE"]
+theorem = "FunctionImplementation.vmPageSizePortal"
+sources = [
+  "target/ia64/helper/helper-mmu.c",
+  "target/ia64/cpu.c",
+  "target/ia64/arch/mmu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."route:tcg-i24-selected-slot-emission"]
+theorem = "NativeRegisterEmission.i24EmissionWithGenericBody"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."route:tcg-generic-helper-exit-publication"]
+theorem = "IA64GenericTail.publication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/tcg/tcg.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/translate.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."tcg:MOV_PR_ROT_IMM"]
+theorem = "NativeRegisterEmission.i24SlotGenericPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRBR"]
+theorem = "NativeTransferEmission.toBranchPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_BRGR"]
+theorem = "NativeTransferEmission.fromBranchPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_PRGR"]
+theorem = "NativeTransferEmission.fromPredicatePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRPR"]
+theorem = "NativeTransferEmission.toPredicatePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_CURRENT_IP"]
+theorem = "NativeTransferEmission.fromIpPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_UMGR"]
+theorem = "NativeTransferEmission.fromUserMaskPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_PSRGR"]
+theorem = "NativeTransferEmission.fromPsrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_RRGR"]
+theorem = "NativeTransferEmission.fromRegionPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_CPUID_INDEXED"]
+theorem = "SystemRegisterReadEmission.cpuidPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_PKRGR_INDEXED"]
+theorem = "SystemRegisterReadEmission.pkrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_IBRGR_INDEXED"]
+theorem = "SystemRegisterReadEmission.ibrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_DBRGR_INDEXED"]
+theorem = "SystemRegisterReadEmission.dbrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_PMCGR_INDEXED"]
+theorem = "SystemRegisterReadEmission.pmcPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_PMDGR_INDEXED"]
+theorem = "SystemRegisterReadEmission.pmdPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRIBR_INDEXED"]
+theorem = "SystemRegisterWriteEmission.ibrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRDBR_INDEXED"]
+theorem = "SystemRegisterWriteEmission.dbrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRPMC_INDEXED"]
+theorem = "SystemRegisterWriteEmission.pmcPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRPMD_INDEXED"]
+theorem = "SystemRegisterWriteEmission.pmdPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRPKR_INDEXED"]
+theorem = "SystemRegisterWriteEmission.pkrPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRUM"]
+theorem = "UserMaskWriteEmission.publication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:SUM_UM"]
+theorem = "UserMaskImmediateEmission.sumCompletePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:RUM"]
+theorem = "UserMaskImmediateEmission.rumCompletePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:VMSW"]
+theorem = "VirtualSwitchEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_GRRR"]
+theorem = "RegionWriteEmission.publication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:COVER"]
+theorem = "RseSystemEmission.coverPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:FLUSHRS"]
+theorem = "RseSystemEmission.flushPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:LOADRS"]
+theorem = "RseSystemEmission.loadPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:ALLOC"]
+theorem = "AllocateEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:MOV_CRGR"]
+theorem = "ControlRegisterReadEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:MOV_ARGR"]
+theorem = "ApplicationRegisterReadEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/translator.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/cpu.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:MOV_GRCR"]
+theorem = "ControlRegisterWriteEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:MOV_GRAR"]
+theorem = "ApplicationRegisterWriteEmission.registerPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/translator.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/cpu.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:MOV_IMMAR"]
+theorem = "ApplicationRegisterWriteEmission.immediatePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/translator.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/cpu.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:SSM"]
+theorem = "StatusRegisterWriteEmission.setPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:RSM"]
+theorem = "StatusRegisterWriteEmission.resetPublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."tcg:MOV_GRPSR"]
+theorem = "StatusRegisterWriteEmission.movePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:mov-ip"]
+theorem = "NativeIpFamily.family"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."tcg:BREAK"]
+theorem = "BreakSelectedEmission.bundlePublication"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:mov-br"]
+theorem = "NativeBrFamily.family"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+]
+
+[proof."sdm-native:rum"]
+theorem = "UserMaskFamily.resetFamily"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:sum"]
+theorem = "UserMaskFamily.setFamily"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:ssm"]
+theorem = "SystemMaskFamily.setFamily"
+sources = [
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:rsm"]
+theorem = "SystemMaskFamily.resetFamily"
+sources = [
+  "target/ia64/arch/system.c",
+  "target/ia64/helper/helper-system.c",
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/plugin-gen.h",
+  "tcg/region.c",
+  "tcg/tcg.c",
+  "tcg/tcg-op.c",
+  "include/tcg/tcg.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/translate/translate.h",
+]
+
+[proof."sdm-native:mov-um"]
+theorem = "MoveUserMaskFamily.family"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/plugin-gen.h",
+  "include/tcg/tcg.h",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."sdm-native:mov-pr"]
+theorem = "MovePredicatesFamily.family"
+sources = [
+  "accel/tcg/plugin-gen.c",
+  "accel/tcg/tcg-runtime.h",
+  "include/exec/helper-gen.h.inc",
+  "include/exec/helper-info.c.inc",
+  "include/exec/helper-proto.h.inc",
+  "include/exec/plugin-gen.h",
+  "include/tcg/tcg.h",
+  "target/ia64/arch/system.c",
+  "target/ia64/cpu.h",
+  "target/ia64/decode/decode.c",
+  "target/ia64/decode/decode.h",
+  "target/ia64/decode/opcode.inc",
+  "target/ia64/decode/operand.h",
+  "target/ia64/decoder.c",
+  "target/ia64/decoder.h",
+  "target/ia64/helper.h",
+  "target/ia64/helper/helper-system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/translate.c",
+  "tcg/region.c",
+  "tcg/tcg-op.c",
+  "tcg/tcg.c",
+]
+
+[proof."route:tcg-pal-cache-info-fields"]
+theorem = "FunctionImplementation.cacheInfoPortal"
+sources = [
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
+
+[proof."route:tcg-pal-freq-ratios-merced-800"]
+theorem = "FunctionImplementation.merced800FreqRatiosPortal"
+sources = [
+  "target/ia64/arch/interrupt.c",
+  "target/ia64/cpu.c",
+  "target/ia64/cpu.h",
+  "target/ia64/arch/pal.c",
+  "target/ia64/arch/rse.c",
+  "target/ia64/arch/exception.c",
+  "target/ia64/arch/system.c",
+  "target/ia64/translate/gen-system.c",
+  "target/ia64/translate/gen-branch.c",
+  "target/ia64/translate/translate.c",
+  "target/ia64/decode/decode.c",
+  "target/ia64/helper/helper-pal.c",
+  "target/ia64/helper/helper-exception.c",
+  "target/ia64/helper.h",
+  "roms/ia64-firmware/entry.S",
+]
