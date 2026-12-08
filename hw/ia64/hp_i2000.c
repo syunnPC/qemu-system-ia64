@@ -503,6 +503,15 @@ static MemTxResult hp_i2000_io_read(AddressSpace *as, hwaddr addr,
     default:
         g_assert_not_reached();
     }
+    if (result != MEMTX_OK) {
+        /*
+         * A port that no device decodes reads as all ones, as the
+         * master abort of the real ISA and PCI buses does. HP-UX 11.20's
+         * asio driver waited for ever on COM2's line status at 0x2FD,
+         * which the i2000 does not have, while it read as zero.
+         */
+        *value = MAKE_64BIT_MASK(0, size * BITS_PER_BYTE);
+    }
     return result;
 }
 
