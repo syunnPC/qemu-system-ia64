@@ -503,6 +503,10 @@ static MemTxResult hp_i2000_io_read(AddressSpace *as, hwaddr addr,
     default:
         g_assert_not_reached();
     }
+    if (result == MEMTX_DECODE_ERROR) {
+        /* Undecoded ports return all ones. Preserve other device errors. */
+        *value = MAKE_64BIT_MASK(0, size * BITS_PER_BYTE);
+    }
     return result;
 }
 

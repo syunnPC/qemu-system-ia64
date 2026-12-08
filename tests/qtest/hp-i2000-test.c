@@ -3063,6 +3063,18 @@ static void test_hp_i2000_ati_i82559_mmio(void)
     qtest_quit(qts);
 }
 
+static void test_hp_i2000_empty_io_ports(void)
+{
+    QTestState *qts = hp_i2000_start("2G");
+
+    /* The i2000 has no COM2: its ports float, as after a master abort. */
+    g_assert_cmphex(hp_i2000_inb(qts, 0x2fd), ==, UINT8_MAX);
+    g_assert_cmphex(hp_i2000_inw(qts, 0x2fc), ==, UINT16_MAX);
+    g_assert_cmphex(qtest_readl(qts, hp_i2000_sparse_io_address(0x2f8)),
+                    ==, UINT32_MAX);
+    qtest_quit(qts);
+}
+
 static void test_hp_i2000_quadro2(void)
 {
     static const uint8_t edid_header[] = {
@@ -5091,6 +5103,7 @@ int main(int argc, char **argv)
     qtest_add_func("/hp-i2000/graphics-options",
                    test_hp_i2000_graphics_options);
     qtest_add_func("/hp-i2000/ati-i82559-mmio", test_hp_i2000_ati_i82559_mmio);
+    qtest_add_func("/hp-i2000/empty-io-ports", test_hp_i2000_empty_io_ports);
     qtest_add_func("/hp-i2000/quadro2", test_hp_i2000_quadro2);
     qtest_add_func("/hp-i2000/int10", test_hp_i2000_int10);
     qtest_add_func("/hp-i2000/nvram", test_hp_i2000_nvram);
