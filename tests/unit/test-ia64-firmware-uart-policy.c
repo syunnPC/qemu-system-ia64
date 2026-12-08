@@ -22,7 +22,7 @@ static int test_i2000_policy(void)
             IA64_I2000_PROFILE_REQUIRED_FLAGS, &policy) ||
         policy.LogicalPort != 0x03f8U || policy.RegisterCount != 8U ||
         policy.DevicePathKind != FW_UART_DEVICE_PATH_ACPI_PNP0501 ||
-        policy.DevicePathHid != 0x050141d0U || policy.DevicePathUid != 0 ||
+        policy.DevicePathHid != 0x050141d0U || policy.DevicePathUid != 0x03f8U ||
         policy.HcdpSpaceId != FW_UART_HCDP_GAS_SYSTEM_IO ||
         policy.HcdpAddress != 0x03f8U || policy.HcdpGlobalInterrupt != 0 ||
         policy.HcdpFlags != FW_UART_HCDP_FLAG_PRIMARY_CONSOLE ||
@@ -176,7 +176,7 @@ static int test_i2000_dsdt_contract(void)
         0x08, '_', 'H', 'I', 'D', 0x0c, 0x41, 0xd0, 0x05, 0x01,
     };
     static const UINT8 uid[] = {
-        0x08, '_', 'U', 'I', 'D', 0x00,
+        0x08, '_', 'U', 'I', 'D', 0x0b, 0xf8, 0x03,
     };
     static const UINT8 io[] = {
         0x47, 0x01, 0xf8, 0x03, 0xf8, 0x03, 0x01, 0x08,
@@ -193,6 +193,12 @@ static int test_i2000_dsdt_contract(void)
     };
     static const UINT8 keyboard_irq[] = { 0x22, 0x02, 0x00 };
     static const UINT8 mouse_irq[] = { 0x22, 0x00, 0x10 };
+    /* HP-UX 11.20 panics on a Name that holds ZeroOp or OneOp. */
+    static const UINT8 seg_zero_op[] = { 0x08, '_', 'S', 'E', 'G', 0x00 };
+    static const UINT8 seg_byte_zero[] = {
+        0x08, '_', 'S', 'E', 'G', 0x0a, 0x00,
+    };
+    static const UINT8 cca_one_op[] = { 0x08, '_', 'C', 'C', 'A', 0x01 };
     UINTN pci0_offset =
         byte_sequence_offset(mI2000DsdtAmlTemplate,
                              sizeof(mI2000DsdtAmlTemplate), pci0, sizeof(pci0));
@@ -263,7 +269,16 @@ static int test_i2000_dsdt_contract(void)
                                sizeof(keyboard_irq)) ||
         !byte_sequence_present(mI2000DsdtAmlTemplate,
                                sizeof(mI2000DsdtAmlTemplate), mouse_irq,
-                               sizeof(mouse_irq))) {
+                               sizeof(mouse_irq)) ||
+        !byte_sequence_present(mI2000DsdtAmlTemplate,
+                               sizeof(mI2000DsdtAmlTemplate), seg_byte_zero,
+                               sizeof(seg_byte_zero)) ||
+        byte_sequence_present(mI2000DsdtAmlTemplate,
+                              sizeof(mI2000DsdtAmlTemplate), seg_zero_op,
+                              sizeof(seg_zero_op)) ||
+        byte_sequence_present(mI2000DsdtAmlTemplate,
+                              sizeof(mI2000DsdtAmlTemplate), cca_one_op,
+                              sizeof(cca_one_op))) {
         return 1;
     }
     return 0;

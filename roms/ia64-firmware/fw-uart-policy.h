@@ -65,7 +65,12 @@ fw_i2000_uart_policy_init(UINT64 LegacyIoBase, UINT64 LegacyIoSize,
     result.RegisterCount = RegisterCount;
     result.DevicePathKind = FW_UART_DEVICE_PATH_ACPI_PNP0501;
     result.DevicePathHid = FW_UART_DEVICE_PATH_HID_PNP0501;
-    result.DevicePathUid = 0;
+    /*
+     * The UID is the I/O base, as COM1's _UID in dsdt-i2000.asl: HP-UX 11.20
+     * takes the UID of the console's Acpi(PNP0501,UID) node as the UART's
+     * port address, and with UID 0 it polls port 5 for ever.
+     */
+    result.DevicePathUid = LogicalPort;
     result.HcdpSpaceId = FW_UART_HCDP_GAS_SYSTEM_IO;
     result.HcdpFlags = FW_UART_HCDP_FLAG_PRIMARY_CONSOLE;
     result.HcdpConOutIndex = 0;

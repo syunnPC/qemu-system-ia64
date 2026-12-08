@@ -290,6 +290,7 @@
 #define PS2_CMD_KBD_ENABLE            0xAEU
 #define PS2_KBD_CMD_ENABLE_SCAN       0xF4U
 #define PS2_KBD_ACK                   0xFAU
+#define PS2_KBD_RESEND                0xFEU
 #define PS2_MODE_KBD_INT              0x01U
 #define PS2_MODE_MOUSE_INT            0x02U
 #define PS2_MODE_SYS                  0x04U
@@ -7252,9 +7253,33 @@ static BOOLEAN ps2_keyboard_wait_response(UINT8 expected)
         if ((status & PS2_STATUS_MOUSE_OBF) != 0) {
             continue;
         }
-        return data == expected;
+        if (data == expected) {
+            return 1;
+        }
+        if (data == PS2_KBD_RESEND) {
+            return 0;
+        }
+        /* A key pressed during the probe: skip its scan code. */
     }
     return 0;
+}
+
+/*
+ * Drop the bytes that wait in the output buffer, such as the scan codes of
+ * keys pressed before the firmware got here. Read as a reply, a scan code
+ * left the keyboard out of ConIn, and HP-UX 11.20 then took the serial port
+ * as its console.
+ */
+static void ps2_flush_output(void)
+{
+    UINTN limit;
+
+    for (limit = 0; limit < 256; limit++) {
+        if ((ps2_read_status() & PS2_STATUS_OBF) == 0) {
+            return;
+        }
+        (void)*ps2_reg(PS2_DATA_PORT);
+    }
 }
 
 static BOOLEAN __attribute__((noinline, used))
@@ -7280,6 +7305,7 @@ static void ps2_init_controller(void)
         return;
     }
 
+    ps2_flush_output();
     if (!ps2_write_command(PS2_CMD_READ_MODE) || !ps2_wait_output_full()) {
         return;
     }

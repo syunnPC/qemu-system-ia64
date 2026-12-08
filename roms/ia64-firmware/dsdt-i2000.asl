@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Compile with iasl -oi to encode numeric _PRT zeros as ByteConst objects.
+// Compile with iasl -oi to encode numeric zeros and ones as ByteConst objects.
+// HP-UX 11.20 (B.11.20) panics in AcpiAmlTruncateFor32bitTable when it reads a
+// Name whose value is the ZeroOp, OneOp or OnesOp constant, so no Name here
+// may hold Zero, One or Ones.
+// COM1's _UID is its I/O base: HP-UX 11.20 takes the UID of the console's
+// Acpi(PNP0501,UID) device path as the UART's port address.
 
 DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
 {
@@ -8,8 +13,8 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
     {
         0x04,
         0x04,
-        Zero,
-        Zero
+        0,
+        0
     })
 
     Scope (_SB)
@@ -18,10 +23,10 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
         {
             Name (_HID, EisaId ("PNP0A03"))
             Name (_CID, EisaId ("PNP0A03"))
-            Name (_SEG, Zero)
-            Name (_BBN, Zero)
-            Name (_UID, Zero)
-            Name (_CCA, One)
+            Name (_SEG, 0)
+            Name (_BBN, 0)
+            Name (_UID, 0)
+            Name (_CCA, 1)
             Name (_CRS, ResourceTemplate ()
             {
                 WordBusNumber (ResourceProducer, MinFixed, MaxFixed,
@@ -53,7 +58,7 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
                 Device (COM1)
                 {
                     Name (_HID, EisaId ("PNP0501"))
-                    Name (_UID, Zero)
+                    Name (_UID, 0x03F8)
                     Name (_CRS, ResourceTemplate ()
                     {
                         IO (Decode16, 0x03F8, 0x03F8, 1, 8)
@@ -99,10 +104,10 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
         {
             Name (_HID, EisaId ("PNP0A03"))
             Name (_CID, EisaId ("PNP0A03"))
-            Name (_SEG, Zero)
-            Name (_BBN, One)
-            Name (_UID, One)
-            Name (_CCA, One)
+            Name (_SEG, 0)
+            Name (_BBN, 1)
+            Name (_UID, 1)
+            Name (_CCA, 1)
             Name (_CRS, ResourceTemplate ()
             {
                 WordBusNumber (ResourceProducer, MinFixed, MaxFixed,
@@ -124,10 +129,10 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
         {
             Name (_HID, EisaId ("PNP0A03"))
             Name (_CID, EisaId ("PNP0A03"))
-            Name (_SEG, Zero)
+            Name (_SEG, 0)
             Name (_BBN, 0x02)
             Name (_UID, 0x02)
-            Name (_CCA, One)
+            Name (_CCA, 1)
             Name (_CRS, ResourceTemplate ()
             {
                 WordBusNumber (ResourceProducer, MinFixed, MaxFixed,
@@ -146,10 +151,10 @@ DefinitionBlock ("", "DSDT", 2, "QEMU  ", "I2K4DSDT", 0x00000001)
         {
             Name (_HID, EisaId ("PNP0A03"))
             Name (_CID, EisaId ("PNP0A03"))
-            Name (_SEG, Zero)
+            Name (_SEG, 0)
             Name (_BBN, 0x03)
             Name (_UID, 0x03)
-            Name (_CCA, One)
+            Name (_CCA, 1)
             Name (_CRS, ResourceTemplate ()
             {
                 WordBusNumber (ResourceProducer, MinFixed, MaxFixed,
