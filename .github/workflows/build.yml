@@ -538,6 +538,7 @@ jobs:
             mingw-w64-ucrt-x86_64-python-setuptools
             mingw-w64-ucrt-x86_64-python-wheel
             mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-sdl3
             mingw-w64-ucrt-x86_64-shared-mime-info
             mingw-w64-ucrt-x86_64-zlib
 
@@ -667,6 +668,9 @@ jobs:
             /ucrt64/bin/gspawn-win64-helper-console.exe \
             "$dist/"
 
+          # sdl2-compat loads SDL3 dynamically, so it is absent from the PE imports.
+          install -m 0755 /ucrt64/bin/SDL3.dll "$dist/"
+
           install -m 0644 \
             COPYING \
             COPYING.LIB \
@@ -724,6 +728,7 @@ jobs:
             "$dist/qemu-system-ia64w.exe"
             "$dist/gspawn-win64-helper.exe"
             "$dist/gspawn-win64-helper-console.exe"
+            "$dist/SDL3.dll"
           )
           while IFS= read -r module; do
             queue+=("$module")
@@ -774,6 +779,7 @@ jobs:
 
           required_runtime_files=(
             "$dist/libgtk-3-0.dll"
+            "$dist/SDL3.dll"
             "$dist/gspawn-win64-helper.exe"
             "$dist/gspawn-win64-helper-console.exe"
             "$dist/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
@@ -788,7 +794,7 @@ jobs:
           )
           for required_file in "${required_runtime_files[@]}"; do
             if [[ ! -f "$required_file" ]]; then
-              echo "Missing staged GTK runtime file: $required_file" >&2
+              echo "Missing staged runtime file: $required_file" >&2
               exit 1
             fi
           done
@@ -809,18 +815,21 @@ jobs:
 
           # Run both staged executables without the MSYS2 UCRT64 bin directory.
           runtime_path="$dist:/c/Windows/System32:/c/Windows"
-          if ! PATH="$runtime_path" \
-            "$dist/qemu-system-ia64.exe" --version; then
+          run_staged() {
+            # Native DLL initialization can block on an unattended error dialog.
+            PATH="$runtime_path" /usr/bin/timeout --verbose --kill-after=5s 30s "$@"
+          }
+
+          if ! run_staged "$dist/qemu-system-ia64.exe" --version; then
             echo "Staged console executable failed to start" >&2
             exit 1
           fi
-          if ! PATH="$runtime_path" \
-            "$dist/qemu-system-ia64w.exe" --version; then
+          if ! run_staged "$dist/qemu-system-ia64w.exe" --version; then
             echo "Staged GUI executable failed to start" >&2
             exit 1
           fi
 
-          if ! display_help="$(PATH="$runtime_path" \
+          if ! display_help="$(run_staged \
             "$dist/qemu-system-ia64.exe" -display help 2>&1)"; then
             printf '%s\n' "$display_help" >&2
             echo "Unable to query staged display backends" >&2
