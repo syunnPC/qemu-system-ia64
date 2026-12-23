@@ -63,6 +63,7 @@ static void init_firmware_state(IA64FirmwareDebugRseState *state)
     state->bsp = 0x1000;
     state->bspstore = 0x1000;
     state->rnat_addr = UINT64_MAX;
+    state->rnat_raw_addr = UINT64_MAX;
 }
 
 static const char *expect_live(const char *label, const CPUIA64State *env,
@@ -354,8 +355,24 @@ static const char *test_completion_and_firmware_state(void)
         return error;
     }
     firmware.rnat_shadow[0].value = 2;
-    return expect_firmware("firmware corrupt RNAT snapshot", &firmware, false,
-                           false);
+    error = expect_firmware("firmware corrupt RNAT snapshot", &firmware, false,
+                            false);
+    if (error != NULL) {
+        return error;
+    }
+
+    init_firmware_state(&firmware);
+    firmware.rnat_addr = 0x11f8;
+    firmware.rnat_raw = 0x71;
+    firmware.rnat_raw_addr = 0x11f8;
+    error = expect_firmware("firmware software RNAT write", &firmware, false,
+                            true);
+    if (error != NULL) {
+        return error;
+    }
+    firmware.rnat_raw_addr = 0x13f8;
+    return expect_firmware("firmware software RNAT for another collection",
+                           &firmware, false, false);
 }
 
 int main(void)

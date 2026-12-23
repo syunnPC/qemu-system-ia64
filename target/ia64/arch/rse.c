@@ -691,16 +691,16 @@ void ia64_rse_rnat_undefined(CPUIA64State *env, const char *site)
  * processors keep the RNAT register itself, and HP Integrity VM's stack
  * switch relies on that: it writes the new context's RNAT first and its
  * BSPSTORE second.  So when software wrote RNAT for the old collection and
- * the RSE has not moved on since, RNAT keeps that value: its bits up to
- * the new RNATBitIndex are the new collection's partial NaT bits.
+ * the RSE has not moved on since, RNAT keeps that value, with the bits that
+ * the RSE spilled into it: its bits up to the new RNATBitIndex are the new
+ * collection's partial NaT bits.
  */
 void ia64_rse_rnat_bspstore_written(CPUIA64State *env, uint64_t old_bspstore)
 {
     uint64_t old_collection = ia64_rse_collect_word(old_bspstore);
     bool carry = env->rse.rse_rnat_raw_addr == old_collection &&
                  env->rse.rse_rnat_addr == old_collection;
-    uint64_t raw = (env->rse.rse_rnat_raw & ~env->rse.rse_rnat_defined) |
-                   (env->ar_rnat & env->rse.rse_rnat_defined);
+    uint64_t raw = env->rse.rse_rnat_raw;
     uint64_t collection_addr = ia64_rse_collect_word(env->ar_bspstore);
 
     ia64_rse_rnat_undefined(env, "mov-bspstore");
@@ -709,7 +709,6 @@ void ia64_rse_rnat_bspstore_written(CPUIA64State *env, uint64_t old_bspstore)
         env->rse.rse_rnat_defined =
             ia64_rse_rnat_low_mask(ia64_rse_collect_bit(env->ar_bspstore));
         env->ar_rnat = raw & env->rse.rse_rnat_defined;
-        env->rse.rse_rnat_raw = raw & INT64_MAX;
         env->rse.rse_rnat_raw_addr = collection_addr;
     }
 }
@@ -1235,6 +1234,8 @@ void ia64_rse_save_context(CPUIA64State *env, IA64RSEContextState *state)
     state->invalid = env->rse.rse_invalid;
     state->rnat_addr = env->rse.rse_rnat_addr;
     state->rnat_defined = env->rse.rse_rnat_defined;
+    state->rnat_raw = env->rse.rse_rnat_raw;
+    state->rnat_raw_addr = env->rse.rse_rnat_raw_addr;
     state->load_rnat = env->rse.rse_load_rnat;
     state->load_rnat_addr = env->rse.rse_load_rnat_addr;
     state->load_rnat_defined = env->rse.rse_load_rnat_defined;
@@ -1274,7 +1275,8 @@ void ia64_rse_restore_context(CPUIA64State *env,
     env->rse.rse_invalid = state->invalid;
     env->rse.rse_rnat_addr = state->rnat_addr;
     env->rse.rse_rnat_defined = state->rnat_defined;
-    env->rse.rse_rnat_raw_addr = UINT64_MAX;
+    env->rse.rse_rnat_raw = state->rnat_raw;
+    env->rse.rse_rnat_raw_addr = state->rnat_raw_addr;
     env->rse.rse_load_rnat = state->load_rnat;
     env->rse.rse_load_rnat_addr = state->load_rnat_addr;
     env->rse.rse_load_rnat_defined = state->load_rnat_defined;
@@ -1388,8 +1390,10 @@ static int ia64_rse_store_one(CPUIA64State *env, uintptr_t ra)
         ia64_rse_write_u64(env, bspstore, env->rse.rse_pgr[p], ra);
         if (ia64_rse_pgr_nat_get(env, p)) {
             env->ar_rnat |= 1ULL << ncb;
+            env->rse.rse_rnat_raw |= 1ULL << ncb;
         } else {
             env->ar_rnat &= ~(1ULL << ncb);
+            env->rse.rse_rnat_raw &= ~(1ULL << ncb);
         }
         env->rse.rse_rnat_defined |= 1ULL << ncb;
         env->ar_bspstore = bspstore + 8;

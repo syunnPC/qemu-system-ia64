@@ -2761,7 +2761,7 @@ static void test_ras_min_state_restore(void)
     QTestState *qts = qtest_init("-machine ia64-vpc,nvram=none -m 256M -S "
                                  "-accel tcg,thread=single");
 
-    g_assert_cmphex(qtest_ia64_ras_min_state(qts), ==, 0x1ffff);
+    g_assert_cmphex(qtest_ia64_ras_min_state(qts), ==, 0x3ffff);
     qtest_quit(qts);
 }
 
