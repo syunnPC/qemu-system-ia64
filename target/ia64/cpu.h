@@ -779,6 +779,8 @@ typedef struct IA64RSEContextState {
     int32_t invalid;
     uint64_t rnat_addr;
     uint64_t rnat_defined;
+    uint64_t rnat_raw;
+    uint64_t rnat_raw_addr;
     uint64_t load_rnat;
     uint64_t load_rnat_addr;
     uint64_t load_rnat_defined;

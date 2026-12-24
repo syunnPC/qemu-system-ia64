@@ -96,10 +96,40 @@ static const VMStateDescription vmstate_ia64_ia32_xmm = {
                                        VMSTATE_END_OF_LIST() }
 };
 
+/* As cpu/rnat-raw below.  A context that was never saved is all zeros. */
+static bool ia64_context_rnat_raw_needed(void *opaque)
+{
+    const IA64FirmwareDebugRseState *state = opaque;
+
+    return state->rnat_raw_addr != 0 && state->rnat_raw_addr != UINT64_MAX;
+}
+
+static const VMStateDescription vmstate_ia64_context_rnat_raw = {
+    .name = "ia64-firmware-debug-rse/rnat-raw",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = ia64_context_rnat_raw_needed,
+    .fields =
+        (const VMStateField[]) {
+            VMSTATE_UINT64(rnat_raw, IA64FirmwareDebugRseState),
+            VMSTATE_UINT64(rnat_raw_addr, IA64FirmwareDebugRseState),
+            VMSTATE_END_OF_LIST() }
+};
+
+static int ia64_context_pre_load(void *opaque)
+{
+    IA64FirmwareDebugRseState *state = opaque;
+
+    state->rnat_raw = 0;
+    state->rnat_raw_addr = UINT64_MAX;
+    return 0;
+}
+
 static const VMStateDescription vmstate_ia64_firmware_debug_rse = {
     .name = "ia64-firmware-debug-rse",
     .version_id = 2,
     .minimum_version_id = 2,
+    .pre_load = ia64_context_pre_load,
     .fields =
         (const VMStateField[]) {
             VMSTATE_UINT64_ARRAY(pgr, IA64FirmwareDebugRseState,
@@ -138,7 +168,11 @@ static const VMStateDescription vmstate_ia64_firmware_debug_rse = {
             VMSTATE_UINT64(completion_psr, IA64FirmwareDebugRseState),
             VMSTATE_UINT64(completion_source_ip, IA64FirmwareDebugRseState),
             VMSTATE_UINT8(completion_source_slot, IA64FirmwareDebugRseState),
-            VMSTATE_END_OF_LIST() }
+            VMSTATE_END_OF_LIST() },
+    .subsections =
+        (const VMStateDescription *const[]) {
+            &vmstate_ia64_context_rnat_raw,
+            NULL }
 };
 
 static void ia64_migration_reset_fp_status(CPUIA64State *env)
@@ -160,6 +194,39 @@ static void ia64_migration_reset_fp_status(CPUIA64State *env)
     cpu_init_fp_statuses(xenv);
     update_fp_status(xenv);
     update_mxcsr_status(xenv);
+}
+
+/*
+ * AR.RNAT as software wrote it, for a mov-to-BSPSTORE that follows.  Sent only
+ * while such a write is live, so that streams without it still load.
+ */
+static bool ia64_rnat_raw_needed(void *opaque)
+{
+    IA64CPU *cpu = opaque;
+
+    return cpu->env.rse.rse_rnat_raw_addr != UINT64_MAX;
+}
+
+static const VMStateDescription vmstate_ia64_rnat_raw = {
+    .name = "cpu/rnat-raw",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = ia64_rnat_raw_needed,
+    .fields =
+        (const VMStateField[]) {
+            VMSTATE_UINT64(env.rse.rse_rnat_raw, IA64CPU),
+            VMSTATE_UINT64(env.rse.rse_rnat_raw_addr, IA64CPU),
+            VMSTATE_END_OF_LIST() }
+};
+
+static int ia64_cpu_pre_load(void *opaque)
+{
+    IA64CPU *cpu = opaque;
+
+    /* The state before the load must not survive a stream without it. */
+    cpu->env.rse.rse_rnat_raw = 0;
+    cpu->env.rse.rse_rnat_raw_addr = UINT64_MAX;
+    return 0;
 }
 
 static int ia64_cpu_pre_save(void *opaque)
@@ -264,6 +331,7 @@ const VMStateDescription vmstate_ia64_cpu = {
     .name = "cpu",
     .version_id = 12,
     .minimum_version_id = 12,
+    .pre_load = ia64_cpu_pre_load,
     .pre_save = ia64_cpu_pre_save,
     .post_load = ia64_cpu_post_load,
     .fields =
@@ -525,5 +593,9 @@ const VMStateDescription vmstate_ia64_cpu = {
                            vmstate_ia64_rnat_writeback_image,
                            IA64RnatWritebackImage),
             VMSTATE_BOOL(mca_rse_valid, IA64CPU),
-            VMSTATE_BOOL(boot_info_pending, IA64CPU), VMSTATE_END_OF_LIST() }
+            VMSTATE_BOOL(boot_info_pending, IA64CPU), VMSTATE_END_OF_LIST() },
+    .subsections =
+        (const VMStateDescription *const[]) {
+            &vmstate_ia64_rnat_raw,
+            NULL }
 };

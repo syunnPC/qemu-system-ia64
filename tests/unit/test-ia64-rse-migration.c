@@ -23,6 +23,7 @@ static void init_reset_state(CPUIA64State *env)
     env->ar_bsp = 0x1000;
     env->ar_bspstore = 0x1000;
     env->rse.rse_rnat_addr = UINT64_MAX;
+    env->rse.rse_rnat_raw_addr = UINT64_MAX;
 }
 
 static void init_boot_handoff_state(CPUIA64State *env)
@@ -62,6 +63,7 @@ static void init_firmware_state(IA64FirmwareDebugRseState *state)
     state->bsp = 0x1000;
     state->bspstore = 0x1000;
     state->rnat_addr = UINT64_MAX;
+    state->rnat_raw_addr = UINT64_MAX;
 }
 
 static const char *expect_live(const char *label, const CPUIA64State *env,
@@ -287,6 +289,34 @@ static const char *test_rnat_latches(void)
     return NULL;
 }
 
+static const char *test_rnat_raw_value(void)
+{
+    CPUIA64State env;
+
+    /* Without a live software write, the value itself does not matter. */
+    init_reset_state(&env);
+    env.rse.rse_rnat_raw = UINT64_MAX;
+    EXPECT_LIVE("no software RNAT write", true, true);
+
+    init_reset_state(&env);
+    env.rse.rse_rnat_addr = 0x11f8;
+    env.rse.rse_rnat_defined = 3;
+    env.ar_rnat = 1;
+    env.rse.rse_rnat_raw = 0x71;
+    env.rse.rse_rnat_raw_addr = 0x11f8;
+    EXPECT_LIVE("software RNAT write", true, true);
+
+    env.rse.rse_rnat_raw |= 1ULL << 63;
+    EXPECT_LIVE("software RNAT bit 63", true, false);
+    env.rse.rse_rnat_raw = 0x71;
+    env.rse.rse_rnat_raw_addr = 0x13f8;
+    EXPECT_LIVE("software RNAT for another collection", true, false);
+
+    RESET_AND_REJECT("software RNAT without a spill latch",
+                     env.rse.rse_rnat_raw_addr = 0x11f8);
+    return NULL;
+}
+
 static const char *test_completion_and_firmware_state(void)
 {
     CPUIA64State env;
@@ -325,8 +355,24 @@ static const char *test_completion_and_firmware_state(void)
         return error;
     }
     firmware.rnat_shadow[0].value = 2;
-    return expect_firmware("firmware corrupt RNAT snapshot", &firmware, false,
-                           false);
+    error = expect_firmware("firmware corrupt RNAT snapshot", &firmware, false,
+                            false);
+    if (error != NULL) {
+        return error;
+    }
+
+    init_firmware_state(&firmware);
+    firmware.rnat_addr = 0x11f8;
+    firmware.rnat_raw = 0x71;
+    firmware.rnat_raw_addr = 0x11f8;
+    error = expect_firmware("firmware software RNAT write", &firmware, false,
+                            true);
+    if (error != NULL) {
+        return error;
+    }
+    firmware.rnat_raw_addr = 0x13f8;
+    return expect_firmware("firmware software RNAT for another collection",
+                           &firmware, false, false);
 }
 
 int main(void)
@@ -336,6 +382,7 @@ int main(void)
         { "frame and rotation rejection", test_frame_and_rotation_rejection },
         { "backing-store rejection", test_backing_store_rejection },
         { "RNAT latch validation", test_rnat_latches },
+        { "software RNAT value validation", test_rnat_raw_value },
         { "completion and firmware state", test_completion_and_firmware_state },
     };
     unsigned int i;

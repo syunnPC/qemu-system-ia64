@@ -792,10 +792,12 @@ def test_rse_bspstore_rnat_edit_protocol_overrides_memory_image(qemu):
 
 
 """Only RNAT{RNATBitIndex:0} has a defined source after mov-to-RNAT.
-Undefined high bits read as zero under the target policy, and even a
-same-value mov-to-BSPSTORE makes the complete RNAT value undefined."""
-test_rse_rnat_defined_mask_and_bspstore_invalidation = require_registers(
-    "rse_rnat_defined_mask_and_bspstore_invalidation", [
+Undefined high bits read as zero under the target policy.  mov-to-BSPSTORE
+makes RNAT architecturally undefined, but processors keep the register, and
+HP Integrity VM writes RNAT before BSPSTORE when it switches stacks: a value
+that software wrote for the old collection carries over to the new one."""
+test_rse_rnat_defined_mask_and_bspstore_carry = require_registers(
+    "rse_rnat_defined_mask_and_bspstore_carry", [
         (0x10, *movl_mlx(3, 0x100030)),
         (0x20, 0x00, mov_ar(3, 18), nop_i(), nop_i()),
         (0x30, *movl_mlx(4, 0x7fffffffffffffff)),
@@ -803,12 +805,43 @@ test_rse_rnat_defined_mask_and_bspstore_invalidation = require_registers(
         (0x50, 0x00, mov_m_ar_gr(8, 19), nop_i(), nop_i()),
         (0x60, 0x00, mov_ar(3, 18), nop_i(), nop_i()),
         (0x70, 0x00, mov_m_ar_gr(9, 19), nop_i(), nop_i()),
-        (0x80, 0x10, nop_m(), nop_i(), br_cond(0x80, 0x80)),
+        # A new collection with more defined bits takes the whole value.
+        (0x80, *movl_mlx(3, 0x200050)),
+        (0x90, 0x00, mov_ar(3, 18), nop_i(), nop_i()),
+        (0xa0, 0x00, mov_m_ar_gr(10, 19), nop_i(), nop_i()),
+        (0xb0, 0x10, nop_m(), nop_i(), br_cond(0xb0, 0xb0)),
     ], {
-        "ip": 0x80,
+        "ip": 0xb0,
         "exception": IA64_EXCP_NONE,
         "r8": 0x7f,
+        "r9": 0x7f,
+        "r10": 0x7ff,
+    }, entry=0x10)
+
+"""A spill changes RNAT bits after software wrote the register.  br.ret moves
+BSPSTORE back below them, but the value that carries over a mov-to-BSPSTORE
+is still the spilled one: here r32-r41 spill clear NaT bits 0-9 over ones,
+and only bit 10 keeps what software wrote."""
+test_rse_rnat_bspstore_carry_keeps_spilled_bits = require_registers(
+    "rse_rnat_bspstore_carry_keeps_spilled_bits", [
+        (0x10, *movl_mlx(3, 0x100000)),
+        (0x20, 0x00, mov_ar(3, 18), nop_i(), nop_i()),
+        (0x30, *movl_mlx(4, 0x7fffffffffffffff)),
+        (0x40, 0x00, mov_m_gr_ar(4, 19), nop_i(), nop_i()),
+        (0x50, 0x00, nop_m(), alloc(41, 10, 10, 0, 0), nop_i()),
+        (0x60, 0x10, nop_m(), nop_i(), br_call(0, 0x60, 0x100)),
+        (0x70, *movl_mlx(3, 0x200050)),
+        (0x80, 0x00, mov_ar(3, 18), nop_i(), nop_i()),
+        (0x90, 0x00, mov_m_ar_gr(10, 19), nop_i(), nop_i()),
+        (0xa0, 0x10, nop_m(), nop_i(), br_cond(0xa0, 0xa0)),
+        (0x100, 0x00, flushrs_enc(), nop_i(), nop_i()),
+        (0x110, 0x00, mov_m_ar_gr(9, 19), nop_i(), nop_i()),
+        (0x120, 0x10, nop_m(), nop_i(), br_ret(0)),
+    ], {
+        "ip": 0xa0,
+        "exception": IA64_EXCP_NONE,
         "r9": 0,
+        "r10": 0x400,
     }, entry=0x10)
 
 test_rse_loadrs_bspstore_return_uses_covered_frame = require_registers(
@@ -2290,8 +2323,8 @@ test_rse_rfi_bspstore_advanced_iip_spills_parent_frame = require_registers(
     }, entry=0x10)
 
 """The interrupted dirty frame survives an rfi without an RSE spill.  The
-handler's mov-to-BSPSTORE operations independently make RNAT undefined, so
-the target's deterministic readback after return is zero."""
+handler's mov-to-BSPSTORE operations keep the bit that software wrote to RNAT,
+so the readback after return is one.  A spill would have cleared it."""
 test_rse_rfi_does_not_spill_dirty_frame_rnat = require_registers(
     "rse_rfi_does_not_spill_dirty_frame_rnat", [
         (0x10, *movl_mlx(2, 1 << 13)),
@@ -2336,7 +2369,7 @@ test_rse_rfi_does_not_spill_dirty_frame_rnat = require_registers(
         "ip": 0xc0,
         "exception": IA64_EXCP_NONE,
         "r8": 0x123456789abcdef0,
-        "r9": 0,
+        "r9": 1,
         "cfm_sof": 7,
         "cfm_sol": 6,
     }, entry=0x10)
@@ -6216,7 +6249,8 @@ CASE_NAMES = (
     'rse_return_growth_keeps_dirty_bsp_distance',
     'rse_return_reclaims_clean_keeps_unreached_rnat',
     'rse_return_reclaims_clean_rebases_rnat_collection',
-    'rse_rnat_defined_mask_and_bspstore_invalidation',
+    'rse_rnat_bspstore_carry_keeps_spilled_bits',
+    'rse_rnat_defined_mask_and_bspstore_carry',
     'rse_rfi_advanced_iip_bspstore_switch_loads_external_frame',
     'rse_rfi_advanced_iip_preserves_nested_call_locals',
     'rse_rfi_advanced_iip_uses_covered_current_frame',

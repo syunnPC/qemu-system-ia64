@@ -1052,6 +1052,7 @@ enum {
     IA64_QTEST_RAS_INIT_RESUME = BIT(14),
     IA64_QTEST_RAS_MCA_MASKED = BIT(15),
     IA64_QTEST_RAS_MCA_UNMASKED = BIT(16),
+    IA64_QTEST_RAS_RNAT_CARRY = BIT(17),
 };
 
 static void ia64_qtest_ras_min_state_work(CPUState *cs, run_on_cpu_data data)
@@ -1282,6 +1283,11 @@ static void ia64_qtest_ras_min_state_work(CPUState *cs, run_on_cpu_data data)
         work->result |= IA64_QTEST_RAS_NEW_CONTEXT;
     }
 
+    /* INIT comes between a mov-to-RNAT and the mov-to-BSPSTORE after it. */
+    env->ar_rsc &= ~IA64_RSC_MODE;
+    ia64_system_write_ar(env, 18, UINT64_C(0x100030));
+    ia64_system_write_ar(env, 19, INT64_MAX);
+
     ia64_cpu_set_init_entry(cs, UINT64_C(0x101000), UINT64_C(0x701000));
     ia64_sapic_set_init(cs, 1);
     if (!ia64_ras_enter_init(cpu)) {
@@ -1299,6 +1305,10 @@ static void ia64_qtest_ras_min_state_work(CPUState *cs, run_on_cpu_data data)
     if ((ia64_pal_dispatch(env, 0) & IA64_PAL_DISPATCH_RESUMED) &&
         !env->pal.pal_init_active && !cpu->mca_rse_valid) {
         work->result |= IA64_QTEST_RAS_INIT_RESUME;
+    }
+    ia64_system_write_ar(env, 18, UINT64_C(0x200050));
+    if (ia64_rse_read_rnat(env) == 0x7ff) {
+        work->result |= IA64_QTEST_RAS_RNAT_CARRY;
     }
 }
 

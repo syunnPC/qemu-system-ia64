@@ -13,6 +13,8 @@ typedef struct IA64RSEMigrationView {
     uint64_t rnat;
     uint64_t rnat_addr;
     uint64_t rnat_defined;
+    uint64_t rnat_raw;
+    uint64_t rnat_raw_addr;
     uint64_t load_rnat;
     uint64_t load_rnat_addr;
     uint64_t load_rnat_defined;
@@ -145,6 +147,12 @@ static bool ia64_rse_migration_view_valid(const IA64RSEMigrationView *state,
     } else if (!ia64_rnat_collection_address_valid(state->rnat_addr)) {
         return false;
     }
+    /* A live software RNAT value belongs to the spill latch's collection. */
+    if (state->rnat_raw_addr != UINT64_MAX &&
+        (state->rnat_raw_addr != state->rnat_addr ||
+         (state->rnat_raw & ~INT64_MAX) != 0)) {
+        return false;
+    }
     if (state->load_rnat_valid) {
         if (!ia64_rnat_collection_address_valid(state->load_rnat_addr)) {
             return false;
@@ -199,6 +207,8 @@ bool ia64_rse_migration_state_valid(const CPUIA64State *env,
         .rnat = env->ar_rnat,
         .rnat_addr = rse->rse_rnat_addr,
         .rnat_defined = rse->rse_rnat_defined,
+        .rnat_raw = rse->rse_rnat_raw,
+        .rnat_raw_addr = rse->rse_rnat_raw_addr,
         .load_rnat = rse->rse_load_rnat,
         .load_rnat_addr = rse->rse_load_rnat_addr,
         .load_rnat_defined = rse->rse_load_rnat_defined,
@@ -237,6 +247,8 @@ bool ia64_firmware_debug_rse_migration_state_valid(
         .rnat = rse->rnat,
         .rnat_addr = rse->rnat_addr,
         .rnat_defined = rse->rnat_defined,
+        .rnat_raw = rse->rnat_raw,
+        .rnat_raw_addr = rse->rnat_raw_addr,
         .load_rnat = rse->load_rnat,
         .load_rnat_addr = rse->load_rnat_addr,
         .load_rnat_defined = rse->load_rnat_defined,

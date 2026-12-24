@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from process import connect_tcp, terminate_process
+from process import connect_tcp, connect_unix, terminate_process
 from qmp import QmpClient
 
 
@@ -50,6 +50,15 @@ ALAT_MIGRATION_PROGRAM = bytes.fromhex(
     "00b000065a1000000002000000000400"
     "00000000010060a90200420000000400"
     "00b00006381100000002000000000400"
+)
+
+# mov.m ar.rnat=r4; mov.m ar.bspstore=r3; mov.m r8=ar.rnat, one per bundle.
+# HP Integrity VM switches stacks in this order, and the RNAT value carries
+# over to the new backing store.
+RNAT_MIGRATION_PROGRAM = bytes.fromhex(
+    "000010262a0400000002000000000400"
+    "00000c242a0400000002000000000400"
+    "00400026220400000002000000000400"
 )
 
 
@@ -166,6 +175,69 @@ def _rse_state(qmp: QmpClient) -> tuple[int, ...]:
     return tuple(int(value) for value in match.groups())
 
 
+def _step_to(rsp: RspClient, target_ip: int, what: str) -> None:
+    step = rsp.request("s")
+    ip = struct.unpack("<Q", _read_reg(rsp, 331, 8))[0]
+    if not step.startswith("T05") or ip != target_ip:
+        raise RuntimeError(
+            f"{what} did not single-step to 0x{target_ip:x}: "
+            f"{step!r}, IP 0x{ip:x}")
+
+
+def _qtest_ras(qtest: socket.socket, operation: str) -> None:
+    qtest.sendall(f"ia64-sapic {operation} 0 0 0 0 0\n".encode("ascii"))
+    response = b""
+    while not response.endswith(b"\n"):
+        data = qtest.recv(4096)
+        if not data:
+            raise RuntimeError("qtest connection closed")
+        response += data
+    if response != b"OK 1\n":
+        raise RuntimeError(f"qtest {operation} failed: {response!r}")
+
+
+def _test_rnat_migration(rsp: RspClient, qmp: QmpClient,
+                         qtest: socket.socket, machine_check: bool) -> None:
+    """A snapshot between mov-to-RNAT and mov-to-BSPSTORE keeps RNAT.
+
+    With machine_check, an MCA comes between the two and the snapshot is taken
+    in its handler, so that RNAT is in the interrupted context.
+    """
+    if rsp.request(f"M6000,{len(RNAT_MIGRATION_PROGRAM):x}:"
+                   f"{RNAT_MIGRATION_PROGRAM.hex()}") != "OK":
+        raise RuntimeError("GDB memory write for RNAT migration probe failed")
+    # The old collection has seven defined RNAT bits, the new one eleven.
+    _write_reg(rsp, 352, struct.pack("<Q", 0x100030))
+    _write_reg(rsp, 3, struct.pack("<Q", 0x200050))
+    _write_reg(rsp, 4, struct.pack("<Q", 0x7fffffffffffffff))
+    _write_reg(rsp, 331, struct.pack("<Q", 0x6000))
+    _write_reg(rsp, 332, bytes(8))
+    _step_to(rsp, 0x6010, "RNAT migration setup")
+    if machine_check:
+        _qtest_ras(qtest, "ras-arm")
+    if qmp.hmp("savevm rnat-migration") != "":
+        raise RuntimeError("failed to save RNAT migration state")
+    for where in ("before", "after"):
+        if machine_check:
+            _qtest_ras(qtest, "ras-resume")
+        _step_to(rsp, 0x6020, f"mov-to-BSPSTORE {where} migration")
+        _step_to(rsp, 0x6030, f"mov-from-RNAT {where} migration")
+        rnat = struct.unpack("<Q", _read_reg(rsp, 8, 8))[0]
+        if rnat != 0x7ff:
+            raise RuntimeError(
+                f"RNAT was 0x{rnat:x}, not 0x7ff, after a mov-to-BSPSTORE "
+                f"{where} migration (machine check: {machine_check})")
+        if where == "after":
+            break
+        if machine_check:
+            # Another MCA leaves a context that the snapshot has to replace.
+            _qtest_ras(qtest, "ras-arm")
+            _qtest_ras(qtest, "ras-resume")
+        if qmp.hmp("loadvm rnat-migration") != "":
+            raise RuntimeError("failed to load RNAT migration state")
+    qmp.hmp("delvm rnat-migration")
+
+
 def test_gdbstub(qemu: str, qemu_img: str | None) -> None:
     snapshot_tmp = None
     snapshot_args: list[str] = []
@@ -178,6 +250,7 @@ def test_gdbstub(qemu: str, qemu_img: str | None) -> None:
              "64M"], check=True)
         snapshot_args = [
             "-drive", f"file={snapshot_disk},format=qcow2,if=none",
+            "-qtest", f"unix:{snapshot_tmp.name}/qtest,server=on,wait=off",
         ]
 
     proc = subprocess.Popen([
@@ -363,6 +436,11 @@ def test_gdbstub(qemu: str, qemu_img: str | None) -> None:
                     raise RuntimeError(
                         "migration resurrected a source ALAT entry")
                 qmp.hmp("delvm alat-migration")
+
+                with connect_unix(proc, snapshot_tmp.name + "/qtest", 3.0,
+                                  "QEMU qtest endpoint") as qtest:
+                    _test_rnat_migration(rsp, qmp, qtest, False)
+                    _test_rnat_migration(rsp, qmp, qtest, True)
 
             gr_value = struct.pack("<Q", 0x1122334455667788)
             _expect_round_trip(rsp, 2, gr_value)
